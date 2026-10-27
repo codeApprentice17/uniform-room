@@ -40,7 +40,7 @@ The stakeholder's primary priority is reliable tracking of future changes after 
 | Treat the drafted business requirements as the working baseline | Approved to proceed | This does not mean every detailed business rule is resolved. |
 | Recording an equipment issue updates room stock and the cadet's recorded holdings together by the same issued quantity | Approved behavioral decision | Exact return, condition, correction, and exception behavior remains to be defined. |
 | BR-18 initial scope is limited to known unresolved stock discrepancies | Approved by Human PM | Flag affected balances and require investigation/reconciliation before treating them as confirmed for requisition planning; no independent detection or routine reliability assessment. |
-| In-room loss/unserviceability is recorded, removed from available stock, and disposed of; cadet-custody loss/unserviceability is not separately tracked | Approved by Human PM | Actual physical returns still use the return flow; returned unserviceable equipment does not increase available stock. |
+| In-room loss/unserviceability changes recorded available stock; disposal management is out of system scope | Approved by Human PM | Record the stock decrease for a loss or unserviceability adjustment in room custody. The system does not manage the unserviceability determination or disposal. Cadet-custody loss/unserviceability is not separately tracked; returned unserviceable equipment reduces cadet holdings but does not increase available stock. |
 | Keep this repository private at project start | Approved | Avoid adding personal cadet information unless necessary and authorized. |
 
 ## Current assumptions and constraints
@@ -54,7 +54,7 @@ The stakeholder's primary priority is reliable tracking of future changes after 
 Resolve these when needed by the behavior being modeled; do not silently invent rules.
 1. What is the authoritative unit of measure for every item variant, especially pairs and sets?
 2. How should an incorrect or duplicate transaction be corrected while preserving an understandable history?
-3. Which nonstandard event types beyond in-room loss/unserviceability and disposal must be supported in the initial scope?
+3. Which additional inventory-affecting event types beyond in-room loss/unserviceability adjustments must be supported in the initial scope?
 4. What should happen if an issue exceeds recorded available stock, and under what operational conditions is a partial issue allowed?
 5. What transaction categories and required details are necessary for the first usable scope, and how are their documented effects applied to each event?
 6. Which source is authoritative for cadet identity, level, applicable requirements, and authorized requirement changes?
