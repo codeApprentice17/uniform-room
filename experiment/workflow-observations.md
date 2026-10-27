@@ -92,4 +92,4 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Observation:** The model did not yet explicitly cover transaction review (BR-05) or nonstandard inventory changes (BR-03). Candidate flows now separate inspection from correction and identify that nonstandard changes need event-specific balance effects.
 - **Interpretation:** Review should not silently mutate data. Treating every loss, damage, or disposal as an identical stock adjustment could corrupt available-stock or holdings records.
 - **Recommendation:** Validate the review flow and define event-specific business rules for losses, damage, disposal, and other nonstandard changes before treating the behavioral baseline as complete.
-- **Status:** Candidate flows added; awaiting Human PM review and business-rule clarification.
+- **Status:** Human PM approved both candidate flows. Business-rule clarification for the effects of loss, damage, disposal, and other nonstandard changes remains open; behavioral baseline is not yet complete.
