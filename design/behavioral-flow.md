@@ -481,3 +481,33 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 ## Approval gate
 
 Review actor responsibilities, normal and exception paths, consistency of stock and holdings, unit conventions, request state, BR traceability, and unresolved rules. Do not proceed to technical architecture until the Human PM approves behavioral fidelity or identifies an explicitly approved subset.
+
+
+## Record and maintain an equipment request — candidate behavioral data-flow
+
+**Human PM clarification:** cadets do not request equipment they do not need. A request for a replacement means the cadet needs the required equipment because their existing equipment is lost or unserviceable. A request therefore represents a genuine need, not a discretionary request for additional equipment.
+
+```mermaid
+flowchart TD
+    A([Cadet requests equipment]) --> B[Identify cadet, equipment variant, requested quantity, and defined unit]
+    B --> C[Determine the need represented by the request]
+    C --> D{Is this a replacement request?}
+    D -- Yes --> E[Identify the existing equipment as reported lost or unserviceable]
+    D -- No --> F[Relate the request to the cadet's applicable equipment requirement]
+    E --> G{Are the request details and need clear?}
+    F --> G
+    G -- No --> H[Clarify the request before relying on it]
+    H --> B
+    G -- Yes --> I[Record or update the outstanding request]
+    I --> J[Keep the request distinct from recorded equipment holdings]
+    J --> K[Make the request and its status available for review]
+    K --> L([End])
+```
+
+### Candidate request rules
+- A cadet request represents an actual equipment need; requests for discretionary extra equipment are not part of the modeled workflow.
+- A replacement request means the cadet needs the equipment because the existing equipment is lost or unserviceable.
+- A request records a need; it does not by itself establish that equipment was issued, returned, lost, or rendered unserviceable. Changes to recorded holdings and available stock must follow the applicable transaction behavior and documented category effects.
+- A request is associated with a cadet, an exact equipment variant, a quantity, and that variant's defined unit.
+- Requests remain distinct from recorded holdings and are not themselves evidence that the need has been fulfilled.
+- The model does not yet define when or how a request may be cancelled, superseded, or closed without fulfillment. It also does not yet specify how an existing request is updated when the cadet's requirement or the status of the original item changes.
