@@ -1,4 +1,4 @@
-# Behavioral Flow — Draft 0.2
+# Behavioral Flow — Draft 0.3
 
 **Status:** Draft; awaiting Human PM review. This artifact describes business behavior only. It does not select implementation technology.
 
@@ -35,7 +35,31 @@ flowchart TD
     T --> U
 ```
 
-## Behavioral rules represented
+## Shipment receipt — provisional behavioral data-flow
+
+**Provisional assumption for this draft:** the team can accurately identify and count the equipment received from a shipment. This assumption is awaiting stakeholder confirmation. The flow therefore models the normal receipt path and does not yet define discrepancy, damaged-item, or rejected-item handling.
+
+```mermaid
+flowchart TD
+    A([Shipment arrives]) --> B[Team member identifies each equipment variant]
+    B --> C[Count the quantity received using the variant's defined unit]
+    C --> D[Record the receipt: shipment, item, quantity, date, and relevant details]
+    D --> E[Increase recorded room stock by the received quantity]
+    E --> F[Make the receipt transaction and updated stock available for review]
+    F --> G([End])
+```
+
+### Provisional receipt rules
+
+- Record the quantity actually received, not merely the quantity expected on a shipment notice.
+- Identify each item variant using its unique item number and use its defined unit of measure.
+- The receipt transaction records the shipment reference or description, item variant, quantity, date, and relevant details.
+- Increase recorded room stock by exactly the quantity recorded as received.
+- Make the receipt transaction and resulting stock balance available for review.
+- The assumption that the team can always accurately identify and count shipments is provisional until confirmed by the stakeholder.
+- This flow does not yet specify handling for discrepancies, damaged equipment, rejected items, or uncertain quantities.
+
+## Behavioral rules represented for equipment issue
 
 - The uniform room team member records the transaction; the cadet is the recipient/requester.
 - Quantity is interpreted using the item's defined unit of measure (for example, one pair as one unit where that is the approved convention).
@@ -52,16 +76,17 @@ flowchart TD
 - Stock and holdings changes use the same item unit and quantity.
 - A partially fulfilled request must not be treated as fully fulfilled.
 - An unresolved issue must not silently change stock or holdings.
+- A recorded shipment receipt increases room stock by exactly the receipt quantity recorded.
 
-These are proposed implications of BR-01, BR-02, BR-04, BR-08, BR-10, and BR-12; the Human PM should confirm or correct them.
+These are proposed implications of BR-01, BR-02, BR-04, BR-07, BR-08, BR-10, and BR-12; the Human PM should confirm or correct them.
 
 ## Adjacent flows to model
 
-- Shipment receipt and starting balance (BR-01, BR-06, BR-07).
 - Return by condition, including damaged/unusable items (BR-02, BR-03, BR-08, BR-10).
 - Traceable correction of wrong or duplicate transactions (BR-03, BR-05, BR-08).
 - Requirements, holdings, and outstanding requests (BR-09–BR-12, BR-15).
 - Requisition planning and unreliable-stock warnings (BR-17–BR-18).
+- Initial inventory audit and establishing starting balances (BR-06, BR-07).
 
 ## Open questions
 
@@ -71,6 +96,7 @@ These are proposed implications of BR-01, BR-02, BR-04, BR-08, BR-10, and BR-12;
 4. Which outcomes close or retain a request beyond ordinary full or partial fulfillment?
 5. Which source controls cadet-level requirements?
 6. Do requisition calculations include factors beyond stock and unmet needs?
+7. Does the receiving flow need discrepancy, damaged-item, rejected-item, or uncertain-quantity paths after stakeholder confirmation?
 
 ## Approval gate
 
