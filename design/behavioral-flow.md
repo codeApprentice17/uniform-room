@@ -4,13 +4,13 @@
 
 ## Routine equipment issue — behavioral data-flow
 
-This flow covers a cadet requesting equipment, including when the uniform room has less available stock than requested. The Human PM has approved partial fulfillment as intended behavior.
+This flow records equipment actually issued to a cadet. Cadets are responsible for coming to the uniform room when they need equipment; the system does not track requests or fulfillment commitments. Partial issue may be recorded where operational rules permit it.
 
 ```mermaid
 flowchart TD
-    A([Cadet requests equipment]) --> B[Team member identifies cadet and item variant]
+    A([Cadet is present to receive equipment]) --> B[Team member identifies cadet and item variant]
     B --> C[Determine requested quantity using item's defined unit]
-    C --> D[Check recorded available stock and any related outstanding request]
+    C --> D[Check recorded available stock]
     D --> E{Is quantity and fulfillment policy clear?}
     E -- No --> F[Resolve uncertainty before recording a completed issue]
     F --> D
@@ -23,16 +23,10 @@ flowchart TD
     K --> L
     L --> M[Decrease room stock by quantity issued]
     L --> N[Increase cadet recorded holdings by same quantity]
-    M --> O[Update linked outstanding request, if any]
+    M --> O[Make transaction and resulting records available for review]
     N --> O
-    O --> P{Is requested quantity fully fulfilled?}
-    P -- Yes --> Q[Mark request fulfilled, if linked]
-    P -- No --> R[Keep remaining quantity outstanding]
-    Q --> S[Make transaction and resulting records available for review]
-    R --> S
-    J --> T[Make outstanding need available for review]
-    S --> U([End])
-    T --> U
+    O --> U([End])
+    J --> U
 ```
 
 ## Shipment receipt — provisional behavioral data-flow
@@ -95,7 +89,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A([Cadet requests an equipment exchange]) --> B[Identify original and replacement variants and quantities]
+    A([Cadet returns an original variant and receives a replacement if available]) --> B[Identify original and replacement variants and quantities]
     B --> C[Record return of original variant using the return flow]
     C --> D[Record issue of replacement variant using the issue flow]
     D --> E[Review both transactions and resulting records]
@@ -107,7 +101,7 @@ flowchart TD
 - The return updates the original variant's cadet holdings and available room stock according to the return's serviceability status.
 - The issue updates the replacement variant's room stock and the cadet's holdings according to the issue behavior, including partial fulfillment if applicable.
 - Keep each variant's identity, quantities, and effects distinct; do not net the two variants together.
-- If the return succeeds but the replacement issue cannot be completed, retain the accurately recorded return and handle the unfulfilled issue through the existing request/partial-fulfillment behavior. Do not imply that both sides completed merely because an exchange was requested.
+- If the return succeeds but the replacement issue cannot be completed, retain the accurately recorded return and handle the unfulfilled issue through the existing actual-issue behavior. Do not imply that both sides completed merely because an exchange was requested.
 - No additional atomic exchange behavior is assumed in the current scope.
 
 
@@ -155,7 +149,7 @@ flowchart TD
 - Transaction categories and their intended effects are supplied through stakeholder-provided external documentation.
 - The system receives and interprets documented categories and effects rather than inventing them.
 - Missing, ambiguous, conflicting, or behaviorally incompatible rules are clarified with the responsible source instead of guessed.
-- Interpreted category rules are available for review before being relied upon to change recorded inventory, cadet holdings, or request status.
+- Interpreted category rules are available for review before being relied upon to change recorded inventory, cadet holdings, or .
 - External source format, update cadence, and approval authority remain open.
 
 ## Incorrect or duplicate transaction correction — candidate behavioral data-flow
@@ -174,7 +168,7 @@ flowchart TD
     F -- No --> G[Investigate and resolve uncertainty]
     G --> F
     F -- Yes --> H[Authorized team member applies the correction]
-    H --> I[Reconcile affected stock, cadet holdings, and request state]
+    H --> I[Reconcile affected stock and cadet holdings]
     I --> J{Are all affected records consistent with the correction?}
     J -- No --> K[Investigate and resolve the inconsistency]
     K --> I
@@ -286,13 +280,13 @@ flowchart TD
 flowchart TD
     A([Cadet is active in the detachment]) --> B[Determine current cadet level]
     B --> C[Apply authoritative requirements for that level]
-    C --> D[Compare required quantities with recorded holdings and outstanding requests]
+    C --> D[Compare required quantities with recorded holdings]
     D --> E[Make expected holdings, recorded holdings, and unmet needs available for review]
     E --> F{Has the cadet advanced to another level?}
     F -- Yes --> G[Update current level]
     G --> C
     F -- No --> H{Has the cadet been dropped or commissioned?}
-    H -- No --> I[Continue tracking changes, requests, and needs]
+    H -- No --> I[Continue tracking changes, and needs]
     I --> D
     H -- Yes --> J[Identify all equipment recorded as issued to the cadet and not yet returned]
     J --> K[Uniform room team records equipment returned at exit using the return flow]
@@ -316,7 +310,7 @@ flowchart TD
 
 ## Determine a cadet's unmet equipment needs — candidate behavioral data-flow
 
-This flow compares the authoritative requirements for a cadet's current level with recorded holdings and separately shows any outstanding requests. A request does not count as equipment held or as a fulfilled requirement.
+This flow compares the authoritative requirements for a cadet's current level with recorded holdings to identify required equipment not yet issued.
 
 ```mermaid
 flowchart TD
@@ -340,8 +334,6 @@ flowchart TD
 - Compare quantities only when they refer to the same equipment variant and compatible unit of measure. If they do not match or are ambiguous, flag the issue for clarification instead of silently treating it as zero or substituting another variant.
 - Determine recorded holdings from recorded equipment changes, including issues, returns, and approved corrections.
 - Keep three distinct values visible: required quantity, recorded holdings, and unmet quantity.
-- An outstanding request is not a holding and does not itself satisfy any part of the requirement. Do not add requested quantities to holdings or treat a pending request as fulfilled equipment.
-- Show related outstanding requests separately so the team can see whether an unmet need already has a request in progress. This flow does not yet define whether or how request quantities should be reconciled against unmet quantities when requests are duplicated, superseded, or made for reasons other than standard requirements.
 - This flow determines and presents the recorded need; it does not guarantee physical holdings match the records.
 
 ## Plan equipment requisitions — candidate behavioral data-flow
@@ -374,7 +366,6 @@ flowchart TD
 - If a discrepancy is already known and unresolved, flag the affected balance and require investigation or reconciliation before presenting the quantity as confirmed. This exception is triggered by a known issue, not a routine reliability judgment.
 - Do not count unserviceable returned equipment as available stock.
 - This flow does not yet account for safety stock, expected future demand, supplier packaging or minimum order quantities, lead times, budget, approval thresholds, or other procurement rules. Whether any of these factors are required remains open.
-- Requests for equipment outside the authoritative standard may not be represented by standard unmet-need totals; how such requests should affect requisition planning remains open.
 - The flow presents planning information for team review. It does not place an order or assume that a calculated shortage is automatically authorized for purchase.
 
 ## Review a recorded transaction — candidate behavioral data-flow
@@ -386,7 +377,7 @@ flowchart TD
     A([Team member needs to review a transaction]) --> B[Search by item, date, cadet, or transaction type]
     B --> C[Present matching transactions]
     C --> D[Select a transaction]
-    D --> E[Show transaction details and recorded effects on stock, holdings, and request status where applicable]
+    D --> E[Show transaction details and recorded effects on stock and holdings where applicable]
     E --> F{Suspect an error or duplicate?}
     F -- No --> G[Leave records unchanged]
     F -- Yes --> H[Start the transaction correction flow]
@@ -397,7 +388,7 @@ flowchart TD
 ### Candidate transaction-review rules
 - Search uses relevant identifiers such as item, date, cadet, or transaction type; the exact interface is not selected here.
 - The selected transaction and its recorded details are available for inspection.
-- Where applicable, make recorded effects on room stock, cadet holdings, and request status understandable.
+- Where applicable, make recorded effects on room stock and cadet holdings understandable.
 - Review does not itself alter the transaction or related records.
 - Suspected errors or duplicates proceed through the separate correction behavior.
 
@@ -432,8 +423,7 @@ flowchart TD
 - Quantity is interpreted using the item's defined unit of measure (for example, one pair as one unit where that is the approved convention).
 - **Partial fulfillment is permitted:** issue the available quantity when stock is insufficient, rather than requiring the entire request to be available.
 - The issued quantity decreases room stock and increases the cadet's recorded holdings by exactly the same amount.
-- Any linked request reflects the quantity actually issued. The unfulfilled remainder stays outstanding; a partial issue must not close the request as fully fulfilled.
-- If no stock is available, no issue is recorded as completed and the unmet request remains visible.
+- Only the quantity actually issued changes room stock and cadet holdings. If no stock is available, no issue is recorded as completed and stock and holdings remain unchanged; the unissued standard requirement remains visible through the requirements-versus-holdings comparison.
 - If the unit or permitted action is unclear, resolve that uncertainty before completing the issue.
 - The resulting transaction and records must be reviewable.
 
@@ -441,7 +431,6 @@ flowchart TD
 
 - An issue must not be complete if only one of room stock or cadet holdings has changed.
 - Stock and holdings changes use the same item unit and quantity.
-- A partially fulfilled request must not be treated as fully fulfilled.
 - An unresolved issue must not silently change stock or holdings.
 - A recorded shipment receipt increases room stock by exactly the receipt quantity recorded.
 - A return decreases recorded cadet holdings; it increases available room stock unless the returned equipment is marked unserviceable.
@@ -450,7 +439,7 @@ flowchart TD
 - When a cadet exits, the system identifies equipment recorded as issued and not yet returned; return records update holdings and serviceable stock using the return rules.
 - Equipment not accounted for at exit remains visible for follow-up; exit alone does not count as a return.
 - Ongoing equipment-needs tracking ends after exit reconciliation, while historical records remain reviewable.
-- Outstanding requests do not count as recorded holdings or satisfy equipment requirements; required quantity, recorded holdings, unmet quantity, and request status remain distinct.
+- Required quantity, recorded holdings, and unmet quantity remain distinct.
 - A correction must reconcile every affected record to the intended corrected outcome.
 - A suspected duplicate must not continue to contribute twice to the recorded business outcome once corrected.
 
@@ -470,44 +459,12 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 1. Who approves the unit of measure for each variant, and where is it maintained?
 3. What correction representation and review history are required for incorrect or duplicate transactions?
 4. Which exceptional or disputed corrections, if any, require additional authorization?
-5. Which outcomes close or retain a request beyond ordinary full or partial fulfillment?
 6. What source-document format, update cadence, and clarification path are needed to reliably interpret the authoritative standard?
 7. Do requisition calculations include factors beyond stock and unmet needs, such as safety stock, future demand, supplier packaging, lead times, budget, or approval thresholds?
 8. Does the receiving flow need discrepancy, damaged-item, rejected-item, or uncertain-quantity paths after stakeholder confirmation?
 9. What should happen when a correction cannot be established confidently from available evidence?
-10. How should requisition planning account for requests outside the authoritative equipment standard?
 
 
 ## Approval gate
 
 Review actor responsibilities, normal and exception paths, consistency of stock and holdings, unit conventions, request state, BR traceability, and unresolved rules. Do not proceed to technical architecture until the Human PM approves behavioral fidelity or identifies an explicitly approved subset.
-
-
-## Record and maintain an equipment request — candidate behavioral data-flow
-
-**Human PM clarification:** cadets do not request equipment they do not need. A request for a replacement means the cadet needs the required equipment because their existing equipment is lost or unserviceable. A request therefore represents a genuine need, not a discretionary request for additional equipment.
-
-```mermaid
-flowchart TD
-    A([Cadet requests equipment]) --> B[Identify cadet, equipment variant, requested quantity, and defined unit]
-    B --> C[Determine the need represented by the request]
-    C --> D{Is this a replacement request?}
-    D -- Yes --> E[Identify the existing equipment as reported lost or unserviceable]
-    D -- No --> F[Relate the request to the cadet's applicable equipment requirement]
-    E --> G{Are the request details and need clear?}
-    F --> G
-    G -- No --> H[Clarify the request before relying on it]
-    H --> B
-    G -- Yes --> I[Record or update the outstanding request]
-    I --> J[Keep the request distinct from recorded equipment holdings]
-    J --> K[Make the request and its status available for review]
-    K --> L([End])
-```
-
-### Candidate request rules
-- A cadet request represents an actual equipment need; requests for discretionary extra equipment are not part of the modeled workflow.
-- A replacement request means the cadet needs the equipment because the existing equipment is lost or unserviceable.
-- A request records a need; it does not by itself establish that equipment was issued, returned, lost, or rendered unserviceable. Changes to recorded holdings and available stock must follow the applicable transaction behavior and documented category effects.
-- A request is associated with a cadet, an exact equipment variant, a quantity, and that variant's defined unit.
-- Requests remain distinct from recorded holdings and are not themselves evidence that the need has been fulfilled.
-- The model does not yet define when or how a request may be cancelled, superseded, or closed without fulfillment. It also does not yet specify how an existing request is updated when the cadet's requirement or the status of the original item changes.
