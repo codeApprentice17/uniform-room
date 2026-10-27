@@ -155,3 +155,9 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** The previous wording could imply the system manages or coordinates disposal. That is outside the system boundary; the record exists to keep inventory and holdings accurate, not to track equipment-condition or disposal operations.
 - **Recommendation:** Keep the behavioral flow focused on the inventory adjustment and its reviewable result. Do not introduce condition-management or disposal workflow.
 - **Status:** Human PM clarification recorded in BR-03, behavioral flow, and project context. Additional inventory-affecting event types remain an open scope question.
+
+### EXP-025 — Partial issues and requisition decisions remain team responsibilities
+- **Observation:** The Human PM clarified that partial issues are permitted where necessary and possible. No additional system behavior is required to decide what is out of stock or whether to requisition; the team is responsible for noticing needed equipment that is unavailable and making the requisition.
+- **Interpretation:** The system should accurately record actual movements and expose unmet standard needs, but should not turn stockout handling into a request, queue, fulfillment, or procurement workflow.
+- **Recommendation:** Keep the issue flow focused on the actual quantity issued and preserve the existing requirements-versus-holdings and stock-balance views. Keep requisition execution outside the system boundary.
+- **Status:** Human PM decision recorded in the behavioral flow and project context.
