@@ -148,6 +148,34 @@ flowchart TD
 - The current catalog workflow does not edit existing variants. How to correct a mistaken existing catalog entry remains a separate unresolved data-correction question.
 - Authorization for adding variants and defining units, and the source of unit conventions, remain open.
 
+
+
+## Establish starting inventory balances — candidate behavioral data-flow
+
+**Scope decision from the Human PM:** the physical inventory audit is an existing uniform-room activity outside the system boundary. The system receives the starting quantities produced by that audit, validates that each quantity is associated with the correct equipment variant and unit, and establishes reviewable starting balances.
+
+```mermaid
+flowchart TD
+    A([Uniform room team completes its physical inventory audit])
+    A --> B[Team provides starting quantity for each equipment variant]
+    B --> C[Confirm each quantity is associated with the correct item number and unit]
+    C --> D{Are all starting quantities usable and unambiguous?}
+    D -- No --> E[Ask the team to clarify or correct the supplied information]
+    E --> C
+    D -- Yes --> F[Establish the recorded starting stock for each variant]
+    F --> G[Make starting balances available for review]
+    G --> H([End])
+```
+
+### Candidate starting-balance rules
+
+- The physical audit itself is performed by the uniform room team and is outside the system's behavioral boundary.
+- The system receives a starting quantity for each equipment variant.
+- Each quantity must be associated with the correct unique item number and the variant's defined unit of measure.
+- Missing, ambiguous, or mismatched quantities must be clarified before a starting balance is established.
+- Established starting balances are available for review.
+- This flow does not yet specify import format, who authorizes initial balances, or how later changes to an established starting balance are handled.
+
 ## Behavioral rules represented for equipment issue
 
 - The uniform room team member records the transaction; the cadet is the recipient/requester.
@@ -176,7 +204,7 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 
 - Requirements, holdings, and outstanding requests (BR-09–BR-12, BR-15).
 - Requisition planning and unreliable-stock warnings (BR-17–BR-18).
-- Initial inventory audit and establishing starting balances (BR-06, BR-07).
+- Establishing starting balances from the team's completed physical audit (BR-06, BR-07); the audit itself is outside the system boundary.
 - Adding equipment variants, defining their units, and optionally recording internal relationships (BR-13–BR-14, BR-16). Existing-item editing is out of scope.
 - Exceptional receipt handling, and disposition of returned, damaged, or unusable equipment, if in scope.
 - Review/investigation behavior for questionable transactions (BR-05).
