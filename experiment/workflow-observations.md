@@ -173,3 +173,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** The event-type scope is bounded. Exchange classification is distinct from the inventory effect applied to each equipment variant. The system does not track cadet-custody loss/unserviceability, or the assessment/disposal process for in-room unserviceability.
 - **Recommendation:** Keep the two exchange records distinct and verify their separate balance effects. Remove the open question about whether additional event types are needed, while retaining questions about external category documentation, required details, and receipt exceptions.
 - **Status:** Human PM decision recorded in business requirements, behavioral flow, and project context.
+
+
+### EXP-028 — Shipment exception handling stays outside inventory tracking
+- **Observation:** The Human PM decided that shipment receipts include only the serviceable quantity accepted into inventory. Damaged or unserviceable items in a shipment do not receive separate inventory events. Shipment discrepancies are handled outside the system; the system records only confirmed inventory changes.
+- **Interpretation:** The inventory record represents confirmed accepted stock, not the shipment notice's expected quantity or a log of supplier disputes. This avoids adding discrepancy-management behavior to the system boundary.
+- **Recommendation:** Keep receipt behavior limited to accepted serviceable quantity and ensure uncertain or rejected quantities cannot increase recorded stock. Do not add a separate discrepancy workflow without an explicit scope change.
+- **Status:** Human PM decision recorded in BR-01, shipment receipt behavioral flow, and project context.
