@@ -368,7 +368,7 @@ flowchart TD
 - Compare total unmet need for each variant with the recorded available room stock for that same variant.
 - Show unmet need, available stock, and any resulting shortage as distinct values. A shortage is a planning input, not a completed purchase or requisition.
 - The tracking system is intended to maintain reliable stock balances through the initial audited baseline and consistent recording of subsequent movements. A routine subjective reliability assessment is not part of requisition planning.
-- If a discrepancy is already known and unresolved, flag the affected balance and require investigation or reconciliation before presenting the quantity as confirmed. This exception is triggered by a known issue, not a routine reliability judgment.
+- If a discrepancy is already known and unresolved, flag the affected balance and require investigation or reconciliation before presenting the quantity as confirmed. This exception is triggered by a known issue, not a routine reliability judgment. The initial scope does not require the system to independently detect discrepancies or routinely assess whether otherwise-unflagged balances are unreliable.
 - Do not count unserviceable returned equipment as available stock.
 - This flow does not yet account for safety stock, expected future demand, supplier packaging or minimum order quantities, lead times, budget, approval thresholds, or other procurement rules. Whether any of these factors are required remains open.
 - The flow presents planning information for team review. It does not place an order or assume that a calculated shortage is automatically authorized for purchase.
@@ -473,7 +473,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 | BR-15 — Maintain equipment requirements | Partial | Initial standard loading is modeled; receiving authorized updates and applying changes to existing requirements need clearer behavior. |
 | BR-16 — Add items/requirements without restructuring records | Partial | Adding variants is modeled; independently adding or changing requirement entries without changing cadet records is not yet explicit. |
 | BR-17 — Determine requisition quantity | Candidate coverage with open policy | Standard unmet need is compared with recorded available stock. Formula/rounding and any additional procurement constraints are not defined. |
-| BR-18 — Identify unreliable or insufficient stock | Human PM scope decision required | Known unresolved discrepancies are flagged, but the initial-scope expectation for detecting/identifying unreliable stock is not yet decided. |
+| BR-18 — Flag known unresolved stock discrepancies | Candidate coverage; initial scope decided | Flag a balance only when a discrepancy is already known and unresolved; require investigation/reconciliation before treating it as confirmed for requisition planning. No independent discrepancy detection or routine reliability assessment is required. |
 
 ## Remaining behavioral gaps and open questions
 
@@ -484,8 +484,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 5. **Catalog/unit authority:** Who authorizes a new variant and its unit? What is the process if an existing variant or unit definition is discovered to be wrong, given that editing existing variants is out of scope?
 6. **Requirement-entry maintenance:** How are new or changed cadet-level requirement entries provided and reviewed independently of catalog additions?
 7. **Requisition policy:** Is shortage simply the positive difference between aggregate unmet standard need and recorded available stock, or do safety stock, future demand, supplier packaging/minimum quantities, lead time, budget, or approval thresholds matter?
-8. **BR-18 scope:** Is identifying known discrepancies sufficient for the initial delivery, or does the stakeholder expect additional behavior for identifying stock records that may be unreliable?
-9. **Issue when stock is insufficient:** Confirm the intended operational rule for partial issues. The model currently permits recording only the quantity actually issued where operational rules allow it; no request/fulfillment state is tracked.
+8. **Issue when stock is insufficient:** Confirm the intended operational rule for partial issues. The model currently permits recording only the quantity actually issued where operational rules allow it; no request/fulfillment state is tracked.
 
 Do not proceed to technical architecture until the Human PM approves the behavioral baseline or explicitly approves a defined subset.
 
