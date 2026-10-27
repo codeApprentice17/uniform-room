@@ -24,3 +24,9 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Tool capability boundaries caused a small manual handoff.
 - **Recommendation:** Consider recording the specific working GitHub access path in organizational tool guidance only if the Human Organization Owner later approves that organizational change.
 - **Status:** Resolved for this project setup.
+
+### EXP-004 — Transaction correction keeps business outcome separate from implementation representation
+- **Observation:** The Human PM accepted a candidate behavioral flow in which a team member identifies and reviews a suspected error/duplicate, determines the intended correction, applies it, reconciles affected records, and makes the outcome reviewable. The Human PM directed that any authorized team member may make routine corrections but explicitly left the representation of the correction open until the business outcome is defined.
+- **Interpretation:** Separating required business behavior from the choice to edit, reverse, or replace a transaction helps defer implementation-shaped decisions. The correction flow remains a candidate model, not stakeholder-approved policy.
+- **Recommendation:** Validate correction policy with the stakeholder when practical, especially treatment of original entries, review history, disputed corrections, and authorization for exceptional cases.
+- **Status:** Candidate flow added to behavioral model; policy open.
