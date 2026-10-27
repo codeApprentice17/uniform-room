@@ -1,4 +1,4 @@
-# Behavioral Flow — Draft 0.3
+# Behavioral Flow — Draft 0.4
 
 **Status:** Draft; awaiting Human PM review. This artifact describes business behavior only. It does not select implementation technology.
 
@@ -59,6 +59,30 @@ flowchart TD
 - The assumption that the team can always accurately identify and count shipments is provisional until confirmed by the stakeholder.
 - This flow does not yet specify handling for discrepancies, damaged equipment, rejected items, or uncertain quantities.
 
+## Cadet equipment return — provisional behavioral data-flow
+
+**Provisional assumption for this draft:** equipment returned by a cadet is not added back to available room stock. This is a working assumption, not yet a confirmed stakeholder rule. The later disposition of returned equipment is outside this flow until clarified.
+
+```mermaid
+flowchart TD
+    A([Cadet returns equipment]) --> B[Team member identifies cadet and equipment variant]
+    B --> C[Determine returned quantity using the item's defined unit]
+    C --> D[Record return transaction with cadet, item, quantity, date, and relevant details]
+    D --> E[Decrease cadet recorded holdings by the returned quantity]
+    E --> F[Do not add returned quantity to available room stock]
+    F --> G[Make return transaction and resulting records available for review]
+    G --> H([End])
+```
+
+### Provisional return rules
+
+- Record the quantity physically returned, using the item's defined unit of measure.
+- Reduce the cadet's recorded holdings by the returned quantity.
+- Do not increase available room stock for returned equipment under the current provisional assumption.
+- Keep the return transaction reviewable.
+- This flow does not define the later disposition, storage, repair, or disposal of returned equipment.
+- Confirm the rule with the stakeholder and revise the flow if actual policy differs.
+
 ## Behavioral rules represented for equipment issue
 
 - The uniform room team member records the transaction; the cadet is the recipient/requester.
@@ -77,21 +101,22 @@ flowchart TD
 - A partially fulfilled request must not be treated as fully fulfilled.
 - An unresolved issue must not silently change stock or holdings.
 - A recorded shipment receipt increases room stock by exactly the receipt quantity recorded.
+- Under the provisional return assumption, a return decreases recorded cadet holdings but does not increase available room stock.
 
 These are proposed implications of BR-01, BR-02, BR-04, BR-07, BR-08, BR-10, and BR-12; the Human PM should confirm or correct them.
 
 ## Adjacent flows to model
 
-- Return by condition, including damaged/unusable items (BR-02, BR-03, BR-08, BR-10).
 - Traceable correction of wrong or duplicate transactions (BR-03, BR-05, BR-08).
 - Requirements, holdings, and outstanding requests (BR-09–BR-12, BR-15).
 - Requisition planning and unreliable-stock warnings (BR-17–BR-18).
 - Initial inventory audit and establishing starting balances (BR-06, BR-07).
+- Disposition of returned, damaged, or unusable equipment, if in scope.
 
 ## Open questions
 
 1. Who approves the unit of measure for each variant, and where is it maintained?
-2. Which return conditions restore availability?
+2. What happens to equipment returned by cadets if it is not added back to available stock?
 3. How should incorrect or duplicate transactions be corrected?
 4. Which outcomes close or retain a request beyond ordinary full or partial fulfillment?
 5. Which source controls cadet-level requirements?
