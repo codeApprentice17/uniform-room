@@ -86,3 +86,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** A routine subjective reliability gate undermines the system's intended operating model. However, consistent records do not by themselves guarantee that the records match physical stock if a movement is omitted or entered incorrectly, so known discrepancies still need explicit handling.
 - **Recommendation:** Model reliable recorded balances as the normal condition, support consistency through transaction behavior, and define how known discrepancies are investigated or reconciled. Keep procurement factors outside the current model until the stakeholder confirms which matter.
 - **Status:** Human PM reviewed and approved the revised candidate behavioral flow.
+
+
+### EXP-013 — Transaction review separated from correction; nonstandard changes exposed as unresolved policy
+- **Observation:** The model did not yet explicitly cover transaction review (BR-05) or nonstandard inventory changes (BR-03). Candidate flows now separate inspection from correction and identify that nonstandard changes need event-specific balance effects.
+- **Interpretation:** Review should not silently mutate data. Treating every loss, damage, or disposal as an identical stock adjustment could corrupt available-stock or holdings records.
+- **Recommendation:** Validate the review flow and define event-specific business rules for losses, damage, disposal, and other nonstandard changes before treating the behavioral baseline as complete.
+- **Status:** Candidate flows added; awaiting Human PM review and business-rule clarification.
