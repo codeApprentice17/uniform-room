@@ -93,3 +93,9 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Review should not silently mutate data. Treating every loss, damage, or disposal as an identical stock adjustment could corrupt available-stock or holdings records.
 - **Recommendation:** Validate the review flow and define event-specific business rules for losses, damage, disposal, and other nonstandard changes before treating the behavioral baseline as complete.
 - **Status:** Human PM approved both candidate flows. Business-rule clarification for the effects of loss, damage, disposal, and other nonstandard changes remains open; behavioral baseline is not yet complete.
+
+### EXP-014 — Requirement-to-behavior traceability exposed remaining coverage gaps
+- **Observation:** A first-pass traceability review of BR-01–BR-18 found candidate coverage for the principal workflows, but several requirements are only partially covered. Explicit gaps include equipment exchanges, the complete transaction-category and unit-convention rules, authorized updates to equipment requirements, and adding/changing requirement entries independently of cadet records. Receipt exceptions and event-specific nonstandard-change effects also remain unresolved.
+- **Interpretation:** A broad workflow diagram can appear complete while still omitting distinct business outcomes or lifecycle operations. Traceability needs to test each requirement's actual behavior, not merely whether a related section exists.
+- **Recommendation:** Close or explicitly defer each partial/gap item, and decide the scope status of BR-18, before asking the Human PM to approve the complete behavioral baseline. Preserve intentional scope exclusions, such as editing existing equipment variants, as explicit decisions rather than treating them as accidental omissions.
+- **Status:** Initial review complete; follow-up behavior and business-rule decisions remain open.
