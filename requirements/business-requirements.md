@@ -66,9 +66,9 @@ The uniform room team shall be able to introduce new equipment variants or requi
 The uniform room team shall be able to determine the quantity to requisition, given reliable current stock and the aggregate difference between authoritative equipment requirements and recorded cadet holdings.
 
 ### BR-18 — Identify unreliable or insufficient stock
-The uniform room team shall be able to identify when recorded inventory is insufficient or requires verification before it is relied upon for a requisition decision.
+The uniform room team shall be able to flag an equipment variant whose recorded stock balance is already known to have an unresolved discrepancy and prevent that balance from being treated as confirmed for requisition planning until it is investigated or reconciled.
 
-**Scope note:** BR-18 is a PM AI recommendation included for Human PM consideration as part of the working baseline. Whether it belongs in the initial delivery scope remains a business-scope decision.
+**Scope decision:** Initial scope covers known unresolved discrepancies only. The system is not required to independently detect discrepancies or routinely assess the reliability of balances that have no known unresolved issue.
 
 ## Traceability and unresolved rules
 - BR-01–BR-05 address transaction recording and review.
