@@ -5,7 +5,7 @@
 ## Scenario A — Record equipment transactions
 
 ### BR-01 — Record inventory movements
-The uniform room team shall be able to record equipment received into or removed from uniform room inventory, given the item variant, quantity, transaction type, date, and relevant transaction details.
+The uniform room team shall be able to record confirmed inventory movements into or out of uniform room inventory, given the item variant, quantity, transaction type, date, and relevant transaction details. For shipment receipts, record only the serviceable quantity accepted into inventory; handle shipment discrepancies outside the system and do not create separate inventory records for damaged or unserviceable shipment items.
 
 ### BR-02 — Record cadet equipment changes
 The uniform room team shall be able to record equipment issued to a cadet, returned by a cadet leaving the detachment, or involved in a serviceable exchange, given the cadet, item variant, quantity, and transaction details. A serviceable exchange is represented by two separate transaction records, both classified as serviceable exchange, with the return effects applied to the original variant and issue effects applied to the replacement variant.
