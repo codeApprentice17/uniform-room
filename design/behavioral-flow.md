@@ -176,6 +176,33 @@ flowchart TD
 - Established starting balances are available for review.
 - This flow does not yet specify import format, who authorizes initial balances, or how later changes to an established starting balance are handled.
 
+
+
+## Load authoritative equipment requirements — candidate behavioral data-flow
+
+**Scope assumption from the Human PM:** an existing authoritative document provides the equipment standard. Creating or approving that external standard is outside the system boundary. The system receives and interprets the standard so requirements can be used in later holdings and outstanding-needs workflows.
+
+```mermaid
+flowchart TD
+    A([Existing authoritative equipment standard is provided])
+    A --> B[Identify cadet levels, equipment variants, and required quantities]
+    B --> C[Associate each requirement with the correct level, variant, and unit]
+    C --> D{Are the requirements complete and unambiguous?}
+    D -- No --> E[Clarify the supplied standard with the responsible source]
+    E --> B
+    D -- Yes --> F[Make the interpreted requirements available for review]
+    F --> G([End])
+```
+
+### Candidate requirements rules
+
+- The authoritative equipment standard exists outside the system and is provided to it.
+- The system interprets the standard as requirements associated with a cadet level, equipment variant, required quantity, and the variant's defined unit of measure.
+- Missing, ambiguous, or mismatched requirements must be clarified rather than silently treated as zero or as a different item.
+- Interpreted requirements are available for review before being relied upon to determine expected holdings or outstanding needs.
+- The source document's file format, update cadence, and technical import method remain open; no particular implementation is selected here.
+- Creating, approving, or governing the external standard is outside the current system boundary.
+
 ## Behavioral rules represented for equipment issue
 
 - The uniform room team member records the transaction; the cadet is the recipient/requester.
@@ -202,7 +229,7 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 
 ## Adjacent flows to model
 
-- Requirements, holdings, and outstanding requests (BR-09–BR-12, BR-15).
+- Comparing authoritative equipment requirements with recorded holdings and outstanding requests (BR-09–BR-12, BR-15); the external standard's creation and approval are outside the system boundary.
 - Requisition planning and unreliable-stock warnings (BR-17–BR-18).
 - Establishing starting balances from the team's completed physical audit (BR-06, BR-07); the audit itself is outside the system boundary.
 - Adding equipment variants, defining their units, and optionally recording internal relationships (BR-13–BR-14, BR-16). Existing-item editing is out of scope.
@@ -216,7 +243,7 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 3. What correction representation and review history are required for incorrect or duplicate transactions?
 4. Which exceptional or disputed corrections, if any, require additional authorization?
 5. Which outcomes close or retain a request beyond ordinary full or partial fulfillment?
-6. Which source controls cadet-level requirements?
+6. What source-document format, update cadence, and clarification path are needed to reliably interpret the authoritative standard?
 7. Do requisition calculations include factors beyond stock and unmet needs?
 8. Does the receiving flow need discrepancy, damaged-item, rejected-item, or uncertain-quantity paths after stakeholder confirmation?
 9. What should happen when a correction cannot be established confidently from available evidence?
