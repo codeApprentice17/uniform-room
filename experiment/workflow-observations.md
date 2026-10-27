@@ -81,8 +81,8 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Status:** Human PM reviewed and approved the candidate behavioral flow.
 
 
-### EXP-012 — Requisition shortage separated from order authorization
-- **Observation:** The candidate requisition flow compares aggregated unmet needs and recorded available stock by exact equipment variant, flags stock balances that are not reliable enough to support a trusted quantity, and presents any calculated shortage as planning information rather than an authorized purchase.
-- **Interpretation:** A mathematically calculated shortage can still be misleading if the underlying stock balance is unreliable, and a shortage does not itself establish procurement approval or account for external purchasing rules.
-- **Recommendation:** Keep data reliability visible and leave procurement factors outside the current model until the stakeholder confirms which matter.
-- **Status:** Candidate flow added to behavioral model; awaiting Human PM review.
+### EXP-012 — Requisition planning assumes maintained stock balances, with known discrepancies handled as exceptions
+- **Observation:** The first candidate flow asked the team to judge whether stock was sufficiently reliable each time they planned a requisition. The Human PM challenged this because the tracking system's purpose is to maintain reliable stock records. The revised flow uses recorded stock as the normal input and flags only a discrepancy already known to be unresolved; it continues to distinguish planning shortages from purchase authorization.
+- **Interpretation:** A routine subjective reliability gate undermines the system's intended operating model. However, consistent records do not by themselves guarantee that the records match physical stock if a movement is omitted or entered incorrectly, so known discrepancies still need explicit handling.
+- **Recommendation:** Model reliable recorded balances as the normal condition, support consistency through transaction behavior, and define how known discrepancies are investigated or reconciled. Keep procurement factors outside the current model until the stakeholder confirms which matter.
+- **Status:** Human PM reviewed and approved the revised candidate behavioral flow.
