@@ -4,18 +4,18 @@ Project documentation for improving how the ROTC detachment uniform room tracks 
 
 ## Current status
 
-- **Lifecycle stage:** Business requirements baseline established; behavioral data-flow model in draft.
+- **Lifecycle stage:** Behavioral baseline approved; technical architecture design next.
 - **Problem summary:** Validated by the stakeholder.
 - **Business needs:** Validated by the stakeholder.
 - **Business requirements:** Working baseline approved by the Human PM for progression to behavioral modeling.
-- **Behavioral model:** Draft only; awaiting Human PM review and approval.
-- **Technical architecture:** Not started. Do not select a technology or data structure before behavioral behavior is approved.
+- **Behavioral model:** Approved by Human PM, including recurring operational flows and separate setup/configuration guidance.
+- **Technical architecture:** Not started. Compare credible alternatives against the approved behavioral baseline before selecting a direction.
 
 ## Navigate the project
 
 - [Project context and decisions](PROJECT-CONTEXT.md)
 - [Business requirements](requirements/business-requirements.md)
-- [Behavioral data-flow model — draft](design/behavioral-data-flow.md)
+- [Approved behavioral data-flow model](design/behavioral-data-flow.md)
 - [Workflow experiment observations](experiment/workflow-observations.md)
 
 ## Working principles
