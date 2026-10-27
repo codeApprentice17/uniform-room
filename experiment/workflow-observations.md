@@ -119,7 +119,7 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 
 ### EXP-018 — Updated BR-01–BR-18 traceability review after additional behavioral flows
 - **Observation:** The model now explicitly includes equipment exchanges, externally supplied quantity conventions, and externally documented transaction categories/effects. Comparing the current flow set with the working BR baseline still shows partial coverage for BR-01, BR-03, BR-04, BR-07, BR-08, BR-10, BR-12, BR-13, BR-14, BR-15, BR-16, and BR-17. BR-18 remains a scope decision. BR-02, BR-05, BR-06, BR-09, and BR-11 have candidate-level coverage, subject to the caveats noted below.
-- **Interpretation:** Having a flow for a workflow is not sufficient when it leaves a business outcome undefined or omits an independently required capability. The most consequential remaining gaps are nonstandard-event effects on stock/holdings, complete request lifecycle behavior, authorized maintenance of authoritative requirements, requirement-entry changes independent of cadet records, and the scope/meaning of BR-18.
+- **Interpretation:** Having a flow for a workflow is not sufficient when it leaves a business outcome undefined or omits an independently required capability. The most consequential remaining gaps are nonstandard-event effects on stock/holdings, authorized maintenance of authoritative requirements, requirement-entry changes independent of cadet records, and the scope/meaning of BR-18.
 - **Recommendation:** Resolve gaps by either defining the missing business behavior, recording an explicit scope exclusion, or revising a requirement with Human PM approval. Do not proceed to technical architecture until the Human PM approves the complete behavioral baseline or explicitly approves a defined subset.
 - **Status:** First-pass review updated after EXP-015–EXP-017; follow-up decisions remain open.
 
@@ -134,13 +134,13 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **BR-08:** Partial — ordinary issue/return/exchange consistency is modeled; nonstandard effects and correction representation/policy remain open.
 - **BR-09:** Candidate-level coverage — authoritative requirements and cadet level inform expected equipment; source interpretation and maintenance remain open.
 - **BR-10:** Partial — holdings derive from recorded changes, but nonstandard-event effects remain unresolved.
-- **BR-11:** Candidate-level coverage — required quantity, holdings, unmet quantity, and outstanding requests are distinguished; unusual/duplicate request policy remains open.
-- **BR-12:** Partial — ordinary full/partial fulfillment is modeled, but creation, other resolution paths, and request lifecycle boundaries are incomplete.
+- **BR-11:** Candidate-level coverage — required quantity, recorded holdings, and unmet standard-required quantity are distinguished.
+- **BR-12:** Out of scope by explicit Human PM decision — the system does not track cadet requests, queues, or fulfillment commitments.
 - **BR-13:** Partial by deliberate scope — adding new variants is modeled; editing existing variants is out of scope; authorization remains open.
 - **BR-14:** Partial — external quantity conventions are modeled; unit authority and catalog compatibility need validation.
 - **BR-15:** Partial — loading the external standard is modeled; authorized changes and ongoing maintenance need clearer behavior.
 - **BR-16:** Partial — variant addition is modeled; independent addition/change of requirement entries is not explicit enough.
-- **BR-17:** Candidate-level coverage with open policy — shortage calculation is modeled; out-of-standard requests and procurement constraints remain undecided.
+- **BR-17:** Candidate-level coverage with open policy — shortage calculation is based on standard unmet needs and recorded available stock; procurement constraints remain undecided.
 - **BR-18:** Human PM scope decision needed — known unresolved discrepancies are handled as exceptions, but the requirement’s intended capability and initial-scope status must be decided explicitly.
 
 
@@ -149,3 +149,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Request tracking should not treat requests as discretionary demand or automatically add replacement requests on top of authoritative requirements. A request is separate from a recorded holding or a completed inventory movement; the request alone does not establish that an item was lost, returned, or issued.
 - **Recommendation:** Preserve the distinction between requirements, recorded holdings, and request status. Define how requests are cancelled, superseded, or closed without fulfillment and how request state responds to changes in requirements or original-item status before claiming the request lifecycle is complete.
 - **Status:** Business rule captured in candidate behavioral model; request closure and update rules remain open.
+
+
+### EXP-020 — Cadet request tracking explicitly excluded from scope
+- **Observation:** The Human PM clarified with the stakeholder that cadets are responsible for coming to the uniform room when they need equipment. The system only needs to track physical inventory, recorded cadet holdings, and equipment not yet issued relative to the authoritative standard for the cadet's current level.
+- **Interpretation:** Requests, queues, and fulfillment commitments are not system responsibilities. Standard-required unmet needs are derived by comparing authoritative requirements with recorded holdings. If a cadet cannot exchange a serviceable item for the desired variant, the cadet is responsible for supplying themselves.
+- **Recommendation:** Remove request state from behavioral flows, transaction-review details, correction reconciliation, lifecycle tracking, invariants, and requisition calculations. Preserve only actual inventory movements and the requirements-versus-holdings comparison. Keep BR-12 explicitly marked out of scope rather than silently deleting the requirement.
+- **Status:** BR-11/BR-12/BR-17 updated; behavioral-flow document reconciled in commit c50db8e. Full cross-document consistency and remaining stale references still require verification.
