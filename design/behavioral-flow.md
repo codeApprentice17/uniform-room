@@ -1,6 +1,6 @@
 # Behavioral Flow — Draft 0.7
 
-**Status:** Draft; awaiting Human PM review of the complete behavioral model. This artifact describes recurring operational behavior only; it does not select implementation technology. Initial setup and infrequent reference-data configuration are documented separately in [Initial Setup and Configuration](initial-setup-and-configuration.md).
+**Status:** Behavioral baseline approved by Human PM. This document describes recurring operational behavior only. This artifact describes recurring operational behavior only; it does not select implementation technology. Initial setup and infrequent reference-data configuration are documented separately in [Initial Setup and Configuration](initial-setup-and-configuration.md).
 
 ## Routine equipment issue — behavioral data-flow
 
@@ -383,8 +383,8 @@ This section is a first-pass traceability review, not Human PM approval of the b
 4. **Requirement-entry maintenance:** How are new or changed cadet-level requirement entries provided and reviewed independently of catalog additions?
 5. **Unmet-quantity calculation:** Approved by Human PM. When required quantity and recorded holdings use the same variant and compatible unit, unmet quantity is required minus holdings if required exceeds holdings, otherwise zero. Ambiguous or incompatible data must be clarified rather than silently calculated.
 
-Do not proceed to technical architecture until the Human PM approves the behavioral baseline or explicitly approves a defined subset.
+The Human PM approved this behavioral baseline and the separate initial setup/configuration guide on 2026-10-27. Proceed to technical architecture while preserving listed unresolved questions as constraints or explicit design dependencies.
 
 ## Approval gate
 
-Review actor responsibilities, normal and exception paths, consistency of stock and holdings, unit conventions, BR traceability, and unresolved rules. Do not proceed to technical architecture until the Human PM approves behavioral fidelity or identifies an explicitly approved subset.
+Review actor responsibilities, normal and exception paths, consistency of stock and holdings, unit conventions, BR traceability, and unresolved rules. Approval gate passed: the Human PM approved the behavioral baseline and separate setup/configuration guide on 2026-10-27.
