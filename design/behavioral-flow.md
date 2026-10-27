@@ -65,13 +65,13 @@ flowchart TD
 - If no serviceable quantity is accepted, create no inventory receipt and make no stock change.
 - Make the receipt transaction and resulting stock balance available for review.
 
-## Cadet equipment return — candidate behavioral data-flow
+## Cadet-exit equipment return — candidate behavioral data-flow
 
-**Stakeholder-confirmed rule:** returned equipment is added back to available stock unless the team marks it unserviceable. The return is recorded either way, and the cadet's recorded holdings are reduced by the quantity actually returned.
+**Scope:** This ordinary return flow applies when a cadet leaves the detachment and turns in equipment. A serviceable exchange is modeled separately below. Returned equipment is added back to available stock unless the team marks it unserviceable; recorded cadet holdings are reduced by the quantity actually returned.
 
 ```mermaid
 flowchart TD
-    A([Cadet returns equipment]) --> B[Team member identifies cadet and equipment variant]
+    A([Cadet leaving detachment turns in equipment]) --> B[Team member identifies cadet and equipment variant]
     B --> C[Determine returned quantity using the item's defined unit]
     C --> D[Assess whether returned equipment is serviceable]
     D --> E[Record return transaction with cadet, item, quantity, date, and serviceability status]
@@ -86,7 +86,7 @@ flowchart TD
 
 ### Candidate return rules
 
-- Record the quantity physically returned, using the item's defined unit of measure.
+- For a cadet-exit turn-in, record the quantity physically returned, using the item's defined unit of measure.
 - Reduce the cadet's recorded holdings by the quantity returned, whether serviceable or unserviceable.
 - Returned equipment increases available room stock unless it is marked unserviceable.
 - Equipment marked unserviceable must not be counted as available stock for issue or requisition calculations.
@@ -97,16 +97,16 @@ flowchart TD
 
 ## Serviceable equipment exchange — two transaction records
 
-**Human PM decision:** a serviceable exchange is represented by two separate transaction records, both classified as a **serviceable exchange**: one record for the original equipment variant returned by the cadet and one for the replacement variant issued to the cadet. Each record applies its own inventory and holdings effects to its own equipment variant.
+**Human PM decision:** a serviceable exchange is represented by two separate transaction records, both classified as a **serviceable exchange**. Each record must make its behavioral role clear: **original variant returned** or **replacement variant issued**. The shared category does not mean the records have the same effect. The original-side record decreases the cadet's holdings and increases available stock for that variant; the replacement-side record decreases available stock and increases the cadet's holdings for that variant.
 
 ```mermaid
 flowchart TD
     A([Cadet presents serviceable equipment for exchange]) --> B[Identify cadet, original variant, replacement variant, and quantities]
-    B --> C[Record exchange transaction for original variant as returned]
-    C --> D[Increase available room stock of original variant and decrease cadet holdings of that variant]
+    B --> C[Record serviceable exchange transaction for original variant with role: returned]
+    C --> D[Decrease cadet holdings and increase available room stock for original variant]
     D --> E{Is the replacement physically issued?}
-    E -- Yes --> F[Record a second serviceable exchange transaction for replacement variant as issued]
-    F --> G[Decrease available room stock of replacement variant and increase cadet holdings of that variant]
+    E -- Yes --> F[Record second serviceable exchange transaction with role: replacement issued]
+    F --> G[Decrease available room stock and increase cadet holdings for replacement variant]
     G --> H[Make both records and resulting balances available for review]
     E -- No --> I[Do not record a replacement-side transaction]
     H --> Z([End])
@@ -114,7 +114,7 @@ flowchart TD
 ```
 
 ### Exchange behavior rules
-- Record the exchange as two separate records, each classified as serviceable exchange: one for the original variant returned and one for the replacement variant issued.
+- Record the exchange as two separate records, each classified as serviceable exchange and each explicitly identifiable as either the original variant returned or the replacement variant issued.
 - Apply the return effects only to the original variant: increase available room stock and decrease the cadet's recorded holdings by the quantity returned.
 - Apply the issue effects only to the replacement variant: decrease available room stock and increase the cadet's recorded holdings by the quantity actually issued.
 - Keep variant identities and quantities distinct; do not net the two variants together.
@@ -164,7 +164,7 @@ flowchart TD
 - Transaction categories and their intended effects are supplied through stakeholder-provided external documentation.
 - The system receives and interprets documented categories and effects rather than inventing them.
 - Missing, ambiguous, conflicting, or behaviorally incompatible rules are clarified with the responsible source instead of guessed.
-- Interpreted category rules are available for review before being relied upon to change recorded inventory, cadet holdings, or .
+- Interpreted category rules are available for review before being relied upon to change recorded inventory or cadet holdings.
 - External source format, update cadence, and approval authority remain open.
 
 ## Correct an incorrect or duplicate transaction — behavioral data-flow
@@ -340,37 +340,32 @@ flowchart TD
 - Keep required quantity, recorded holdings, and unmet quantity distinct.
 - This flow determines and presents standard-required need; it does not guarantee physical holdings match the records.
 
-## Plan equipment requisitions — candidate behavioral data-flow
+## Present stock and unmet needs for team-led requisition decisions — candidate behavioral data-flow
 
-This flow helps the team assess replenishment needs from recorded unmet equipment needs and the stock balances maintained by the tracking system. Reliable, consistent inventory records are the intended normal operating condition; the flow does not ask the team to make a routine subjective judgment about stock reliability.
+The system presents recorded available stock by variant alongside standard-required unmet needs so the team can make its own requisition decision outside the system. It does not calculate or authorize a requisition quantity. Reliable, consistent inventory records are the intended normal operating condition; the system does not ask the team to make a routine subjective judgment about stock reliability.
 
 ```mermaid
 flowchart TD
-    A([Team member begins requisition planning]) --> B[Review unmet equipment needs for active cadets]
+    A([Team member reviews information for requisition decisions]) --> B[Review unmet standard-required needs for active cadets]
     B --> C[Group unmet quantities by exact equipment variant and defined unit]
     C --> D[Retrieve recorded available stock for each variant]
-    D --> E[Compare total unmet need with recorded available stock]
-    E --> F[Determine any shortage for each variant]
-    F --> G[Present unmet need, available stock, and calculated shortage separately]
-    G --> H{Is a discrepancy already known to be unresolved?}
-    H -- No --> I[Make planning results available for review]
-    H -- Yes --> J[Flag the affected variant and identify the unresolved discrepancy]
-    J --> K[Require investigation or reconciliation before treating the affected quantity as confirmed]
-    K --> I
-    I --> L([End])
+    D --> E[Present unmet needs and available stock side by side by variant]
+    E --> F{Is a discrepancy already known to be unresolved for a variant?}
+    F -- No --> G[Make the displayed information available for team review]
+    F -- Yes --> H[Flag the affected stock balance as unconfirmed]
+    H --> I[Require investigation or reconciliation before treating that balance as confirmed]
+    I --> G
+    G --> J[Team decides whether and how much to requisition outside the system]
+    J --> K([End])
 ```
 
-### Candidate requisition-planning rules
+### Candidate stock-and-needs presentation rules
 
-- Use unmet needs determined from authoritative requirements and recorded cadet holdings.
-- Aggregate quantities only for the same equipment variant and compatible unit of measure. Do not merge different variants, including size variants, simply because they may be related.
-- Compare total unmet need for each variant with the recorded available room stock for that same variant.
-- Show unmet need, available stock, and any resulting shortage as distinct values. A shortage is a planning input, not a completed purchase or requisition.
-- The tracking system is intended to maintain reliable stock balances through the initial audited baseline and consistent recording of subsequent movements. A routine subjective reliability assessment is not part of requisition planning.
-- If a discrepancy is already known and unresolved, flag the affected balance and require investigation or reconciliation before presenting the quantity as confirmed. This exception is triggered by a known issue, not a routine reliability judgment. The initial scope does not require the system to independently detect discrepancies or routinely assess whether otherwise-unflagged balances are unreliable.
+- Present standard-required unmet needs and recorded available stock separately, grouped by exact equipment variant and compatible unit.
+- Do not merge different variants, including size variants, simply because they may be related.
+- If a stock discrepancy is already known and unresolved, flag the affected balance and require investigation or reconciliation before treating that balance as confirmed. This is an exception triggered by a known issue; the initial scope does not require independent discrepancy detection or routine reliability assessment.
 - Do not count unserviceable returned equipment as available stock.
-- This flow does not yet account for safety stock, expected future demand, supplier packaging or minimum order quantities, lead times, budget, approval thresholds, or other procurement rules. Whether any of these factors are required remains open.
-- The flow presents planning information for team review. It does not place an order or assume that a calculated shortage is automatically authorized for purchase.
+- The system does not calculate a shortage or requisition quantity, choose procurement factors, authorize a purchase, or place an order. The team uses the presented information and makes requisition decisions outside the system.
 
 ## Review a recorded transaction — candidate behavioral data-flow
 
@@ -436,18 +431,22 @@ flowchart TD
 - An issue must not be complete if only one of room stock or cadet holdings has changed.
 - Stock and holdings changes use the same item unit and quantity.
 - An unresolved issue must not silently change stock or holdings.
-- A recorded shipment receipt increases room stock by exactly the receipt quantity recorded.
-- A return decreases recorded cadet holdings; it increases available room stock unless the returned equipment is marked unserviceable.
-- Equipment marked unserviceable is excluded from available-stock calculations.
+- A shipment receipt increases available room stock by exactly the confirmed serviceable quantity accepted and recorded.
+- An issue decreases room stock and increases the recipient cadet's recorded holdings by the same quantity.
+- A cadet-exit return decreases recorded cadet holdings by the actual returned quantity; it increases available room stock only for serviceable returned equipment.
+- A serviceable exchange applies return effects to the original variant and issue effects to the replacement variant through two separate records; quantities and variants are not netted together.
+- Loss or unserviceability while in uniform room custody decreases available room stock by the affected quantity.
+- All quantity effects use the applicable variant's defined unit. Equipment marked unserviceable is excluded from available-stock calculations.
+- Corrections and duplicate deletions must leave every affected balance consistent with the remaining corrected transaction history.
 - Cadet level changes update applicable requirements without erasing existing holdings or transaction history.
 - When a cadet exits, the system identifies equipment recorded as issued and not yet returned; return records update holdings and serviceable stock using the return rules.
 - Equipment not accounted for at exit remains visible for follow-up; exit alone does not count as a return.
 - Ongoing equipment-needs tracking ends after exit reconciliation, while historical records remain reviewable.
-- Required quantity, recorded holdings, and unmet quantity remain distinct.
+- Required quantity, recorded holdings, and unmet quantity remain distinct. The exact calculation for unmet quantity when holdings meet or exceed the requirement remains a candidate rule for Human PM confirmation.
 - A correction must reconcile every affected record to the intended corrected outcome.
 - A suspected duplicate must not continue to contribute twice to the recorded business outcome once corrected.
 
-These are proposed implications of the in-scope business requirements and applicable catalog/requirements rules; the Human PM should confirm or correct them. Correction-specific behavior is still a candidate model.
+These are proposed implications of the in-scope business requirements and applicable catalog/requirements rules; the Human PM should confirm or correct them. The consolidated balance effects above are intended to resolve cross-flow inconsistencies, not to approve the complete behavioral baseline.
 
 ## Traceability review — current candidate disposition
 
@@ -471,7 +470,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 | BR-14 — Define item units | Partial | External conventions are loaded; authority and handling of incompatible or later-corrected units remain open. Existing-item edits are out of scope. |
 | BR-15 — Maintain equipment requirements | Partial | Initial standard loading is modeled; receiving authorized updates and applying changes to existing requirements need clearer behavior. |
 | BR-16 — Add items/requirements without restructuring records | Partial | Adding variants is modeled; independently adding or changing requirement entries without changing cadet records is not yet explicit. |
-| BR-17 — Determine requisition quantity | Candidate coverage with open policy | Standard unmet need is compared with recorded available stock. Formula/rounding and any additional procurement constraints are not defined. |
+| BR-17 — Present stock and unmet needs for requisition decisions | Candidate coverage | The system presents available stock and standard-required unmet needs by variant; the team decides whether and how much to requisition outside the system. |
 | BR-18 — Flag known unresolved stock discrepancies | Candidate coverage; initial scope decided | Flag a balance only when a discrepancy is already known and unresolved; require investigation/reconciliation before treating it as confirmed for requisition planning. No independent discrepancy detection or routine reliability assessment is required. |
 
 ## Remaining behavioral gaps and open questions
@@ -480,7 +479,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 2. **Authoritative sources and updates:** Who provides authorized changes to the equipment standard, who clarifies ambiguous source data, and how should changed requirements be applied while preserving existing holdings/history?
 3. **Catalog/unit authority:** Who authorizes a new variant and its unit? What is the process if an existing variant or unit definition is discovered to be wrong, given that editing existing variants is out of scope?
 4. **Requirement-entry maintenance:** How are new or changed cadet-level requirement entries provided and reviewed independently of catalog additions?
-5. **Requisition policy:** The team handles requisitioning outside the system. If the system is to calculate quantities rather than simply expose available stock and unmet standard needs, confirm whether safety stock, future demand, supplier packaging/minimum quantities, lead time, budget, or approval thresholds matter.
+5. **Unmet-quantity calculation:** Confirm the candidate rule for presenting unmet quantity: positive difference when required quantity exceeds recorded holdings, otherwise zero. Until confirmed, preserve the distinction between required quantity, holdings, and unmet quantity without treating this formula as an approved business rule.
 
 Do not proceed to technical architecture until the Human PM approves the behavioral baseline or explicitly approves a defined subset.
 
