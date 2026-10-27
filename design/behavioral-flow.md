@@ -328,8 +328,11 @@ flowchart TD
     F -- No --> G[Flag ambiguity or mismatch and seek clarification]
     G --> C
     F -- Yes --> H[Compare required quantity with holdings for each variant]
-    H --> I[Determine unmet quantity]
-    I --> J[Present required quantity, recorded holdings, and unmet quantity separately]
+    H --> I{Does required quantity exceed recorded holdings?}
+    I -- Yes --> J[Set unmet quantity to required quantity minus recorded holdings]
+    I -- No --> K[Set unmet quantity to zero]
+    J --> L[Present required quantity, recorded holdings, and unmet quantity separately]
+    K --> L
     J --> K([End])
 ```
 
@@ -442,7 +445,8 @@ flowchart TD
 - When a cadet exits, the system identifies equipment recorded as issued and not yet returned; return records update holdings and serviceable stock using the return rules.
 - Equipment not accounted for at exit remains visible for follow-up; exit alone does not count as a return.
 - Ongoing equipment-needs tracking ends after exit reconciliation, while historical records remain reviewable.
-- Required quantity, recorded holdings, and unmet quantity remain distinct. The exact calculation for unmet quantity when holdings meet or exceed the requirement remains a candidate rule for Human PM confirmation.
+- Required quantity, recorded holdings, and unmet quantity remain distinct. When quantities use the same equipment variant and compatible unit, unmet quantity is the positive difference if required quantity exceeds recorded holdings; otherwise unmet quantity is zero.
+- If requirements, holdings, variants, or units are ambiguous or incompatible, flag the issue for clarification rather than silently calculating an unmet quantity.
 - A correction must reconcile every affected record to the intended corrected outcome.
 - A suspected duplicate must not continue to contribute twice to the recorded business outcome once corrected.
 
@@ -464,7 +468,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 | BR-08 — Keep affected records consistent | Partial | Issue/return consistency and direct correction/deletion behavior are modeled; handling of failed or incomplete updates remains to be validated. |
 | BR-09 — Determine expected equipment | Candidate coverage | Standard and current cadet level are compared; source authority, updates, and ongoing maintenance need clarification. |
 | BR-10 — Determine recorded holdings | Partial | Issue/return history supports holdings; nonstandard event effects and correction rules remain unresolved. |
-| BR-11 — Identify unmet standard needs | Candidate coverage | Requirements, holdings, and unmet quantities are distinct and matched by exact variant/unit. |
+| BR-11 — Identify unmet standard needs | Candidate coverage; calculation rule approved | Unmet quantity is the positive difference when required exceeds holdings, otherwise zero; ambiguous or incompatible variant/unit data requires clarification. |
 | BR-12 — Track an additional equipment request | Explicitly out of scope | No request, queue, or fulfillment commitment tracking. |
 | BR-13 — Maintain equipment variants | Partial by deliberate scope | Adding variants is modeled; editing existing entries is out of scope. Authorization and correction of bad catalog data remain open. |
 | BR-14 — Define item units | Partial | External conventions are loaded; authority and handling of incompatible or later-corrected units remain open. Existing-item edits are out of scope. |
@@ -479,7 +483,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 2. **Authoritative sources and updates:** Who provides authorized changes to the equipment standard, who clarifies ambiguous source data, and how should changed requirements be applied while preserving existing holdings/history?
 3. **Catalog/unit authority:** Who authorizes a new variant and its unit? What is the process if an existing variant or unit definition is discovered to be wrong, given that editing existing variants is out of scope?
 4. **Requirement-entry maintenance:** How are new or changed cadet-level requirement entries provided and reviewed independently of catalog additions?
-5. **Unmet-quantity calculation:** Confirm the candidate rule for presenting unmet quantity: positive difference when required quantity exceeds recorded holdings, otherwise zero. Until confirmed, preserve the distinction between required quantity, holdings, and unmet quantity without treating this formula as an approved business rule.
+5. **Unmet-quantity calculation:** Approved by Human PM. When required quantity and recorded holdings use the same variant and compatible unit, unmet quantity is required minus holdings if required exceeds holdings, otherwise zero. Ambiguous or incompatible data must be clarified rather than silently calculated.
 
 Do not proceed to technical architecture until the Human PM approves the behavioral baseline or explicitly approves a defined subset.
 
