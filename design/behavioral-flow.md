@@ -4,24 +4,24 @@
 
 ## Routine equipment issue — behavioral data-flow
 
-This flow records only equipment physically issued to a cadet. Cadets are responsible for coming to the uniform room when they need equipment. The system does not record requests, queues, or fulfillment commitments. If only part of the required quantity is physically issued, record only that actual issue; standard-required equipment not yet issued remains visible by comparing requirements with recorded holdings.
+This flow records only equipment physically issued to a cadet. Cadets are responsible for coming to the uniform room when they need equipment. The system does not record requests, queues, or fulfillment commitments. Partial issues are permitted where necessary and possible. The team decides whether it can issue some or all of the needed quantity and is responsible for noticing equipment that remains needed but is out of stock, then making a requisition outside the system. The system records only the quantity actually issued; standard-required equipment not yet issued remains visible by comparing requirements with recorded holdings.
 
 ```mermaid
 flowchart TD
     A([Cadet is present to receive equipment]) --> B[Team member identifies cadet and item variant]
     B --> C[Determine quantity actually to be issued using the defined unit]
-    C --> D[Check recorded available stock]
-    D --> E{Are quantity, unit, and permitted issue action clear?}
-    E -- No --> F[Resolve uncertainty before recording an issue]
-    F --> C
-    E -- Yes --> G{Will equipment physically be issued?}
-    G -- No --> H[Record no issue; leave stock and holdings unchanged]
-    G -- Yes --> I[Issue the actual quantity]
-    I --> J[Record the issue transaction]
+    C --> D[Team determines how much equipment can be issued from available stock]
+    D --> E{Will any equipment physically be issued?}
+    E -- No --> H[Record no issue; leave stock and holdings unchanged]
+    E -- Yes --> I[Issue the actual quantity, including a partial quantity if necessary and possible]
+    I --> J[Record the actual issue transaction]
     J --> K[Decrease room stock by the quantity issued]
     J --> L[Increase the cadet's recorded holdings by the same quantity]
     K --> M[Make the transaction and resulting records available for review]
     L --> M
+    H --> N[End without an inventory movement]
+    M --> O([End])
+    N --> O
     H --> N[End without an inventory movement]
     M --> O([End])
     N --> O
