@@ -240,7 +240,7 @@ flowchart TD
 - A level change updates the applicable requirements but does not reset or erase previously recorded holdings.
 - Compare current-level requirements with the cadet's recorded holdings and outstanding requests to identify unmet needs; do not assume a cadet has an item merely because their level requires it.
 - When a cadet is dropped or commissions, identify all equipment recorded as issued and not yet returned, and reconcile the exit turn-in using the return flow.
-- Do not assume that equipment has been returned merely because the cadet exited. Any issued equipment not accounted for remains visible for follow-up; the handling/escalation policy for missing equipment remains open.
+- Do not assume that equipment has been returned merely because the cadet exited. Any issued equipment not accounted for remains flagged as outstanding. Follow-up or escalation is outside the system boundary until the equipment is actually returned.
 - After exit reconciliation, stop active-needs tracking but retain historical transactions and holdings for review.
 
 ## Behavioral rules represented for equipment issue
@@ -274,7 +274,7 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 
 ## Adjacent flows to model
 
-- Exit equipment reconciliation, including identifying issued items not yet returned and recording returned items through the return flow.
+- Exit equipment reconciliation, including identifying issued items not yet returned and recording returned items through the return flow. Unreturned items remain flagged; follow-up until return is outside the system boundary.
 - Comparing authoritative equipment requirements with recorded holdings and outstanding requests (BR-09–BR-12, BR-15); the external standard's creation and approval are outside the system boundary.
 - Requisition planning and unreliable-stock warnings (BR-17–BR-18).
 - Establishing starting balances from the team's completed physical audit (BR-06, BR-07); the audit itself is outside the system boundary.
@@ -293,7 +293,7 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 7. Do requisition calculations include factors beyond stock and unmet needs?
 8. Does the receiving flow need discrepancy, damaged-item, rejected-item, or uncertain-quantity paths after stakeholder confirmation?
 9. What should happen when a correction cannot be established confidently from available evidence?
-10. What follow-up or escalation is required when a cadet exits but some issued equipment is not returned or cannot be accounted for?
+
 
 ## Approval gate
 
