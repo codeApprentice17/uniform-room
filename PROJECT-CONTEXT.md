@@ -56,7 +56,7 @@ Resolve these when needed by the behavior being modeled; do not silently invent 
 1. What is the authoritative unit of measure for every item variant, especially pairs and sets?
 2. How should an incorrect or duplicate transaction be corrected while preserving an understandable history?
 3. Which additional inventory-affecting event types beyond in-room loss/unserviceability adjustments must be supported in the initial scope?
-4. No additional system behavior is required for partial issues or stockout-driven requisition decisions; the team may issue a partial quantity where necessary and possible and handles requisitions outside the system.
+4. None — partial issues are permitted where necessary and possible, and the team handles stockout recognition and requisitioning outside the system.
 5. What transaction categories and required details are necessary for the first usable scope, and how are their documented effects applied to each event?
 6. Which source is authoritative for cadet identity, level, applicable requirements, and authorized requirement changes?
 7. Who authorizes new catalog variants and units, and how should incorrect existing catalog data be handled when editing existing variants is out of scope?
