@@ -158,38 +158,30 @@ flowchart TD
 - Interpreted category rules are available for review before being relied upon to change recorded inventory, cadet holdings, or .
 - External source format, update cadence, and approval authority remain open.
 
-## Incorrect or duplicate transaction correction — candidate behavioral data-flow
+## Correct an incorrect or duplicate transaction — behavioral data-flow
 
-**Current direction from the Human PM:** any authorized uniform room team member may make a routine correction. The representation of the correction remains open until the required business outcome and policy are defined. This direction is not stakeholder approval of unresolved correction rules.
+**Human PM decision:** if a recorded transaction is incorrect, an authorized team member corrects that transaction directly. If a transaction is a duplicate, the team member deletes the duplicate. The system must ensure the resulting room stock and cadet holdings reflect the remaining corrected transaction history.
 
 ```mermaid
 flowchart TD
-    A([Team member identifies a suspected error or duplicate])
-    A --> B[Find and review the recorded transaction]
+    A([Team member identifies a suspected transaction error or duplicate]) --> B[Find and review the transaction]
     B --> C{Is the transaction incorrect or duplicated?}
     C -- No --> D[Leave the transaction unchanged]
     D --> Z([End])
-    C -- Yes --> E[Determine the intended transaction and affected records]
-    E --> F{Can the intended correction be determined?}
-    F -- No --> G[Investigate and resolve uncertainty]
-    G --> F
-    F -- Yes --> H[Authorized team member applies the correction]
-    H --> I[Reconcile affected stock and cadet holdings]
-    I --> J{Are all affected records consistent with the correction?}
-    J -- No --> K[Investigate and resolve the inconsistency]
-    K --> I
-    J -- Yes --> L[Make the correction and resulting records available for review]
-    L --> Z
+    C -- Incorrect --> E[Correct the transaction directly]
+    C -- Duplicate --> F[Delete the duplicate transaction]
+    E --> G[Recalculate or reconcile affected room stock and cadet holdings from the corrected records]
+    F --> G
+    G --> H[Make the corrected transaction history and resulting balances available for review]
+    H --> Z
 ```
 
-### Candidate correction rules
-
-- An authorized uniform room team member may make a routine correction.
-- The intended outcome must be determined before applying a correction; uncertainty should be investigated rather than resolved by guessing.
-- The correction must account for all affected records, including room stock and cadet holdings where applicable.
-- The resulting records must be consistent with the intended correction and available for review.
-- The model does not yet choose whether to edit an original entry, record a reversal and replacement, or use another correction representation.
-- The authorization policy for exceptional or disputed corrections remains open.
+### Correction rules
+- An authorized uniform room team member may correct an incorrect transaction directly.
+- An authorized uniform room team member may delete a duplicate transaction.
+- After either action, affected room stock and cadet holdings must reflect the resulting transaction history; a correction or deletion must not leave stale or inconsistent balances.
+- The correction and resulting records remain available for review.
+- This workflow does not prescribe a particular technical storage or audit-history mechanism.
 
 ## Add equipment variant — candidate behavioral data-flow
 
