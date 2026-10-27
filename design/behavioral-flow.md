@@ -87,6 +87,29 @@ flowchart TD
 - Keep the return transaction and its serviceability status reviewable.
 - The later storage, repair, disposal, or possible return-to-service workflow for unserviceable equipment remains outside the current flow unless the stakeholder adds it to scope.
 
+
+
+## Equipment exchange — reuse return and issue flows
+
+**Human PM scope decision:** an exchange may be handled as two ordinary transactions—a return of the original equipment variant followed by an issue of the replacement variant. A dedicated combined exchange mechanism is not required for the current scope.
+
+```mermaid
+flowchart TD
+    A([Cadet requests an equipment exchange]) --> B[Identify original and replacement variants and quantities]
+    B --> C[Record return of original variant using the return flow]
+    C --> D[Record issue of replacement variant using the issue flow]
+    D --> E[Review both transactions and resulting records]
+    E --> F([End])
+```
+
+### Exchange behavior rules
+- Treat the return and replacement issue as separate transactions using the existing return and issue behavior.
+- The return updates the original variant's cadet holdings and available room stock according to the return's serviceability status.
+- The issue updates the replacement variant's room stock and the cadet's holdings according to the issue behavior, including partial fulfillment if applicable.
+- Keep each variant's identity, quantities, and effects distinct; do not net the two variants together.
+- If the return succeeds but the replacement issue cannot be completed, retain the accurately recorded return and handle the unfulfilled issue through the existing request/partial-fulfillment behavior. Do not imply that both sides completed merely because an exchange was requested.
+- No additional atomic exchange behavior is assumed in the current scope.
+
 ## Incorrect or duplicate transaction correction — candidate behavioral data-flow
 
 **Current direction from the Human PM:** any authorized uniform room team member may make a routine correction. The representation of the correction remains open until the required business outcome and policy are defined. This direction is not stakeholder approval of unresolved correction rules.
