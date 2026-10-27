@@ -105,3 +105,9 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Reusing existing flows reduces scope and avoids duplicating transaction behavior, provided each side remains individually accurate and variants are not netted together.
 - **Recommendation:** Keep return serviceability and issue/partial-fulfillment rules applicable. If the replacement cannot be issued, preserve the actual return and leave any unfulfilled replacement need visible; do not imply that the exchange completed as a single indivisible event.
 - **Status:** Human PM decision recorded in behavioral model; complete model and traceability review remain open.
+
+### EXP-016 — External quantity conventions
+- The Human PM confirmed that quantity conventions can be provided by the stakeholder as external system input.
+- The behavioral model now includes a separate flow for receiving and checking those conventions. Transaction categories are not assumed to come from that same source.
+- Source format, update cadence, approval authority, and transaction-category source remain open.
+- Status: Decision captured in the behavioral model; workflow observation entry pending.
