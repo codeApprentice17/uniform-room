@@ -149,3 +149,9 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Defining the boundary by custody avoids expanding the system into tracking cadet-caused losses or equipment condition while equipment remains with a cadet, while retaining accountability for stock physically held by the uniform room.
 - **Recommendation:** Preserve this custody distinction in future transaction categories and tests. Ask about additional nonstandard event types only if they materially affect initial scope.
 - **Status:** Human PM decision recorded in BR-03, behavioral flow, traceability, and project context.
+
+### EXP-024 — Disposal process excluded; only inventory-affecting changes are recorded
+- **Observation:** The Human PM clarified that when equipment is determined to be unserviceable, the system does not need to interact with that determination or disposal process. The system's responsibility is limited to the inventory-affecting adjustment. In-room loss or unserviceability still requires the recorded available-stock quantity to decrease; an actual unserviceable return still reduces recorded cadet holdings without increasing available stock.
+- **Interpretation:** The previous wording could imply the system manages or coordinates disposal. That is outside the system boundary; the record exists to keep inventory and holdings accurate, not to track equipment-condition or disposal operations.
+- **Recommendation:** Keep the behavioral flow focused on the inventory adjustment and its reviewable result. Do not introduce condition-management or disposal workflow.
+- **Status:** Human PM clarification recorded in BR-03, behavioral flow, and project context. Additional inventory-affecting event types remain an open scope question.
