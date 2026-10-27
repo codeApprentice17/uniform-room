@@ -175,6 +175,13 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Status:** Human PM decision recorded in business requirements, behavioral flow, and project context.
 
 
+### EXP-030 — Unmet-quantity calculation rule approved
+
+- **Observation:** The Human PM approved the rule for calculating unmet standard-required equipment quantities.
+- **Interpretation:** For the same equipment variant and compatible unit, unmet quantity is the positive difference when required quantity exceeds recorded holdings; otherwise it is zero. Ambiguous or incompatible requirements/holdings must be clarified rather than silently calculated.
+- **Recommendation:** Apply this rule consistently in the unmet-needs flow and traceability table, while keeping available-stock presentation separate from the team's out-of-system requisition decision.
+- **Status:** Human PM decision recorded in the behavioral model and project context.
+
 ### EXP-029 — Requisition quantity calculation stays outside the system
 
 - **Observation:** The Human PM's existing scope decision is that the uniform room team notices when required equipment is out of stock and makes requisitions outside the system; no additional system behavior is needed to make that decision.
