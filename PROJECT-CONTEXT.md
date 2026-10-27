@@ -44,6 +44,7 @@ The stakeholder's primary priority is reliable tracking of future changes after 
 | BR-18 initial scope is limited to known unresolved stock discrepancies | Approved by Human PM | Flag affected balances and require investigation/reconciliation before treating them as confirmed for requisition planning; no independent detection or routine reliability assessment. |
 | Inventory-affecting event types are shipment input, issue output, cadet-exit return, serviceable exchange, and loss/unserviceability while in room custody | Approved by Human PM | A serviceable exchange is two separate transaction records, both classified as serviceable exchange: return effects apply to the original variant and issue effects to the replacement variant. In-room loss/unserviceability decreases available stock; assessment and disposal are out of scope. Cadet-custody loss/unserviceability is not separately tracked; a physically returned unserviceable item reduces cadet holdings but does not increase available stock. |
 | Shipment receipt exceptions are handled outside the system | Approved by Human PM | Record only the confirmed serviceable quantity accepted into inventory. Do not record damaged/unserviceable shipment items or create a separate shipment-discrepancy record; only confirmed inventory changes affect stock. |
+| Separate recurring operational flows from setup/configuration procedures | Approved by Human PM | Flowcharts are reserved for recurring operational behavior. Initial setup and infrequent reference-data configuration are documented separately in `design/initial-setup-and-configuration.md`. |
 | Keep this repository private at project start | Approved | Avoid adding personal cadet information unless necessary and authorized. |
 
 | Unmet-quantity calculation | Approved by Human PM | For matching variants and compatible units, unmet quantity is required minus holdings when required exceeds holdings; otherwise zero. Ambiguous or incompatible data must be clarified. |
@@ -67,7 +68,7 @@ Resolve these when needed by the behavior being modeled; do not silently invent 
 8. Are requisition calculations based only on standard unmet needs and recorded available stock, or do safety stock, lead time, minimum order quantities, budget, or other constraints matter?
 
 ## Scope boundary
-The current work is requirements and behavioral design, not implementation. The next artifact is a solution-neutral behavioral data-flow model. Technical architecture, database shape, spreadsheet replacement, user interface, and platform choices are deferred until behavioral fidelity is approved.
+The current work is requirements and behavioral design, not implementation. The recurring operational model is in `design/behavioral-flow.md`; initial setup and infrequent reference-data configuration are documented in `design/initial-setup-and-configuration.md`. Both remain under behavioral review. Technical architecture, database shape, spreadsheet replacement, user interface, and platform choices are deferred until behavioral fidelity is approved.
 
 ## Trial workflow observations
 See [experiment/workflow-observations.md](experiment/workflow-observations.md). Keep observations separate from interpretations and recommendations, and do not generalize beyond the evidence from this project.
