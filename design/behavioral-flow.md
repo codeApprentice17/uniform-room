@@ -1,6 +1,6 @@
-# Behavioral Flow — Draft 0.4
+# Behavioral Flow — Draft 0.5
 
-**Status:** Draft; awaiting Human PM review. This artifact describes business behavior only. It does not select implementation technology.
+**Status:** Draft; awaiting Human PM review of the complete behavioral model. This artifact describes business behavior only. It does not select implementation technology.
 
 ## Routine equipment issue — behavioral data-flow
 
@@ -83,6 +83,39 @@ flowchart TD
 - This flow does not define the later disposition, storage, repair, or disposal of returned equipment.
 - Confirm the rule with the stakeholder and revise the flow if actual policy differs.
 
+## Incorrect or duplicate transaction correction — candidate behavioral data-flow
+
+**Current direction from the Human PM:** any authorized uniform room team member may make a routine correction. The representation of the correction remains open until the required business outcome and policy are defined. This direction is not stakeholder approval of unresolved correction rules.
+
+```mermaid
+flowchart TD
+    A([Team member identifies a suspected error or duplicate])
+    A --> B[Find and review the recorded transaction]
+    B --> C{Is the transaction incorrect or duplicated?}
+    C -- No --> D[Leave the transaction unchanged]
+    D --> Z([End])
+    C -- Yes --> E[Determine the intended transaction and affected records]
+    E --> F{Can the intended correction be determined?}
+    F -- No --> G[Investigate and resolve uncertainty]
+    G --> F
+    F -- Yes --> H[Authorized team member applies the correction]
+    H --> I[Reconcile affected stock, cadet holdings, and request state]
+    I --> J{Are all affected records consistent with the correction?}
+    J -- No --> K[Investigate and resolve the inconsistency]
+    K --> I
+    J -- Yes --> L[Make the correction and resulting records available for review]
+    L --> Z
+```
+
+### Candidate correction rules
+
+- An authorized uniform room team member may make a routine correction.
+- The intended outcome must be determined before applying a correction; uncertainty should be investigated rather than resolved by guessing.
+- The correction must account for all affected records, including room stock, cadet holdings, and linked outstanding requests where applicable.
+- The resulting records must be consistent with the intended correction and available for review.
+- The model does not yet choose whether to edit an original entry, record a reversal and replacement, or use another correction representation.
+- The authorization policy for exceptional or disputed corrections remains open.
+
 ## Behavioral rules represented for equipment issue
 
 - The uniform room team member records the transaction; the cadet is the recipient/requester.
@@ -102,26 +135,31 @@ flowchart TD
 - An unresolved issue must not silently change stock or holdings.
 - A recorded shipment receipt increases room stock by exactly the receipt quantity recorded.
 - Under the provisional return assumption, a return decreases recorded cadet holdings but does not increase available room stock.
+- A correction must reconcile every affected record to the intended corrected outcome.
+- A suspected duplicate must not continue to contribute twice to the recorded business outcome once corrected.
 
-These are proposed implications of BR-01, BR-02, BR-04, BR-07, BR-08, BR-10, and BR-12; the Human PM should confirm or correct them.
+These are proposed implications of BR-01–BR-12 and the applicable catalog/requirements rules; the Human PM should confirm or correct them. Correction-specific behavior is still a candidate model.
 
 ## Adjacent flows to model
 
-- Traceable correction of wrong or duplicate transactions (BR-03, BR-05, BR-08).
 - Requirements, holdings, and outstanding requests (BR-09–BR-12, BR-15).
 - Requisition planning and unreliable-stock warnings (BR-17–BR-18).
 - Initial inventory audit and establishing starting balances (BR-06, BR-07).
-- Disposition of returned, damaged, or unusable equipment, if in scope.
+- Catalog and unit-of-measure maintenance (BR-13–BR-16).
+- Exceptional receipt handling, and disposition of returned, damaged, or unusable equipment, if in scope.
+- Review/investigation behavior for questionable transactions (BR-05).
 
 ## Open questions
 
 1. Who approves the unit of measure for each variant, and where is it maintained?
 2. What happens to equipment returned by cadets if it is not added back to available stock?
-3. How should incorrect or duplicate transactions be corrected?
-4. Which outcomes close or retain a request beyond ordinary full or partial fulfillment?
-5. Which source controls cadet-level requirements?
-6. Do requisition calculations include factors beyond stock and unmet needs?
-7. Does the receiving flow need discrepancy, damaged-item, rejected-item, or uncertain-quantity paths after stakeholder confirmation?
+3. What correction representation and review history are required for incorrect or duplicate transactions?
+4. Which exceptional or disputed corrections, if any, require additional authorization?
+5. Which outcomes close or retain a request beyond ordinary full or partial fulfillment?
+6. Which source controls cadet-level requirements?
+7. Do requisition calculations include factors beyond stock and unmet needs?
+8. Does the receiving flow need discrepancy, damaged-item, rejected-item, or uncertain-quantity paths after stakeholder confirmation?
+9. What should happen when a correction cannot be established confidently from available evidence?
 
 ## Approval gate
 
