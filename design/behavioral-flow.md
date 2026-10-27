@@ -357,7 +357,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 | Requirement | Candidate disposition | Remaining issue or boundary |
 |---|---|---|
 | BR-01 — Record inventory movements | Candidate coverage | Receipts record only confirmed serviceable quantities accepted into inventory; shipment discrepancies and damaged/unserviceable shipment items are handled outside the system. Issue and in-room loss/unserviceability effects are modeled. |
-| BR-02 — Record cadet equipment changes | Candidate coverage | Issue and return are modeled; serviceable exchange is represented by two separately recorded effects, both classified as serviceable exchange. |
+| BR-02 — Record cadet equipment changes | Candidate coverage | Issue and return are modeled; serviceable exchange is represented by two separately recorded effects, both classified as serviceable exchange. Unserviceable cadet-exit returns enter pending disposition and remain tracked through repair or disposal. |
 | BR-03 — Record nonstandard inventory changes | Candidate coverage; core rule updated | In-room loss or unserviceability causes a recorded stock decrease. Unserviceable cadet-exit returns remain tracked pending repair or disposal; repair returns the confirmed quantity to available stock and disposal removes it from tracked inventory. Physical repair/disposal work is outside scope. Cadet-custody loss/unserviceability is not separately tracked. |
 | BR-04 — Apply transaction and quantity conventions | Partial | Initial loading and validation are documented in the setup guide; source authority, compatibility, and how rules map to each event remain to be validated. |
 | BR-05 — Review recorded transactions | Candidate coverage | Read-only review is separate from correction. |
