@@ -135,3 +135,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Requests, queues, and fulfillment commitments are not system responsibilities. Standard-required unmet needs are derived by comparing authoritative requirements with recorded holdings. If a cadet cannot exchange a serviceable item for the desired variant, the cadet is responsible for supplying themselves.
 - **Recommendation:** Remove request state from behavioral flows, transaction-review details, correction reconciliation, lifecycle tracking, invariants, and requisition calculations. Preserve only actual inventory movements and the requirements-versus-holdings comparison. Keep BR-12 explicitly marked out of scope rather than silently deleting the requirement.
 - **Status:** BR-11/BR-12/BR-17 updated; behavioral-flow request-state paths removed in commits c50db8e and eba2fa5. EXP-019 marked superseded. Verify remaining cross-document references before approving the behavioral baseline.
+
+
+### EXP-022 — BR-18 limited to known unresolved discrepancies
+- **Observation:** The Human PM chose option A: flag known unresolved discrepancies only. For requisition planning, an affected balance must be flagged and investigated or reconciled before it is treated as confirmed. Independent discrepancy detection and routine reliability assessment are outside this initial scope.
+- **Interpretation:** This makes the expected exception behavior explicit without introducing a new general stock-audit capability. The normal operating assumption remains that the opening physical count and consistently recorded movements maintain the stock balance.
+- **Recommendation:** Keep BR-18 traceability aligned with the requisition-planning flow and revisit broader discrepancy detection only if stakeholder evidence later justifies it.
+- **Status:** Human PM decision recorded in the business requirement, behavioral traceability, and project context.
