@@ -424,9 +424,9 @@ flowchart TD
 
 ## Behavioral rules represented for equipment issue
 
-- The uniform room team member records the transaction; the cadet is the recipient/requester.
+- The uniform room team member records the transaction; the cadet is the recipient.
 - Quantity is interpreted using the item's defined unit of measure (for example, one pair as one unit where that is the approved convention).
-- **Partial fulfillment is permitted:** issue the available quantity when stock is insufficient, rather than requiring the entire request to be available.
+- A partial issue may be recorded where operational rules permit it; record only the quantity physically issued.
 - The issued quantity decreases room stock and increases the cadet's recorded holdings by exactly the same amount.
 - Only the quantity actually issued changes room stock and cadet holdings. If no stock is available, no issue is recorded as completed and stock and holdings remain unchanged; the unissued standard requirement remains visible through the requirements-versus-holdings comparison.
 - If the unit or permitted action is unclear, resolve that uncertainty before completing the issue.
@@ -448,7 +448,7 @@ flowchart TD
 - A correction must reconcile every affected record to the intended corrected outcome.
 - A suspected duplicate must not continue to contribute twice to the recorded business outcome once corrected.
 
-These are proposed implications of BR-01–BR-12 and the applicable catalog/requirements rules; the Human PM should confirm or correct them. Correction-specific behavior is still a candidate model.
+These are proposed implications of the in-scope business requirements and applicable catalog/requirements rules; the Human PM should confirm or correct them. Correction-specific behavior is still a candidate model.
 
 ## Adjacent flows to model
 
@@ -472,4 +472,4 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 
 ## Approval gate
 
-Review actor responsibilities, normal and exception paths, consistency of stock and holdings, unit conventions, request state, BR traceability, and unresolved rules. Do not proceed to technical architecture until the Human PM approves behavioral fidelity or identifies an explicitly approved subset.
+Review actor responsibilities, normal and exception paths, consistency of stock and holdings, unit conventions, BR traceability, and unresolved rules. Do not proceed to technical architecture until the Human PM approves behavioral fidelity or identifies an explicitly approved subset.
