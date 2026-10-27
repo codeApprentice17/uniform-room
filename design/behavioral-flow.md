@@ -223,9 +223,14 @@ flowchart TD
     F -- No --> H{Has the cadet been dropped or commissioned?}
     H -- No --> I[Continue tracking changes, requests, and needs]
     I --> D
-    H -- Yes --> J[Stop treating the cadet as active for ongoing equipment-needs tracking]
-    J --> K[Retain historical transactions and recorded holdings for review]
-    K --> L([End active tracking])
+    H -- Yes --> J[Identify all equipment recorded as issued to the cadet and not yet returned]
+    J --> K[Uniform room team records equipment returned at exit using the return flow]
+    K --> L{Has all recorded issued equipment been accounted for?}
+    L -- No --> M[Make outstanding equipment visible for follow-up; do not assume it was returned]
+    L -- Yes --> N[Complete equipment return reconciliation]
+    M --> O[Stop active-needs tracking and retain history]
+    N --> O
+    O --> P([End active tracking])
 ```
 
 ### Candidate lifecycle rules
@@ -234,7 +239,9 @@ flowchart TD
 - Use the authoritative requirements for the cadet's current level when determining expected equipment.
 - A level change updates the applicable requirements but does not reset or erase previously recorded holdings.
 - Compare current-level requirements with the cadet's recorded holdings and outstanding requests to identify unmet needs; do not assume a cadet has an item merely because their level requires it.
-- When a cadet is dropped or commissions, stop ongoing active-needs tracking but retain historical transactions and recorded holdings for review. Any separate equipment turn-in process is not defined by this rule.
+- When a cadet is dropped or commissions, identify all equipment recorded as issued and not yet returned, and reconcile the exit turn-in using the return flow.
+- Do not assume that equipment has been returned merely because the cadet exited. Any issued equipment not accounted for remains visible for follow-up; the handling/escalation policy for missing equipment remains open.
+- After exit reconciliation, stop active-needs tracking but retain historical transactions and holdings for review.
 
 ## Behavioral rules represented for equipment issue
 
@@ -257,7 +264,9 @@ flowchart TD
 - A return decreases recorded cadet holdings; it increases available room stock unless the returned equipment is marked unserviceable.
 - Equipment marked unserviceable is excluded from available-stock calculations.
 - Cadet level changes update applicable requirements without erasing existing holdings or transaction history.
-- Ongoing equipment-needs tracking ends when a cadet is dropped or commissions, while historical records remain reviewable.
+- When a cadet exits, the system identifies equipment recorded as issued and not yet returned; return records update holdings and serviceable stock using the return rules.
+- Equipment not accounted for at exit remains visible for follow-up; exit alone does not count as a return.
+- Ongoing equipment-needs tracking ends after exit reconciliation, while historical records remain reviewable.
 - A correction must reconcile every affected record to the intended corrected outcome.
 - A suspected duplicate must not continue to contribute twice to the recorded business outcome once corrected.
 
@@ -265,6 +274,7 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 
 ## Adjacent flows to model
 
+- Exit equipment reconciliation, including identifying issued items not yet returned and recording returned items through the return flow.
 - Comparing authoritative equipment requirements with recorded holdings and outstanding requests (BR-09–BR-12, BR-15); the external standard's creation and approval are outside the system boundary.
 - Requisition planning and unreliable-stock warnings (BR-17–BR-18).
 - Establishing starting balances from the team's completed physical audit (BR-06, BR-07); the audit itself is outside the system boundary.
@@ -283,6 +293,7 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 7. Do requisition calculations include factors beyond stock and unmet needs?
 8. Does the receiving flow need discrepancy, damaged-item, rejected-item, or uncertain-quantity paths after stakeholder confirmation?
 9. What should happen when a correction cannot be established confidently from available evidence?
+10. What follow-up or escalation is required when a cadet exits but some issued equipment is not returned or cannot be accounted for?
 
 ## Approval gate
 
