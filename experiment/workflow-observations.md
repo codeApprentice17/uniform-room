@@ -72,3 +72,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** The system must preserve accountability and expose the outstanding return without expanding into reminders, escalation, or other follow-up workflow.
 - **Recommendation:** Keep the outstanding flag visible and clear or reconcile it only when an actual return is recorded; do not add follow-up features without a scope change.
 - **Status:** Scope boundary recorded in candidate behavioral model.
+
+
+### EXP-011 — Unmet need separated from request status
+- **Observation:** While modeling the comparison between authoritative requirements, recorded holdings, and outstanding requests, the flow explicitly treats a pending request as distinct from equipment already held. It presents required quantity, recorded holdings, unmet quantity, and request status separately.
+- **Interpretation:** Without this distinction, a pending request could be mistaken for fulfilled equipment, producing an inaccurate view of cadet holdings or remaining needs.
+- **Recommendation:** Preserve these distinctions in later behavioral review and derive tests from them only after the Human PM approves the behavior. The policy for duplicate, superseded, or non-requirement-driven requests remains open.
+- **Status:** Candidate flow added to behavioral model; awaiting Human PM review.
