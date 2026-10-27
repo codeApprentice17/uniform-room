@@ -30,3 +30,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Separating required business behavior from the choice to edit, reverse, or replace a transaction helps defer implementation-shaped decisions. The correction flow remains a candidate model, not stakeholder-approved policy.
 - **Recommendation:** Validate correction policy with the stakeholder when practical, especially treatment of original entries, review history, disputed corrections, and authorization for exceptional cases.
 - **Status:** Candidate flow added to behavioral model; policy open.
+
+
+### EXP-005 — Catalog scope narrowed to adding variants only
+- **Observation:** While reviewing catalog maintenance, the Human PM clarified that every equipment variant has a unique item number and is treated as distinct equipment for tracking. Related-variant links are useful context for future substitution rules, which are agreed by the team ahead of time, but substitution support is not required now. The Human PM also narrowed the catalog operation to adding new variants only; editing existing variants is not needed in current scope.
+- **Interpretation:** Distinct variant identity and internal relationships serve different purposes. Keeping them separate avoids merging stock or holdings while preserving a possible future path for substitution support. Limiting the workflow to additions avoids introducing unnecessary editing and historical-unit-change behavior.
+- **Recommendation:** Keep substitution execution and existing-item editing out of the current behavioral scope. Clarify authorization and unit-convention sources before the complete behavioral model is approved.
+- **Status:** Candidate flow added to behavioral model; authorization and unit-convention questions remain open.
