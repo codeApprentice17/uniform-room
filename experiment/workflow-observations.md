@@ -194,3 +194,9 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** The inventory record represents confirmed accepted stock, not the shipment notice's expected quantity or a log of supplier disputes. This avoids adding discrepancy-management behavior to the system boundary.
 - **Recommendation:** Keep receipt behavior limited to accepted serviceable quantity and ensure uncertain or rejected quantities cannot increase recorded stock. Do not add a separate discrepancy workflow without an explicit scope change.
 - **Status:** Human PM decision recorded in BR-01, shipment receipt behavioral flow, and project context.
+
+### EXP-031 — Keep setup/configuration documentation separate from recurring operational flowcharts
+- **Observation:** The Human PM clarified that flowcharts are needed for operations expected to occur regularly, while initial setup—such as defining quantity conventions and transaction categories—should be documented separately from day-to-day operations.
+- **Interpretation:** Modeling every setup task as a behavioral flowchart adds noise to the operational model and makes recurring transaction behavior harder to scan. Setup still requires written inputs, validation rules, unresolved-source handling, and expected outcomes.
+- **Recommendation:** Keep recurring inventory movements, corrections, reviews, and ongoing cadet-needs behavior in the behavioral flow document. Move initial configuration, starting-balance establishment, and infrequent catalog/standard setup to a separate written guide. Revisit a setup flowchart only if evidence later shows a specific setup procedure is sufficiently complex and regularly repeated to justify one.
+- **Status:** Applied to the project artifacts; full behavioral baseline remains unapproved.
