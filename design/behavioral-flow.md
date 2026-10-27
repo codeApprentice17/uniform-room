@@ -1,4 +1,4 @@
-# Behavioral Flow — Draft 0.5
+# Behavioral Flow — Draft 0.6
 
 **Status:** Draft; awaiting Human PM review of the complete behavioral model. This artifact describes business behavior only. It does not select implementation technology.
 
@@ -116,6 +116,38 @@ flowchart TD
 - The model does not yet choose whether to edit an original entry, record a reversal and replacement, or use another correction representation.
 - The authorization policy for exceptional or disputed corrections remains open.
 
+## Add equipment variant — candidate behavioral data-flow
+
+**Scope decision from the Human PM:** the current catalog workflow adds new equipment variants only. Editing existing variants is not in scope. Each variant has its own unique item number and is treated as a distinct equipment item for inventory and holdings. Related-variant links may be recorded as internal catalog information, but substitution recommendations or decisions are outside current scope.
+
+```mermaid
+flowchart TD
+    A([Team member identifies a new equipment variant])
+    A --> B[Determine unique item number and description]
+    B --> C[Define the unit of measure]
+    C --> D{Identity and unit are clear?}
+    D -- No --> E[Resolve missing or conflicting information]
+    E --> B
+    D -- Yes --> F{Item number or variant conflicts with existing entry?}
+    F -- Yes --> E
+    F -- No --> G[Record the new equipment variant]
+    G --> H{Is it related to another variant?}
+    H -- Yes --> I[Record internal relationship]
+    H -- No --> J[Make catalog entry reviewable]
+    I --> J
+    J --> K([End])
+```
+
+### Candidate catalog rules
+
+- Each equipment variant has a unique item number and is tracked separately from other variants, including variants that differ only by size or another attribute.
+- A new variant has a description and a defined unit of measure before it is used in inventory transactions.
+- Potential duplicate or conflicting entries are resolved before adding the new variant.
+- A new variant may be linked internally to related variants. This relationship does not merge item identities, stock balances, or cadet holdings.
+- Substitution rules are agreed by the team ahead of time, but implementing or enforcing those rules is outside the current scope.
+- The current catalog workflow does not edit existing variants. How to correct a mistaken existing catalog entry remains a separate unresolved data-correction question.
+- Authorization for adding variants and defining units, and the source of unit conventions, remain open.
+
 ## Behavioral rules represented for equipment issue
 
 - The uniform room team member records the transaction; the cadet is the recipient/requester.
@@ -145,7 +177,7 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 - Requirements, holdings, and outstanding requests (BR-09–BR-12, BR-15).
 - Requisition planning and unreliable-stock warnings (BR-17–BR-18).
 - Initial inventory audit and establishing starting balances (BR-06, BR-07).
-- Catalog and unit-of-measure maintenance (BR-13–BR-16).
+- Adding equipment variants, defining their units, and optionally recording internal relationships (BR-13–BR-14, BR-16). Existing-item editing is out of scope.
 - Exceptional receipt handling, and disposition of returned, damaged, or unusable equipment, if in scope.
 - Review/investigation behavior for questionable transactions (BR-05).
 
