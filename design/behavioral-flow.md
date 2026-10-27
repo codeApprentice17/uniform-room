@@ -22,17 +22,15 @@ flowchart TD
     H --> N[End without an inventory movement]
     M --> O([End])
     N --> O
-    H --> N[End without an inventory movement]
-    M --> O([End])
-    N --> O
 ```
 
 ### Candidate issue rules
 - Record only equipment physically issued, using the variant's defined unit of measure.
 - The issued quantity decreases available room stock and increases the cadet's recorded holdings by exactly the same quantity.
+- Partial issues are permitted where necessary and possible; the team determines what quantity it can physically issue.
 - If no equipment is issued, do not create an issue transaction or change stock/holdings.
-- Do not create or retain an outstanding request or fulfillment commitment. Unissued standard-required equipment is identified through the authoritative standard versus recorded holdings.
-- If the unit or permitted action is unclear, resolve the uncertainty before recording the issue.
+- Do not create or retain an outstanding request or fulfillment commitment. Unissued standard-required equipment remains visible through the authoritative standard versus recorded holdings.
+- The team is responsible for noticing needed equipment that is out of stock and making a requisition outside the system; the system does not decide whether to requisition or manage procurement.
 - Make the transaction and resulting records available for review.
 
 ## Shipment receipt — provisional behavioral data-flow
