@@ -37,3 +37,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Distinct variant identity and internal relationships serve different purposes. Keeping them separate avoids merging stock or holdings while preserving a possible future path for substitution support. Limiting the workflow to additions avoids introducing unnecessary editing and historical-unit-change behavior.
 - **Recommendation:** Keep substitution execution and existing-item editing out of the current behavioral scope. Clarify authorization and unit-convention sources before the complete behavioral model is approved.
 - **Status:** Candidate flow added to behavioral model; authorization and unit-convention questions remain open.
+
+
+### EXP-006 — Physical audit separated from system boundary
+- **Observation:** The Human PM clarified that the uniform room already knows how to conduct the physical inventory audit; the system only needs the starting quantities the team provides. The Human PM approved a flow where the system receives quantities by equipment variant, checks item identity and unit association, asks for clarification when data is ambiguous, then establishes reviewable starting balances.
+- **Interpretation:** Modeling the external audit procedure would expand scope without adding system behavior. The system boundary begins when the audit results are provided.
+- **Recommendation:** Keep the audit process external; validate only the completeness and unambiguity of the starting data needed by the system. Leave input format and authorization policy open until needed.
+- **Status:** Candidate flow added to behavioral model; input format and authorization questions remain open.
