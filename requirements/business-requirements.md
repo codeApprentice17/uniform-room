@@ -8,10 +8,10 @@
 The uniform room team shall be able to record equipment received into or removed from uniform room inventory, given the item variant, quantity, transaction type, date, and relevant transaction details.
 
 ### BR-02 — Record cadet equipment changes
-The uniform room team shall be able to record equipment issued to, returned by, or exchanged for a cadet, given the cadet, item variant, quantity, and transaction details.
+The uniform room team shall be able to record equipment issued to a cadet, returned by a cadet leaving the detachment, or involved in a serviceable exchange, given the cadet, item variant, quantity, and transaction details. A serviceable exchange is represented by two separate transaction records, both classified as serviceable exchange, with the return effects applied to the original variant and issue effects applied to the replacement variant.
 
 ### BR-03 — Record nonstandard inventory changes
-The uniform room team shall be able to record inventory-affecting losses or unserviceability adjustments for equipment in uniform room custody and decrease available room stock by the affected quantity, given the item variant, quantity, date, and relevant event details. The system does not manage or track unserviceability assessment or disposal. Equipment lost or made unserviceable while in a cadet's custody is the cadet's responsibility and does not need a separate system record.
+The uniform room team shall be able to record loss or unserviceability of equipment in uniform room custody and decrease available room stock by the affected quantity, given the item variant, quantity, date, and relevant event details. The system does not manage or track unserviceability assessment or disposal. Equipment lost or made unserviceable while in a cadet's custody is the cadet's responsibility and does not need a separate system record.
 
 ### BR-04 — Apply consistent transaction and quantity conventions
 The uniform room team shall be able to record transactions using defined transaction categories and item-specific units of measure, given documented definitions for individual items, pairs, and sets.
