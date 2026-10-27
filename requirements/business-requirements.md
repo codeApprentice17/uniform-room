@@ -28,9 +28,9 @@ The uniform room team shall be able to establish the starting recorded quantity 
 The uniform room team shall be able to determine the current recorded quantity for each equipment variant, given the starting quantity and recorded inventory movements.
 
 ### BR-08 — Keep affected records consistent
-The uniform room team shall be able to record a transaction that affects room stock, cadet holdings, or both as one consistent business outcome, given the transaction's applicable effects.
+The uniform room team shall be able to record an in-scope transaction so that all affected room-stock and cadet-holdings balances reflect the same confirmed business event, given the applicable event type, item variant, defined unit, and recorded quantity.
 
-**Approved behavior:** Recording an equipment issue updates room stock downward and the recipient cadet's recorded holdings upward by the same issued quantity. Return and exception semantics still require definition.
+**Behavioral rules:** An issue decreases room stock and increases the recipient cadet's recorded holdings by the same quantity. A cadet-exit return decreases recorded holdings and increases available stock only for serviceable equipment. A serviceable exchange applies the return effect to the original variant and the issue effect to the replacement variant through two separate records. Loss or unserviceability in room custody decreases available stock. Corrections and duplicate deletions must cause affected balances to reflect the remaining corrected transaction history.
 
 ## Scenario C — Understand cadet equipment requirements and holdings
 
@@ -60,13 +60,13 @@ The responsible team shall be able to maintain the applicable equipment requirem
 ### BR-16 — Add catalog items without restructuring cadet records
 The uniform room team shall be able to introduce new equipment variants or requirement entries without restructuring every cadet record for each addition.
 
-## Scenario E — Support requisition decisions
+## Scenario E — Present information for team-led requisition decisions
 
-### BR-17 — Determine requisition quantity
-The uniform room team shall be able to determine the quantity to requisition, given reliable current stock and the aggregate difference between authoritative equipment requirements and recorded cadet holdings.
+### BR-17 — Present stock and unmet needs for requisition decisions
+The uniform room team shall be able to review available stock by equipment variant alongside standard-required unmet equipment needs for active cadets, given current recorded inventory balances, applicable authoritative requirements, and recorded cadet holdings. The team is responsible for deciding whether and how much to requisition outside the system; the system does not calculate or authorize a requisition quantity.
 
 ### BR-18 — Flag known unresolved stock discrepancies
-The uniform room team shall be able to flag an equipment variant whose recorded stock balance is already known to have an unresolved discrepancy and prevent that balance from being treated as confirmed for requisition planning until it is investigated or reconciled.
+The uniform room team shall be able to flag an equipment variant whose recorded stock balance is already known to have an unresolved discrepancy and prevent that balance from being treated as confirmed until it is investigated or reconciled.
 
 **Scope decision:** Initial scope covers known unresolved discrepancies only. The system is not required to independently detect discrepancies or routinely assess the reliability of balances that have no known unresolved issue.
 
@@ -75,6 +75,6 @@ The uniform room team shall be able to flag an equipment variant whose recorded 
 - BR-06–BR-08 address starting balances and inventory consistency.
 - BR-09–BR-12 address requirements, holdings, and the explicit exclusion of request tracking.
 - BR-13–BR-16 address catalog and requirement scalability.
-- BR-17–BR-18 address requisition support and confidence in the stock figure.
+- BR-17–BR-18 address the presentation of stock/unmet-needs information and the handling of known unresolved stock discrepancies. Requisition decisions and quantity selection remain team responsibilities outside the system.
 
-See [../PROJECT-CONTEXT.md](../PROJECT-CONTEXT.md) for unresolved quantity conventions, corrections, losses/damage, partial fulfillment, source authority, and requisition policy. These requirements describe business capabilities, not a prescribed interface, database, or technology.
+See [../PROJECT-CONTEXT.md](../PROJECT-CONTEXT.md) for unresolved quantity conventions, corrections, source authority, and other open business rules. These requirements describe business capabilities, not a prescribed interface, database, or technology.
