@@ -275,32 +275,32 @@ flowchart TD
 
 ## Plan equipment requisitions — candidate behavioral data-flow
 
-This flow helps the team assess replenishment needs from the recorded unmet equipment needs and recorded available stock. It does not assume additional policy such as safety stock, budget limits, lead times, minimum order quantities, or supplier packaging.
+This flow helps the team assess replenishment needs from recorded unmet equipment needs and the stock balances maintained by the tracking system. Reliable, consistent inventory records are the intended normal operating condition; the flow does not ask the team to make a routine subjective judgment about stock reliability.
 
 ```mermaid
 flowchart TD
     A([Team member begins requisition planning]) --> B[Review unmet equipment needs for active cadets]
     B --> C[Group unmet quantities by exact equipment variant and defined unit]
-    C --> D[Review recorded available stock for each variant]
-    D --> E{Is the stock balance sufficiently reliable to use?}
-    E -- No --> F[Flag the affected variant and explain that its requisition quantity cannot yet be trusted]
-    F --> G[Request investigation or reconciliation of the affected stock records]
-    G --> H[Keep the affected quantity provisional; do not present it as a confirmed order quantity]
-    E -- Yes --> I[Compare total unmet need with recorded available stock]
-    I --> J[Determine any shortage for each variant]
-    J --> K[Present unmet need, available stock, and calculated shortage separately]
-    H --> L[Make planning results and unresolved data issues reviewable]
-    K --> L
-    L --> M([End])
+    C --> D[Retrieve recorded available stock for each variant]
+    D --> E[Compare total unmet need with recorded available stock]
+    E --> F[Determine any shortage for each variant]
+    F --> G[Present unmet need, available stock, and calculated shortage separately]
+    G --> H{Is a discrepancy already known to be unresolved?}
+    H -- No --> I[Make planning results available for review]
+    H -- Yes --> J[Flag the affected variant and identify the unresolved discrepancy]
+    J --> K[Require investigation or reconciliation before treating the affected quantity as confirmed]
+    K --> I
+    I --> L([End])
 ```
 
 ### Candidate requisition-planning rules
 
-- Use the unmet needs determined from authoritative requirements and recorded cadet holdings; an outstanding request does not count as equipment already held.
+- Use unmet needs determined from authoritative requirements and recorded cadet holdings; an outstanding request does not count as equipment already held.
 - Aggregate quantities only for the same equipment variant and compatible unit of measure. Do not merge different variants, including size variants, simply because they may be related.
-- Compare total unmet need for each variant with recorded available room stock for that same variant.
-- When the stock balance is reliable, show unmet need, available stock, and any resulting shortage as distinct values. A shortage is a planning input, not by itself a completed purchase or requisition.
-- If the relevant stock balance is missing, ambiguous, or known to be unreliable, flag the affected variant and avoid presenting its calculated shortage as a confirmed quantity to order. Investigation and reconciliation may be needed first.
+- Compare total unmet need for each variant with the recorded available room stock for that same variant.
+- Show unmet need, available stock, and any resulting shortage as distinct values. A shortage is a planning input, not a completed purchase or requisition.
+- The tracking system is intended to maintain reliable stock balances through the initial audited baseline and consistent recording of subsequent movements. A routine subjective reliability assessment is not part of requisition planning.
+- If a discrepancy is already known and unresolved, flag the affected balance and require investigation or reconciliation before presenting the quantity as confirmed. This exception is triggered by a known issue, not a routine reliability judgment.
 - Do not count unserviceable returned equipment as available stock.
 - This flow does not yet account for safety stock, expected future demand, supplier packaging or minimum order quantities, lead times, budget, approval thresholds, or other procurement rules. Whether any of these factors are required remains open.
 - Requests for equipment outside the authoritative standard may not be represented by standard unmet-need totals; how such requests should affect requisition planning remains open.
