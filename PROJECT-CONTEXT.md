@@ -39,6 +39,7 @@ The stakeholder's primary priority is reliable tracking of future changes after 
 | Use the stakeholder-validated problem summary and business needs as the baseline | Approved | Human PM authorized progression without another stakeholder round for the current BR baseline. |
 | Treat the drafted business requirements as the working baseline | Approved to proceed | This does not mean every detailed business rule is resolved. |
 | Recording an equipment issue updates room stock and the cadet's recorded holdings together by the same issued quantity | Approved behavioral decision | Exact return, condition, correction, and exception behavior remains to be defined. |
+| BR-18 initial scope is limited to known unresolved stock discrepancies | Approved by Human PM | Flag affected balances and require investigation/reconciliation before treating them as confirmed for requisition planning; no independent detection or routine reliability assessment. |
 | Keep this repository private at project start | Approved | Avoid adding personal cadet information unless necessary and authorized. |
 
 ## Current assumptions and constraints
@@ -58,7 +59,6 @@ Resolve these when needed by the behavior being modeled; do not silently invent 
 6. Which source is authoritative for cadet identity, level, applicable requirements, and authorized requirement changes?
 7. Who authorizes new catalog variants and units, and how should incorrect existing catalog data be handled when editing existing variants is out of scope?
 8. Are requisition calculations based only on standard unmet needs and recorded available stock, or do safety stock, lead time, minimum order quantities, budget, or other constraints matter?
-9. Should BR-18's known-discrepancy handling be sufficient for initial scope, or is additional unreliable-stock identification required?
 
 ## Scope boundary
 The current work is requirements and behavioral design, not implementation. The next artifact is a solution-neutral behavioral data-flow model. Technical architecture, database shape, spreadsheet replacement, user interface, and platform choices are deferred until behavioral fidelity is approved.
