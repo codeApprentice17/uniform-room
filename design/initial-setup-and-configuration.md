@@ -1,6 +1,6 @@
 # Initial Setup and Configuration — Draft 0.1
 
-**Status:** Draft; solution-neutral setup guidance. This document separates one-time initialization and infrequent reference-data maintenance from recurring operational behavior. It intentionally uses written procedures and validation rules rather than flowcharts.
+**Status:** Setup/configuration baseline approved by Human PM on 2026-10-27; solution-neutral setup guidance. This document separates one-time initialization and infrequent reference-data maintenance from recurring operational behavior. It intentionally uses written procedures and validation rules rather than flowcharts.
 
 ## Purpose and boundary
 
