@@ -78,4 +78,11 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Observation:** While modeling the comparison between authoritative requirements, recorded holdings, and outstanding requests, the flow explicitly treats a pending request as distinct from equipment already held. It presents required quantity, recorded holdings, unmet quantity, and request status separately.
 - **Interpretation:** Without this distinction, a pending request could be mistaken for fulfilled equipment, producing an inaccurate view of cadet holdings or remaining needs.
 - **Recommendation:** Preserve these distinctions in later behavioral review and derive tests from them only after the Human PM approves the behavior. The policy for duplicate, superseded, or non-requirement-driven requests remains open.
+- **Status:** Human PM reviewed and approved the candidate behavioral flow.
+
+
+### EXP-012 — Requisition shortage separated from order authorization
+- **Observation:** The candidate requisition flow compares aggregated unmet needs and recorded available stock by exact equipment variant, flags stock balances that are not reliable enough to support a trusted quantity, and presents any calculated shortage as planning information rather than an authorized purchase.
+- **Interpretation:** A mathematically calculated shortage can still be misleading if the underlying stock balance is unreliable, and a shortage does not itself establish procurement approval or account for external purchasing rules.
+- **Recommendation:** Keep data reliability visible and leave procurement factors outside the current model until the stakeholder confirms which matter.
 - **Status:** Candidate flow added to behavioral model; awaiting Human PM review.
