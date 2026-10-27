@@ -1,0 +1,80 @@
+# Business Requirements — Working Baseline
+
+**Status:** Working baseline approved by the Human PM to proceed to behavioral modeling. The stakeholder has validated the problem summary and business needs. Detailed business rules listed in project context remain open where noted.
+
+## Scenario A — Record equipment transactions
+
+### BR-01 — Record inventory movements
+The uniform room team shall be able to record equipment received into or removed from uniform room inventory, given the item variant, quantity, transaction type, date, and relevant transaction details.
+
+### BR-02 — Record cadet equipment changes
+The uniform room team shall be able to record equipment issued to, returned by, or exchanged for a cadet, given the cadet, item variant, quantity, and transaction details.
+
+### BR-03 — Record nonstandard inventory changes
+The uniform room team shall be able to record equipment losses, damage, disposal, or other nonstandard inventory changes, given the item variant, quantity, and nature of the change. Exact effects on cadet holdings and available stock require business rules.
+
+### BR-04 — Apply consistent transaction and quantity conventions
+The uniform room team shall be able to record transactions using defined transaction categories and item-specific units of measure, given documented definitions for individual items, pairs, and sets.
+
+### BR-05 — Review recorded transactions
+The uniform room team shall be able to find and review an individual recorded transaction, given relevant identifying information such as item, date, cadet, or transaction type.
+
+## Scenario B — Establish and maintain inventory
+
+### BR-06 — Establish starting inventory
+The uniform room team shall be able to establish the starting recorded quantity for each equipment variant, given the results of the initial physical inventory count.
+
+### BR-07 — Determine current recorded inventory
+The uniform room team shall be able to determine the current recorded quantity for each equipment variant, given the starting quantity and recorded inventory movements.
+
+### BR-08 — Keep affected records consistent
+The uniform room team shall be able to record a transaction that affects room stock, cadet holdings, or both as one consistent business outcome, given the transaction's applicable effects.
+
+**Approved behavior:** Recording an equipment issue updates room stock downward and the recipient cadet's recorded holdings upward by the same issued quantity. Return and exception semantics still require definition.
+
+## Scenario C — Understand cadet equipment requirements and holdings
+
+### BR-09 — Determine expected equipment
+The uniform room team shall be able to determine what equipment a cadet is expected to have, given the applicable authoritative standard, the cadet's level, and relevant history.
+
+### BR-10 — Determine recorded holdings
+The uniform room team shall be able to determine what equipment is currently recorded as held by each cadet, given recorded issues, returns, exchanges, and other relevant changes.
+
+### BR-11 — Identify outstanding equipment needs
+The uniform room team shall be able to identify equipment a cadet still needs, given applicable requirements, current recorded holdings, and outstanding requests.
+
+### BR-12 — Track an additional equipment request
+The uniform room team shall be able to track a cadet's additional equipment request until it is fulfilled or otherwise resolved, given the cadet, item variant, requested quantity, and request status.
+
+## Scenario D — Maintain the equipment catalog and requirements
+
+### BR-13 — Maintain equipment variants
+The uniform room team shall be able to maintain a catalog of equipment variants, given each variant's unique item number and descriptive information.
+
+### BR-14 — Define item units
+The uniform room team shall be able to determine the standard unit of measure for each equipment variant, given documented definitions for individual items, pairs, and sets.
+
+### BR-15 — Maintain equipment requirements
+The responsible team shall be able to maintain the applicable equipment requirements for cadet levels, given the authoritative existing standard and authorized changes to it.
+
+### BR-16 — Add catalog items without restructuring cadet records
+The uniform room team shall be able to introduce new equipment variants or requirement entries without restructuring every cadet record for each addition.
+
+## Scenario E — Support requisition decisions
+
+### BR-17 — Determine requisition quantity
+The uniform room team shall be able to determine the quantity to requisition, given reliable current stock, applicable requirements, and outstanding equipment needs.
+
+### BR-18 — Identify unreliable or insufficient stock
+The uniform room team shall be able to identify when recorded inventory is insufficient or requires verification before it is relied upon for a requisition decision.
+
+**Scope note:** BR-18 is a PM AI recommendation included for Human PM consideration as part of the working baseline. Whether it belongs in the initial delivery scope remains a business-scope decision.
+
+## Traceability and unresolved rules
+- BR-01–BR-05 address transaction recording and review.
+- BR-06–BR-08 address starting balances and inventory consistency.
+- BR-09–BR-12 address requirements, holdings, and outstanding needs.
+- BR-13–BR-16 address catalog and requirement scalability.
+- BR-17–BR-18 address requisition support and confidence in the stock figure.
+
+See [../PROJECT-CONTEXT.md](../PROJECT-CONTEXT.md) for unresolved quantity conventions, corrections, losses/damage, partial fulfillment, source authority, and requisition policy. These requirements describe business capabilities, not a prescribed interface, database, or technology.
