@@ -4,30 +4,36 @@
 
 ## Routine equipment issue — behavioral data-flow
 
-This flow records equipment actually issued to a cadet. Cadets are responsible for coming to the uniform room when they need equipment; the system does not track requests or fulfillment commitments. Partial issue may be recorded where operational rules permit it.
+This flow records only equipment physically issued to a cadet. Cadets are responsible for coming to the uniform room when they need equipment. The system does not record requests, queues, or fulfillment commitments. If only part of the required quantity is physically issued, record only that actual issue; standard-required equipment not yet issued remains visible by comparing requirements with recorded holdings.
 
 ```mermaid
 flowchart TD
     A([Cadet is present to receive equipment]) --> B[Team member identifies cadet and item variant]
-    B --> C[Determine requested quantity using item's defined unit]
+    B --> C[Determine quantity actually to be issued using the defined unit]
     C --> D[Check recorded available stock]
-    D --> E{Is quantity and fulfillment policy clear?}
-    E -- No --> F[Resolve uncertainty before recording a completed issue]
-    F --> D
-    E -- Yes --> G{Is recorded stock enough for full request?}
-    G -- Yes --> H[Issue requested quantity]
-    G -- No --> I{Is some stock available?}
-    I -- No --> J[Record or retain unmet request; issue nothing]
-    I -- Yes --> K[Issue available quantity as a partial fulfillment]
-    H --> L[Record issue transaction]
-    K --> L
-    L --> M[Decrease room stock by quantity issued]
-    L --> N[Increase cadet recorded holdings by same quantity]
-    M --> O[Make transaction and resulting records available for review]
+    D --> E{Are quantity, unit, and permitted issue action clear?}
+    E -- No --> F[Resolve uncertainty before recording an issue]
+    F --> C
+    E -- Yes --> G{Will equipment physically be issued?}
+    G -- No --> H[Record no issue; leave stock and holdings unchanged]
+    G -- Yes --> I[Issue the actual quantity]
+    I --> J[Record the issue transaction]
+    J --> K[Decrease room stock by the quantity issued]
+    J --> L[Increase the cadet's recorded holdings by the same quantity]
+    K --> M[Make the transaction and resulting records available for review]
+    L --> M
+    H --> N[End without an inventory movement]
+    M --> O([End])
     N --> O
-    O --> U([End])
-    J --> U
 ```
+
+### Candidate issue rules
+- Record only equipment physically issued, using the variant's defined unit of measure.
+- The issued quantity decreases available room stock and increases the cadet's recorded holdings by exactly the same quantity.
+- If no equipment is issued, do not create an issue transaction or change stock/holdings.
+- Do not create or retain an outstanding request or fulfillment commitment. Unissued standard-required equipment is identified through the authoritative standard versus recorded holdings.
+- If the unit or permitted action is unclear, resolve the uncertainty before recording the issue.
+- Make the transaction and resulting records available for review.
 
 ## Shipment receipt — provisional behavioral data-flow
 
@@ -85,26 +91,28 @@ flowchart TD
 
 ## Equipment exchange — reuse return and issue flows
 
-**Human PM scope decision:** an exchange may be handled as two ordinary transactions—a return of the original equipment variant followed by an issue of the replacement variant. A dedicated combined exchange mechanism is not required for the current scope.
+**Human PM scope decision:** an exchange may be handled as two ordinary transactions—a return of the original equipment variant followed by an issue of the replacement variant, if it is physically issued. A dedicated combined exchange mechanism is not required.
 
 ```mermaid
 flowchart TD
-    A([Cadet returns an original variant and receives a replacement if available]) --> B[Identify original and replacement variants and quantities]
-    B --> C[Record return of original variant using the return flow]
-    C --> D[Record issue of replacement variant using the issue flow]
-    D --> E[Review both transactions and resulting records]
-    E --> F([End])
+    A([Cadet presents original equipment for exchange]) --> B[Identify original and desired replacement variants]
+    B --> C[Record actual return using the return flow]
+    C --> D{Can the desired replacement be physically issued?}
+    D -- Yes --> E[Record actual replacement issue using the issue flow]
+    D -- No --> F[Do not record a replacement issue]
+    E --> G[Review both actual transactions and resulting records]
+    F --> H[Cadet is responsible for supplying themselves]
+    G --> I([End])
+    H --> I
 ```
 
 ### Exchange behavior rules
-- Treat the return and replacement issue as separate transactions using the existing return and issue behavior.
-- The return updates the original variant's cadet holdings and available room stock according to the return's serviceability status.
-- The issue updates the replacement variant's room stock and the cadet's holdings according to the issue behavior, including partial fulfillment if applicable.
+- Treat the return and replacement issue as separate transactions; record the return even if no replacement is available.
+- Record a replacement issue only when the replacement is physically issued.
+- The return updates the original variant's cadet holdings and available room stock according to serviceability. The issue updates the replacement variant's room stock and cadet holdings by the actual quantity issued.
 - Keep each variant's identity, quantities, and effects distinct; do not net the two variants together.
-- If the return succeeds but the replacement issue cannot be completed, retain the accurately recorded return and handle the unfulfilled issue through the existing actual-issue behavior. Do not imply that both sides completed merely because an exchange was requested.
-- No additional atomic exchange behavior is assumed in the current scope.
-
-
+- If the desired replacement cannot be provided, the cadet is responsible for supplying themselves. The system does not track a replacement request or pending fulfillment.
+- No additional atomic exchange behavior is assumed.
 
 ## Load quantity conventions — candidate behavioral data-flow
 
@@ -180,7 +188,7 @@ flowchart TD
 
 - An authorized uniform room team member may make a routine correction.
 - The intended outcome must be determined before applying a correction; uncertainty should be investigated rather than resolved by guessing.
-- The correction must account for all affected records, including room stock, cadet holdings, and linked outstanding requests where applicable.
+- The correction must account for all affected records, including room stock and cadet holdings where applicable.
 - The resulting records must be consistent with the intended correction and available for review.
 - The model does not yet choose whether to edit an original entry, record a reversal and replacement, or use another correction representation.
 - The authorization policy for exceptional or disputed corrections remains open.
@@ -280,18 +288,18 @@ flowchart TD
 flowchart TD
     A([Cadet is active in the detachment]) --> B[Determine current cadet level]
     B --> C[Apply authoritative requirements for that level]
-    C --> D[Compare required quantities with recorded holdings]
-    D --> E[Make expected holdings, recorded holdings, and unmet needs available for review]
+    C --> D[Compare requirements with recorded holdings]
+    D --> E[Make required quantities, recorded holdings, and unmet standard needs reviewable]
     E --> F{Has the cadet advanced to another level?}
     F -- Yes --> G[Update current level]
     G --> C
     F -- No --> H{Has the cadet been dropped or commissioned?}
-    H -- No --> I[Continue tracking changes, and needs]
+    H -- No --> I[Continue tracking equipment changes and standard requirements]
     I --> D
-    H -- Yes --> J[Identify all equipment recorded as issued to the cadet and not yet returned]
-    J --> K[Uniform room team records equipment returned at exit using the return flow]
+    H -- Yes --> J[Identify equipment recorded as issued and not yet returned]
+    J --> K[Record actual exit returns using the return flow]
     K --> L{Has all recorded issued equipment been accounted for?}
-    L -- No --> M[Make outstanding equipment visible for follow-up; do not assume it was returned]
+    L -- No --> M[Flag equipment still not accounted for; do not assume it was returned]
     L -- Yes --> N[Complete equipment return reconciliation]
     M --> O[Stop active-needs tracking and retain history]
     N --> O
@@ -299,18 +307,17 @@ flowchart TD
 ```
 
 ### Candidate lifecycle rules
-
-- Track equipment holdings, requests, and unmet needs while a cadet remains active, until they are dropped or commission.
-- Use the authoritative requirements for the cadet's current level when determining expected equipment.
+- Track equipment holdings and unmet standard requirements while a cadet remains active, until they are dropped or commission.
+- Use the authoritative requirements for the cadet's current level.
 - A level change updates the applicable requirements but does not reset or erase previously recorded holdings.
-- Compare current-level requirements with recorded holdings to identify unmet needs, and show outstanding requests separately; a pending request is not equipment held or a fulfilled requirement.
-- When a cadet is dropped or commissions, identify all equipment recorded as issued and not yet returned, and reconcile the exit turn-in using the return flow.
-- Do not assume that equipment has been returned merely because the cadet exited. Any issued equipment not accounted for remains flagged as outstanding. Follow-up or escalation is outside the system boundary until the equipment is actually returned.
+- Compare current-level requirements with recorded holdings to identify unmet standard requirements.
+- When a cadet is dropped or commissions, identify all equipment recorded as issued and not yet returned, and reconcile exit turn-in using the return flow.
+- Do not assume equipment has been returned merely because the cadet exited. Any issued equipment not accounted for remains flagged as outstanding. Follow-up or escalation is outside the system boundary until the equipment is actually returned.
 - After exit reconciliation, stop active-needs tracking but retain historical transactions and holdings for review.
 
 ## Determine a cadet's unmet equipment needs — candidate behavioral data-flow
 
-This flow compares the authoritative requirements for a cadet's current level with recorded holdings to identify required equipment not yet issued.
+This flow compares the authoritative requirements for a cadet's current level with recorded holdings to identify standard-required equipment not yet issued.
 
 ```mermaid
 flowchart TD
@@ -321,20 +328,18 @@ flowchart TD
     E --> F{Are requirements, holdings, and units clear and comparable?}
     F -- No --> G[Flag ambiguity or mismatch and seek clarification]
     G --> C
-    F -- Yes --> H[Compare required quantity with recorded holdings for each variant]
-    H --> I[Determine unmet quantity without counting requests as holdings]
-    I --> J[Retrieve related outstanding requests, if any]
-    J --> K[Present required quantity, recorded holdings, unmet quantity, and request status separately]
-    K --> L([End])
+    F -- Yes --> H[Compare required quantity with holdings for each variant]
+    H --> I[Determine unmet quantity]
+    I --> J[Present required quantity, recorded holdings, and unmet quantity separately]
+    J --> K([End])
 ```
 
 ### Candidate unmet-needs rules
-
 - Use the authoritative requirements applicable to the cadet's current level; a level change changes the applicable standard but does not erase previously recorded holdings.
 - Compare quantities only when they refer to the same equipment variant and compatible unit of measure. If they do not match or are ambiguous, flag the issue for clarification instead of silently treating it as zero or substituting another variant.
 - Determine recorded holdings from recorded equipment changes, including issues, returns, and approved corrections.
-- Keep three distinct values visible: required quantity, recorded holdings, and unmet quantity.
-- This flow determines and presents the recorded need; it does not guarantee physical holdings match the records.
+- Keep required quantity, recorded holdings, and unmet quantity distinct.
+- This flow determines and presents standard-required need; it does not guarantee physical holdings match the records.
 
 ## Plan equipment requisitions — candidate behavioral data-flow
 
@@ -358,7 +363,7 @@ flowchart TD
 
 ### Candidate requisition-planning rules
 
-- Use unmet needs determined from authoritative requirements and recorded cadet holdings; an outstanding request does not count as equipment already held.
+- Use unmet needs determined from authoritative requirements and recorded cadet holdings.
 - Aggregate quantities only for the same equipment variant and compatible unit of measure. Do not merge different variants, including size variants, simply because they may be related.
 - Compare total unmet need for each variant with the recorded available room stock for that same variant.
 - Show unmet need, available stock, and any resulting shortage as distinct values. A shortage is a planning input, not a completed purchase or requisition.
