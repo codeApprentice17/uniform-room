@@ -51,3 +51,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** This keeps the model within the system boundary while preserving the need to validate that each requirement is associated with the correct cadet level, equipment variant, quantity, and unit.
 - **Recommendation:** Keep the document format and import mechanism open until the behavioral model is approved and technical alternatives are considered.
 - **Status:** Candidate flow added to behavioral model; document format, update cadence, and clarification path remain open.
+
+
+### EXP-008 — Cadet lifecycle and return serviceability clarified by stakeholder
+- **Observation:** The Human PM confirmed with the stakeholder that cadet equipment needs must be tracked until a cadet is dropped or commissions. The stakeholder also confirmed that returned equipment goes back into stock unless it is marked unserviceable.
+- **Interpretation:** Cadet level changes must update applicable requirements without resetting recorded holdings. Returns need to distinguish serviceable equipment that becomes available from unserviceable equipment that must not count as available stock. Historical transactions and holdings should remain reviewable after active-needs tracking ends.
+- **Recommendation:** Keep active-needs tracking separate from historical record retention, and make serviceability status part of the return behavior. Do not expand the current scope into repair/disposal workflows without stakeholder direction.
+- **Status:** Stakeholder-confirmed rules added to candidate behavioral model; complete behavioral model still awaits Human PM review.
