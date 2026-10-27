@@ -99,3 +99,9 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** A broad workflow diagram can appear complete while still omitting distinct business outcomes or lifecycle operations. Traceability needs to test each requirement's actual behavior, not merely whether a related section exists.
 - **Recommendation:** Close or explicitly defer each partial/gap item, and decide the scope status of BR-18, before asking the Human PM to approve the complete behavioral baseline. Preserve intentional scope exclusions, such as editing existing equipment variants, as explicit decisions rather than treating them as accidental omissions.
 - **Status:** Initial review complete; follow-up behavior and business-rule decisions remain open.
+
+### EXP-015 — Exchanges reuse existing return and issue behavior
+- **Observation:** The Human PM accepted treating an equipment exchange as a return of the original variant followed by an issue of the replacement variant, rather than adding a dedicated exchange mechanism.
+- **Interpretation:** Reusing existing flows reduces scope and avoids duplicating transaction behavior, provided each side remains individually accurate and variants are not netted together.
+- **Recommendation:** Keep return serviceability and issue/partial-fulfillment rules applicable. If the replacement cannot be issued, preserve the actual return and leave any unfulfilled replacement need visible; do not imply that the exchange completed as a single indivisible event.
+- **Status:** Human PM decision recorded in behavioral model; complete model and traceability review remain open.
