@@ -455,14 +455,14 @@ This section is a first-pass traceability review, not Human PM approval of the b
 
 | Requirement | Candidate disposition | Remaining issue or boundary |
 |---|---|---|
-| BR-01 — Record inventory movements | Partial | Normal receipts and issues are modeled. Receipt discrepancies/rejections and nonstandard movement effects are unresolved. |
+| BR-01 — Record inventory movements | Candidate coverage | Receipts record only confirmed serviceable quantities accepted into inventory; shipment discrepancies and damaged/unserviceable shipment items are handled outside the system. Issue and in-room loss/unserviceability effects are modeled. |
 | BR-02 — Record cadet equipment changes | Candidate coverage | Issue and return are modeled; serviceable exchange is represented by two separately recorded effects, both classified as serviceable exchange. |
 | BR-03 — Record nonstandard inventory changes | Candidate coverage; core rule decided | In-room loss or unserviceability causes a recorded stock decrease. The system does not manage unserviceability assessment or disposal. Cadet-custody loss/unserviceability is not separately tracked; cadets are responsible. The scoped inventory-affecting event types are shipment input, issue output, cadet-exit return, serviceable exchange (represented by two records), and loss/unserviceability while in uniform room custody. |
 | BR-04 — Apply transaction and quantity conventions | Partial | External inputs for units and category effects are modeled; authority, compatibility, and how the rules map to each event remain to be validated. |
 | BR-05 — Review recorded transactions | Candidate coverage | Read-only review is separate from correction. |
 | BR-06 — Establish starting inventory | Candidate coverage | Audit results are received, checked, and made reviewable; input format and authorization remain open. |
 | BR-07 — Determine current inventory | Partial | Balances are updated by normal movements, but nonstandard events and correction semantics can affect correctness. Explicit balance derivation and reconciliation behavior need validation. |
-| BR-08 — Keep affected records consistent | Partial | Issue/return consistency is modeled; correction representation, failed/incomplete updates, and nonstandard effects remain unresolved. |
+| BR-08 — Keep affected records consistent | Partial | Issue/return consistency and direct correction/deletion behavior are modeled; handling of failed or incomplete updates remains to be validated. |
 | BR-09 — Determine expected equipment | Candidate coverage | Standard and current cadet level are compared; source authority, updates, and ongoing maintenance need clarification. |
 | BR-10 — Determine recorded holdings | Partial | Issue/return history supports holdings; nonstandard event effects and correction rules remain unresolved. |
 | BR-11 — Identify unmet standard needs | Candidate coverage | Requirements, holdings, and unmet quantities are distinct and matched by exact variant/unit. |
@@ -476,14 +476,11 @@ This section is a first-pass traceability review, not Human PM approval of the b
 
 ## Remaining behavioral gaps and open questions
 
-1. **Other nonstandard movements:** Are there additional event types beyond in-room loss/unserviceability and disposal that the initial scope must handle?
-2. **Receipt exceptions:** How should the system record shipment discrepancies, damaged or rejected items, and uncertain counts?
-3. **Corrections:** Should a correction edit the original entry, create a reversal plus replacement, or use another representation? What review history and authorization are required for disputed or exceptional corrections?
-4. **Authoritative sources and updates:** Who provides authorized changes to the equipment standard, who clarifies ambiguous source data, and how should changed requirements be applied while preserving existing holdings/history?
-5. **Catalog/unit authority:** Who authorizes a new variant and its unit? What is the process if an existing variant or unit definition is discovered to be wrong, given that editing existing variants is out of scope?
-6. **Requirement-entry maintenance:** How are new or changed cadet-level requirement entries provided and reviewed independently of catalog additions?
-7. **Requisition policy:** Is shortage simply the positive difference between aggregate unmet standard need and recorded available stock, or do safety stock, future demand, supplier packaging/minimum quantities, lead time, budget, or approval thresholds matter?
-8. **Issue when stock is insufficient:** Confirm the intended operational rule for partial issues. The model currently permits recording only the quantity actually issued where operational rules allow it; no request/fulfillment state is tracked.
+1. **Corrections:** Direct correction and duplicate deletion are decided; remaining authorization and review-history requirements for disputed or exceptional corrections need clarification if they affect the initial system.
+2. **Authoritative sources and updates:** Who provides authorized changes to the equipment standard, who clarifies ambiguous source data, and how should changed requirements be applied while preserving existing holdings/history?
+3. **Catalog/unit authority:** Who authorizes a new variant and its unit? What is the process if an existing variant or unit definition is discovered to be wrong, given that editing existing variants is out of scope?
+4. **Requirement-entry maintenance:** How are new or changed cadet-level requirement entries provided and reviewed independently of catalog additions?
+5. **Requisition policy:** The team handles requisitioning outside the system. If the system is to calculate quantities rather than simply expose available stock and unmet standard needs, confirm whether safety stock, future demand, supplier packaging/minimum quantities, lead time, budget, or approval thresholds matter.
 
 Do not proceed to technical architecture until the Human PM approves the behavioral baseline or explicitly approves a defined subset.
 
