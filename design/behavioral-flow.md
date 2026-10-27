@@ -87,30 +87,31 @@ flowchart TD
 
 
 
-## Equipment exchange — reuse return and issue flows
+## Serviceable equipment exchange — two transaction records
 
-**Human PM scope decision:** an exchange may be handled as two ordinary transactions—a return of the original equipment variant followed by an issue of the replacement variant, if it is physically issued. A dedicated combined exchange mechanism is not required.
+**Human PM decision:** a serviceable exchange is represented by two separate transaction records, both classified as a **serviceable exchange**: one record for the original equipment variant returned by the cadet and one for the replacement variant issued to the cadet. Each record applies its own inventory and holdings effects to its own equipment variant.
 
 ```mermaid
 flowchart TD
-    A([Cadet presents original equipment for exchange]) --> B[Identify original and desired replacement variants]
-    B --> C[Record actual return using the return flow]
-    C --> D{Can the desired replacement be physically issued?}
-    D -- Yes --> E[Record actual replacement issue using the issue flow]
-    D -- No --> F[Do not record a replacement issue]
-    E --> G[Review both actual transactions and resulting records]
-    F --> H[Cadet is responsible for supplying themselves]
-    G --> I([End])
-    H --> I
+    A([Cadet presents serviceable equipment for exchange]) --> B[Identify cadet, original variant, replacement variant, and quantities]
+    B --> C[Record exchange transaction for original variant as returned]
+    C --> D[Increase available room stock of original variant and decrease cadet holdings of that variant]
+    D --> E{Is the replacement physically issued?}
+    E -- Yes --> F[Record a second serviceable exchange transaction for replacement variant as issued]
+    F --> G[Decrease available room stock of replacement variant and increase cadet holdings of that variant]
+    G --> H[Make both records and resulting balances available for review]
+    E -- No --> I[Do not record a replacement-side transaction]
+    H --> Z([End])
+    I --> Z
 ```
 
 ### Exchange behavior rules
-- Treat the return and replacement issue as separate transactions; record the return even if no replacement is available.
-- Record a replacement issue only when the replacement is physically issued.
-- The return updates the original variant's cadet holdings and available room stock according to serviceability. The issue updates the replacement variant's room stock and cadet holdings by the actual quantity issued.
-- Keep each variant's identity, quantities, and effects distinct; do not net the two variants together.
-- If the desired replacement cannot be provided, the cadet is responsible for supplying themselves. The system does not track a replacement request or pending fulfillment.
-- No additional atomic exchange behavior is assumed.
+- Record the exchange as two separate records, each classified as serviceable exchange: one for the original variant returned and one for the replacement variant issued.
+- Apply the return effects only to the original variant: increase available room stock and decrease the cadet's recorded holdings by the quantity returned.
+- Apply the issue effects only to the replacement variant: decrease available room stock and increase the cadet's recorded holdings by the quantity actually issued.
+- Keep variant identities and quantities distinct; do not net the two variants together.
+- Record a replacement-side transaction only if the replacement is physically issued. The system does not track a replacement request or pending fulfillment.
+- The exchange is limited to serviceable equipment; unserviceable returns follow the normal return rules, not this exchange flow.
 
 ## Load quantity conventions — candidate behavioral data-flow
 
@@ -387,7 +388,7 @@ flowchart TD
 - Review does not itself alter the transaction or related records.
 - Suspected errors or duplicates proceed through the separate correction behavior.
 
-## Record a nonstandard inventory change — candidate behavioral data-flow
+## Record loss or unserviceability in uniform room custody — candidate behavioral data-flow
 
 **Human PM clarification:** the system records inventory-affecting events, not unserviceability assessment or disposal. If equipment is lost while in uniform room custody, record the loss and decrease available room stock by the affected quantity. If equipment becomes unserviceable while in uniform room custody, record the inventory adjustment and decrease available room stock by the affected quantity; the system does not manage or track the unserviceability determination or disposal process. Equipment lost or made unserviceable while in a cadet's custody is the cadet's responsibility and does not need a separate system record. Actual equipment physically returned by a cadet still follows the normal return flow; returned unserviceable equipment reduces recorded cadet holdings but does not increase available stock.
 
@@ -447,8 +448,8 @@ This section is a first-pass traceability review, not Human PM approval of the b
 | Requirement | Candidate disposition | Remaining issue or boundary |
 |---|---|---|
 | BR-01 — Record inventory movements | Partial | Normal receipts and issues are modeled. Receipt discrepancies/rejections and nonstandard movement effects are unresolved. |
-| BR-02 — Record cadet equipment changes | Candidate coverage | Issue, return, and exchange behavior exists; exchange is represented as separate actual return/issue transactions. |
-| BR-03 — Record nonstandard inventory changes | Candidate coverage; core rule decided | In-room loss or unserviceability causes a recorded stock decrease. The system does not manage unserviceability assessment or disposal. Cadet-custody loss/unserviceability is not separately tracked; cadets are responsible. Additional inventory-affecting event types, if needed, require scope clarification. |
+| BR-02 — Record cadet equipment changes | Candidate coverage | Issue and return are modeled; serviceable exchange is represented by two separately recorded effects, both classified as serviceable exchange. |
+| BR-03 — Record nonstandard inventory changes | Candidate coverage; core rule decided | In-room loss or unserviceability causes a recorded stock decrease. The system does not manage unserviceability assessment or disposal. Cadet-custody loss/unserviceability is not separately tracked; cadets are responsible. The scoped inventory-affecting event types are shipment input, issue output, cadet-exit return, serviceable exchange (represented by two records), and loss/unserviceability while in uniform room custody. |
 | BR-04 — Apply transaction and quantity conventions | Partial | External inputs for units and category effects are modeled; authority, compatibility, and how the rules map to each event remain to be validated. |
 | BR-05 — Review recorded transactions | Candidate coverage | Read-only review is separate from correction. |
 | BR-06 — Establish starting inventory | Candidate coverage | Audit results are received, checked, and made reviewable; input format and authorization remain open. |
