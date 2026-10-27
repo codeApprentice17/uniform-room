@@ -273,6 +273,39 @@ flowchart TD
 - Show related outstanding requests separately so the team can see whether an unmet need already has a request in progress. This flow does not yet define whether or how request quantities should be reconciled against unmet quantities when requests are duplicated, superseded, or made for reasons other than standard requirements.
 - This flow determines and presents the recorded need; it does not guarantee physical holdings match the records.
 
+## Plan equipment requisitions — candidate behavioral data-flow
+
+This flow helps the team assess replenishment needs from the recorded unmet equipment needs and recorded available stock. It does not assume additional policy such as safety stock, budget limits, lead times, minimum order quantities, or supplier packaging.
+
+```mermaid
+flowchart TD
+    A([Team member begins requisition planning]) --> B[Review unmet equipment needs for active cadets]
+    B --> C[Group unmet quantities by exact equipment variant and defined unit]
+    C --> D[Review recorded available stock for each variant]
+    D --> E{Is the stock balance sufficiently reliable to use?}
+    E -- No --> F[Flag the affected variant and explain that its requisition quantity cannot yet be trusted]
+    F --> G[Request investigation or reconciliation of the affected stock records]
+    G --> H[Keep the affected quantity provisional; do not present it as a confirmed order quantity]
+    E -- Yes --> I[Compare total unmet need with recorded available stock]
+    I --> J[Determine any shortage for each variant]
+    J --> K[Present unmet need, available stock, and calculated shortage separately]
+    H --> L[Make planning results and unresolved data issues reviewable]
+    K --> L
+    L --> M([End])
+```
+
+### Candidate requisition-planning rules
+
+- Use the unmet needs determined from authoritative requirements and recorded cadet holdings; an outstanding request does not count as equipment already held.
+- Aggregate quantities only for the same equipment variant and compatible unit of measure. Do not merge different variants, including size variants, simply because they may be related.
+- Compare total unmet need for each variant with recorded available room stock for that same variant.
+- When the stock balance is reliable, show unmet need, available stock, and any resulting shortage as distinct values. A shortage is a planning input, not by itself a completed purchase or requisition.
+- If the relevant stock balance is missing, ambiguous, or known to be unreliable, flag the affected variant and avoid presenting its calculated shortage as a confirmed quantity to order. Investigation and reconciliation may be needed first.
+- Do not count unserviceable returned equipment as available stock.
+- This flow does not yet account for safety stock, expected future demand, supplier packaging or minimum order quantities, lead times, budget, approval thresholds, or other procurement rules. Whether any of these factors are required remains open.
+- Requests for equipment outside the authoritative standard may not be represented by standard unmet-need totals; how such requests should affect requisition planning remains open.
+- The flow presents planning information for team review. It does not place an order or assume that a calculated shortage is automatically authorized for purchase.
+
 ## Behavioral rules represented for equipment issue
 
 - The uniform room team member records the transaction; the cadet is the recipient/requester.
@@ -306,7 +339,6 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 ## Adjacent flows to model
 
 - Exit equipment reconciliation, including identifying issued items not yet returned and recording returned items through the return flow. Unreturned items remain flagged; follow-up until return is outside the system boundary.
-- Requisition planning and unreliable-stock warnings (BR-17–BR-18).
 - Establishing starting balances from the team's completed physical audit (BR-06, BR-07); the audit itself is outside the system boundary.
 - Tracking cadet-level changes and calculating expected holdings, recorded holdings, and unmet needs until a cadet is dropped or commissions.
 - Adding equipment variants, defining their units, and optionally recording internal relationships (BR-13–BR-14, BR-16). Existing-item editing is out of scope.
@@ -320,9 +352,10 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 4. Which exceptional or disputed corrections, if any, require additional authorization?
 5. Which outcomes close or retain a request beyond ordinary full or partial fulfillment?
 6. What source-document format, update cadence, and clarification path are needed to reliably interpret the authoritative standard?
-7. Do requisition calculations include factors beyond stock and unmet needs?
+7. Do requisition calculations include factors beyond stock and unmet needs, such as safety stock, future demand, supplier packaging, lead times, budget, or approval thresholds?
 8. Does the receiving flow need discrepancy, damaged-item, rejected-item, or uncertain-quantity paths after stakeholder confirmation?
 9. What should happen when a correction cannot be established confidently from available evidence?
+10. How should requisition planning account for requests outside the authoritative equipment standard?
 
 
 ## Approval gate
