@@ -110,6 +110,30 @@ flowchart TD
 - If the return succeeds but the replacement issue cannot be completed, retain the accurately recorded return and handle the unfulfilled issue through the existing request/partial-fulfillment behavior. Do not imply that both sides completed merely because an exchange was requested.
 - No additional atomic exchange behavior is assumed in the current scope.
 
+
+
+## Load quantity conventions — candidate behavioral data-flow
+
+**Human PM direction:** the stakeholder can supply quantity conventions externally as system input. The system consumes the supplied conventions; it does not invent or approve them. Transaction categories are a separate matter and are not assumed to come from the same source.
+
+```mermaid
+flowchart TD
+    A([Stakeholder provides quantity conventions]) --> B[Identify applicable equipment variants and units]
+    B --> C[Associate each convention with the correct variant and unit]
+    C --> D{Are conventions complete, unambiguous, and compatible with catalog entries?}
+    D -- No --> E[Request clarification or correction from the responsible source]
+    E --> B
+    D -- Yes --> F[Make interpreted conventions available for review]
+    F --> G([End])
+```
+
+### Candidate quantity-convention rules
+- Quantity conventions are supplied externally by the stakeholder; the system receives and interprets them.
+- Conventions must identify the applicable equipment variant and counting unit clearly enough to record and compare quantities consistently.
+- Missing, ambiguous, conflicting, or catalog-incompatible conventions are clarified rather than guessed.
+- Interpreted conventions are available for review before being relied upon in transactions, holdings, stock balances, or requisition calculations.
+- External source format, update cadence, and approval authority remain open.
+
 ## Incorrect or duplicate transaction correction — candidate behavioral data-flow
 
 **Current direction from the Human PM:** any authorized uniform room team member may make a routine correction. The representation of the correction remains open until the required business outcome and policy are defined. This direction is not stakeholder approval of unresolved correction rules.
