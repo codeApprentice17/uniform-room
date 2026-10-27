@@ -11,7 +11,7 @@ The uniform room team shall be able to record equipment received into or removed
 The uniform room team shall be able to record equipment issued to, returned by, or exchanged for a cadet, given the cadet, item variant, quantity, and transaction details.
 
 ### BR-03 — Record nonstandard inventory changes
-The uniform room team shall be able to record equipment losses, damage, disposal, or other nonstandard inventory changes, given the item variant, quantity, and nature of the change. Exact effects on cadet holdings and available stock require business rules.
+The uniform room team shall be able to record equipment lost or made unserviceable while in uniform room custody and decrease available room stock by the affected quantity, given the item variant, quantity, date, and nature of the event, so the affected equipment can be disposed of. Equipment lost or made unserviceable while in a cadet's custody is the cadet's responsibility and does not need a separate system record.
 
 ### BR-04 — Apply consistent transaction and quantity conventions
 The uniform room team shall be able to record transactions using defined transaction categories and item-specific units of measure, given documented definitions for individual items, pairs, and sets.
