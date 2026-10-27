@@ -161,3 +161,9 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** The system should accurately record actual movements and expose unmet standard needs, but should not turn stockout handling into a request, queue, fulfillment, or procurement workflow.
 - **Recommendation:** Keep the issue flow focused on the actual quantity issued and preserve the existing requirements-versus-holdings and stock-balance views. Keep requisition execution outside the system boundary.
 - **Status:** Human PM decision recorded in the behavioral flow and project context.
+
+### EXP-026 — Correct incorrect transactions directly; delete duplicates
+- **Observation:** The Human PM decided that an incorrect transaction should be corrected directly and a duplicate transaction should be deleted.
+- **Interpretation:** The correction behavior is defined at the business level. Regardless of how a transaction is represented internally, affected stock and cadet holdings must reflect the corrected remaining history.
+- **Recommendation:** Keep the behavioral flow explicit about direct correction versus duplicate deletion, and verify that all affected balances update consistently. Do not infer a requirement for a particular technical audit-history mechanism.
+- **Status:** Human PM decision recorded in the behavioral flow and project context.
