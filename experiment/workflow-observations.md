@@ -65,3 +65,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Ending active-needs tracking is not the same as closing out equipment accountability. The system should identify equipment recorded as issued and not yet returned, record exit returns through the normal return process, and leave any unaccounted-for equipment visible rather than assuming it was returned.
 - **Recommendation:** Keep missing-equipment follow-up/escalation policy open until the stakeholder defines it. Preserve historical transactions and holdings after active tracking ends.
 - **Status:** Exit reconciliation behavior added to candidate behavioral model; follow-up policy for unreturned equipment remains open.
+
+
+### EXP-010 — Unreturned equipment follow-up excluded from system scope
+- **Observation:** The Human PM decided that when a cadet exits, issued equipment that has not been returned should remain flagged as outstanding. The follow-up process is outside the system boundary until the equipment is actually returned.
+- **Interpretation:** The system must preserve accountability and expose the outstanding return without expanding into reminders, escalation, or other follow-up workflow.
+- **Recommendation:** Keep the outstanding flag visible and clear or reconcile it only when an actual return is recorded; do not add follow-up features without a scope change.
+- **Status:** Scope boundary recorded in candidate behavioral model.
