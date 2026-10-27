@@ -39,6 +39,7 @@ The stakeholder's primary priority is reliable tracking of future changes after 
 | Use the stakeholder-validated problem summary and business needs as the baseline | Approved | Human PM authorized progression without another stakeholder round for the current BR baseline. |
 | Treat the drafted business requirements as the working baseline | Approved to proceed | This does not mean every detailed business rule is resolved. |
 | Recording an equipment issue updates room stock and the cadet's recorded holdings together by the same issued quantity | Approved behavioral decision | Exact return, condition, correction, and exception behavior remains to be defined. |
+| Partial issues are permitted where necessary and possible; stockout recognition and requisitioning remain team responsibilities | Approved by Human PM | Record only the quantity physically issued. The team identifies needed equipment that is out of stock and makes requisitions outside the system; no further system behavior is required for that decision. |
 | BR-18 initial scope is limited to known unresolved stock discrepancies | Approved by Human PM | Flag affected balances and require investigation/reconciliation before treating them as confirmed for requisition planning; no independent detection or routine reliability assessment. |
 | In-room loss/unserviceability changes recorded available stock; disposal management is out of system scope | Approved by Human PM | Record the stock decrease for a loss or unserviceability adjustment in room custody. The system does not manage the unserviceability determination or disposal. Cadet-custody loss/unserviceability is not separately tracked; returned unserviceable equipment reduces cadet holdings but does not increase available stock. |
 | Keep this repository private at project start | Approved | Avoid adding personal cadet information unless necessary and authorized. |
@@ -55,7 +56,7 @@ Resolve these when needed by the behavior being modeled; do not silently invent 
 1. What is the authoritative unit of measure for every item variant, especially pairs and sets?
 2. How should an incorrect or duplicate transaction be corrected while preserving an understandable history?
 3. Which additional inventory-affecting event types beyond in-room loss/unserviceability adjustments must be supported in the initial scope?
-4. What should happen if an issue exceeds recorded available stock, and under what operational conditions is a partial issue allowed?
+4. No additional system behavior is required for partial issues or stockout-driven requisition decisions; the team may issue a partial quantity where necessary and possible and handles requisitions outside the system.
 5. What transaction categories and required details are necessary for the first usable scope, and how are their documented effects applied to each event?
 6. Which source is authoritative for cadet identity, level, applicable requirements, and authorized requirement changes?
 7. Who authorizes new catalog variants and units, and how should incorrect existing catalog data be handled when editing existing variants is out of scope?
