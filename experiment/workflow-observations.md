@@ -58,3 +58,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Cadet level changes must update applicable requirements without resetting recorded holdings. Returns need to distinguish serviceable equipment that becomes available from unserviceable equipment that must not count as available stock. Historical transactions and holdings should remain reviewable after active-needs tracking ends.
 - **Recommendation:** Keep active-needs tracking separate from historical record retention, and make serviceability status part of the return behavior. Do not expand the current scope into repair/disposal workflows without stakeholder direction.
 - **Status:** Stakeholder-confirmed rules added to candidate behavioral model; complete behavioral model still awaits Human PM review.
+
+
+### EXP-009 — Exit requires equipment turn-in
+- **Observation:** The Human PM confirmed with the stakeholder that cadets are expected to return all equipment issued to them when they leave the detachment, whether dropped or commissioned.
+- **Interpretation:** Ending active-needs tracking is not the same as closing out equipment accountability. The system should identify equipment recorded as issued and not yet returned, record exit returns through the normal return process, and leave any unaccounted-for equipment visible rather than assuming it was returned.
+- **Recommendation:** Keep missing-equipment follow-up/escalation policy open until the stakeholder defines it. Preserve historical transactions and holdings after active tracking ends.
+- **Status:** Exit reconciliation behavior added to candidate behavioral model; follow-up policy for unreturned equipment remains open.
