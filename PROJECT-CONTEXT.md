@@ -12,7 +12,7 @@ Improve the uniform room team's ability to record equipment movements, maintain 
 - **Governing workflow:** Personal AI Organization's *Progressive Design and Human Implementation Workflow v1* and *AI Organization Operating Model — Single Chat v1*. Those documents remain the process source of truth; this repository holds project artifacts.
 
 ## Stakeholder and current context
-The stakeholder is an ROTC detachment cadet leading the uniform room team. The uniform room team requests, stores, and distributes equipment. Team members record transactions when cadets come to them; cadets are recipients, not independent transaction recorders.
+The stakeholder is an ROTC detachment cadet leading the uniform room team. The uniform room team receives, stores, and distributes equipment. Team members record transactions when cadets come to them; cadets are recipients, not independent transaction recorders.
 
 The current process uses Google Sheets. A transaction is recorded in a transaction log, and the cadet's record is then updated separately. Cadet records use a separate column for each possible equipment type associated with a cadet's level. This becomes cumbersome as the equipment catalog grows. The current process does not provide a dependable running inventory balance.
 
@@ -53,11 +53,12 @@ Resolve these when needed by the behavior being modeled; do not silently invent 
 1. What is the authoritative unit of measure for every item variant, especially pairs and sets?
 2. How should an incorrect or duplicate transaction be corrected while preserving an understandable history?
 3. How should loss, damage, disposal, or unusable returns affect room stock and cadet holdings?
-4. How should partial issues and partial fulfillment of a cadet request be represented?
-5. What should happen if a requested issue exceeds recorded available stock or the balance appears unreliable?
-6. What transaction categories and required details are necessary for the first usable scope?
-7. Which source is authoritative for cadet identity, level, applicable requirements, and requirement changes?
-8. Are requisition calculations expected to include only recorded stock and outstanding cadet needs, or also safety stock, lead time, minimum order quantities, or other constraints?
+4. What should happen if an issue exceeds recorded available stock, and under what operational conditions is a partial issue allowed?
+5. What transaction categories and required details are necessary for the first usable scope, and how are their documented effects applied to each event?
+6. Which source is authoritative for cadet identity, level, applicable requirements, and authorized requirement changes?
+7. Who authorizes new catalog variants and units, and how should incorrect existing catalog data be handled when editing existing variants is out of scope?
+8. Are requisition calculations based only on standard unmet needs and recorded available stock, or do safety stock, lead time, minimum order quantities, budget, or other constraints matter?
+9. Should BR-18's known-discrepancy handling be sufficient for initial scope, or is additional unreliable-stock identification required?
 
 ## Scope boundary
 The current work is requirements and behavioral design, not implementation. The next artifact is a solution-neutral behavioral data-flow model. Technical architecture, database shape, spreadsheet replacement, user interface, and platform choices are deferred until behavioral fidelity is approved.
