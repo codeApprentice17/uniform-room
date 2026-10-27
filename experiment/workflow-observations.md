@@ -167,3 +167,9 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** The correction behavior is defined at the business level. Regardless of how a transaction is represented internally, affected stock and cadet holdings must reflect the corrected remaining history.
 - **Recommendation:** Keep the behavioral flow explicit about direct correction versus duplicate deletion, and verify that all affected balances update consistently. Do not infer a requirement for a particular technical audit-history mechanism.
 - **Status:** Human PM decision recorded in the behavioral flow and project context.
+
+### EXP-027 — Bound inventory-affecting event types and clarify exchange classification
+- **Observation:** The Human PM defined the in-scope inventory-affecting event types as shipment input, issue output, return when a cadet leaves the detachment, serviceable exchange, and loss/unserviceability while equipment is in uniform room custody. A serviceable exchange remains two separate transaction records, but both records are classified as serviceable exchange; return effects apply to the original variant and issue effects apply to the replacement variant.
+- **Interpretation:** The event-type scope is bounded. Exchange classification is distinct from the inventory effect applied to each equipment variant. The system does not track cadet-custody loss/unserviceability, or the assessment/disposal process for in-room unserviceability.
+- **Recommendation:** Keep the two exchange records distinct and verify their separate balance effects. Remove the open question about whether additional event types are needed, while retaining questions about external category documentation, required details, and receipt exceptions.
+- **Status:** Human PM decision recorded in business requirements, behavioral flow, and project context.
