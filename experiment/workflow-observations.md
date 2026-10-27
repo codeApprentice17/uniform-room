@@ -111,3 +111,8 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - The behavioral model now includes a separate flow for receiving and checking those conventions. Transaction categories are not assumed to come from that same source.
 - Source format, update cadence, approval authority, and transaction-category source remain open.
 - Status: Decision captured in the behavioral model; workflow observation entry pending.
+
+### EXP-017 — Transaction categories and effects are externally documented
+- The Human PM confirmed that the stakeholder has existing external documentation for transaction categories and can supply it as system input.
+- The behavioral model includes a separate flow to receive and interpret categories and their documented effects, with clarification required for missing, ambiguous, conflicting, or incompatible rules.
+- Source format, update cadence, and approval authority remain open.
