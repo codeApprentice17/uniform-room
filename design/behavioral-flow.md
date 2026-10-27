@@ -134,6 +134,30 @@ flowchart TD
 - Interpreted conventions are available for review before being relied upon in transactions, holdings, stock balances, or requisition calculations.
 - External source format, update cadence, and approval authority remain open.
 
+
+
+## Load transaction categories and effects — candidate behavioral data-flow
+
+**Human PM direction:** the stakeholder can provide existing external documentation defining transaction categories and their effects as system input. The system receives and interprets those rules; it does not invent or approve them.
+
+```mermaid
+flowchart TD
+    A([Stakeholder supplies transaction-category documentation]) --> B[Identify categories and documented effects on inventory and cadet holdings]
+    B --> C[Associate each category with its applicable event and recorded effects]
+    C --> D{Is the documentation complete, unambiguous, and consistent with the inventory model?}
+    D -- No --> E[Request clarification or correction from the responsible source]
+    E --> B
+    D -- Yes --> F[Make interpreted category rules available for review]
+    F --> G([End])
+```
+
+### Candidate transaction-category rules
+- Transaction categories and their intended effects are supplied through stakeholder-provided external documentation.
+- The system receives and interprets documented categories and effects rather than inventing them.
+- Missing, ambiguous, conflicting, or behaviorally incompatible rules are clarified with the responsible source instead of guessed.
+- Interpreted category rules are available for review before being relied upon to change recorded inventory, cadet holdings, or request status.
+- External source format, update cadence, and approval authority remain open.
+
 ## Incorrect or duplicate transaction correction — candidate behavioral data-flow
 
 **Current direction from the Human PM:** any authorized uniform room team member may make a routine correction. The representation of the correction remains open until the required business outcome and policy are defined. This direction is not stakeholder approval of unresolved correction rules.
