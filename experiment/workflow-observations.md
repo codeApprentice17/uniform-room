@@ -116,3 +116,29 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - The Human PM confirmed that the stakeholder has existing external documentation for transaction categories and can supply it as system input.
 - The behavioral model includes a separate flow to receive and interpret categories and their documented effects, with clarification required for missing, ambiguous, conflicting, or incompatible rules.
 - Source format, update cadence, and approval authority remain open.
+
+### EXP-018 — Updated BR-01–BR-18 traceability review after additional behavioral flows
+- **Observation:** The model now explicitly includes equipment exchanges, externally supplied quantity conventions, and externally documented transaction categories/effects. Comparing the current flow set with the working BR baseline still shows partial coverage for BR-01, BR-03, BR-04, BR-07, BR-08, BR-10, BR-12, BR-13, BR-14, BR-15, BR-16, and BR-17. BR-18 remains a scope decision. BR-02, BR-05, BR-06, BR-09, and BR-11 have candidate-level coverage, subject to the caveats noted below.
+- **Interpretation:** Having a flow for a workflow is not sufficient when it leaves a business outcome undefined or omits an independently required capability. The most consequential remaining gaps are nonstandard-event effects on stock/holdings, complete request lifecycle behavior, authorized maintenance of authoritative requirements, requirement-entry changes independent of cadet records, and the scope/meaning of BR-18.
+- **Recommendation:** Resolve gaps by either defining the missing business behavior, recording an explicit scope exclusion, or revising a requirement with Human PM approval. Do not proceed to technical architecture until the Human PM approves the complete behavioral baseline or explicitly approves a defined subset.
+- **Status:** First-pass review updated after EXP-015–EXP-017; follow-up decisions remain open.
+
+#### Current traceability dispositions
+- **BR-01:** Partial — normal movements are modeled; receipt exceptions and nonstandard movement effects remain unresolved.
+- **BR-02:** Candidate-level coverage — issue, return, and exchange behavior exists; consistency depends on correction and exception behavior.
+- **BR-03:** Partial — common nonstandard-event path exists, but event-specific effects are intentionally undefined.
+- **BR-04:** Partial — externally supplied units and transaction categories/effects are modeled as inputs; their interpretation must be validated against the operational behaviors.
+- **BR-05:** Candidate-level coverage — read-only review and separate correction path are modeled.
+- **BR-06:** Candidate-level coverage — audited opening balances are received, checked, and made reviewable; authorization/input format remain open.
+- **BR-07:** Partial — current balances derive from opening quantities and movements, but unresolved event/correction rules can affect correctness.
+- **BR-08:** Partial — ordinary issue/return/exchange consistency is modeled; nonstandard effects and correction representation/policy remain open.
+- **BR-09:** Candidate-level coverage — authoritative requirements and cadet level inform expected equipment; source interpretation and maintenance remain open.
+- **BR-10:** Partial — holdings derive from recorded changes, but nonstandard-event effects remain unresolved.
+- **BR-11:** Candidate-level coverage — required quantity, holdings, unmet quantity, and outstanding requests are distinguished; unusual/duplicate request policy remains open.
+- **BR-12:** Partial — ordinary full/partial fulfillment is modeled, but creation, other resolution paths, and request lifecycle boundaries are incomplete.
+- **BR-13:** Partial by deliberate scope — adding new variants is modeled; editing existing variants is out of scope; authorization remains open.
+- **BR-14:** Partial — external quantity conventions are modeled; unit authority and catalog compatibility need validation.
+- **BR-15:** Partial — loading the external standard is modeled; authorized changes and ongoing maintenance need clearer behavior.
+- **BR-16:** Partial — variant addition is modeled; independent addition/change of requirement entries is not explicit enough.
+- **BR-17:** Candidate-level coverage with open policy — shortage calculation is modeled; out-of-standard requests and procurement constraints remain undecided.
+- **BR-18:** Human PM scope decision needed — known unresolved discrepancies are handled as exceptions, but the requirement’s intended capability and initial-scope status must be decided explicitly.
