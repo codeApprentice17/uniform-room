@@ -44,3 +44,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Modeling the external audit procedure would expand scope without adding system behavior. The system boundary begins when the audit results are provided.
 - **Recommendation:** Keep the audit process external; validate only the completeness and unambiguity of the starting data needed by the system. Leave input format and authorization policy open until needed.
 - **Status:** Candidate flow added to behavioral model; input format and authorization questions remain open.
+
+
+### EXP-007 — Authoritative requirements standard treated as external input
+- **Observation:** The Human PM directed that an existing document can provide the authoritative equipment standard. The system's responsibility is to receive and interpret requirements from that source, not to create or approve the external standard.
+- **Interpretation:** This keeps the model within the system boundary while preserving the need to validate that each requirement is associated with the correct cadet level, equipment variant, quantity, and unit.
+- **Recommendation:** Keep the document format and import mechanism open until the behavioral model is approved and technical alternatives are considered.
+- **Status:** Candidate flow added to behavioral model; document format, update cadence, and clarification path remain open.
