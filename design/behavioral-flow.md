@@ -59,29 +59,33 @@ flowchart TD
 - The assumption that the team can always accurately identify and count shipments is provisional until confirmed by the stakeholder.
 - This flow does not yet specify handling for discrepancies, damaged equipment, rejected items, or uncertain quantities.
 
-## Cadet equipment return — provisional behavioral data-flow
+## Cadet equipment return — candidate behavioral data-flow
 
-**Provisional assumption for this draft:** equipment returned by a cadet is not added back to available room stock. This is a working assumption, not yet a confirmed stakeholder rule. The later disposition of returned equipment is outside this flow until clarified.
+**Stakeholder-confirmed rule:** returned equipment is added back to available stock unless the team marks it unserviceable. The return is recorded either way, and the cadet's recorded holdings are reduced by the quantity actually returned.
 
 ```mermaid
 flowchart TD
     A([Cadet returns equipment]) --> B[Team member identifies cadet and equipment variant]
     B --> C[Determine returned quantity using the item's defined unit]
-    C --> D[Record return transaction with cadet, item, quantity, date, and relevant details]
-    D --> E[Decrease cadet recorded holdings by the returned quantity]
-    E --> F[Do not add returned quantity to available room stock]
-    F --> G[Make return transaction and resulting records available for review]
-    G --> H([End])
+    C --> D[Assess whether returned equipment is serviceable]
+    D --> E[Record return transaction with cadet, item, quantity, date, and serviceability status]
+    E --> F[Decrease cadet recorded holdings by the returned quantity]
+    F --> G{Is returned equipment marked unserviceable?}
+    G -- No --> H[Increase available room stock by the returned quantity]
+    G -- Yes --> I[Do not increase available stock; retain the unserviceable status]
+    H --> J[Make return transaction and resulting records available for review]
+    I --> J
+    J --> K([End])
 ```
 
-### Provisional return rules
+### Candidate return rules
 
 - Record the quantity physically returned, using the item's defined unit of measure.
-- Reduce the cadet's recorded holdings by the returned quantity.
-- Do not increase available room stock for returned equipment under the current provisional assumption.
-- Keep the return transaction reviewable.
-- This flow does not define the later disposition, storage, repair, or disposal of returned equipment.
-- Confirm the rule with the stakeholder and revise the flow if actual policy differs.
+- Reduce the cadet's recorded holdings by the quantity returned, whether serviceable or unserviceable.
+- Returned equipment increases available room stock unless it is marked unserviceable.
+- Equipment marked unserviceable must not be counted as available stock for issue or requisition calculations.
+- Keep the return transaction and its serviceability status reviewable.
+- The later storage, repair, disposal, or possible return-to-service workflow for unserviceable equipment remains outside the current flow unless the stakeholder adds it to scope.
 
 ## Incorrect or duplicate transaction correction — candidate behavioral data-flow
 
@@ -203,6 +207,35 @@ flowchart TD
 - The source document's file format, update cadence, and technical import method remain open; no particular implementation is selected here.
 - Creating, approving, or governing the external standard is outside the current system boundary.
 
+## Cadet lifecycle and ongoing equipment needs — candidate behavioral data-flow
+
+**Stakeholder-confirmed rule:** track a cadet's equipment needs until the cadet is dropped or commissions. Advancing to a new cadet level changes which authoritative requirements apply; it does not erase existing recorded holdings or transaction history.
+
+```mermaid
+flowchart TD
+    A([Cadet is active in the detachment]) --> B[Determine current cadet level]
+    B --> C[Apply authoritative requirements for that level]
+    C --> D[Compare required quantities with recorded holdings and outstanding requests]
+    D --> E[Make expected holdings, recorded holdings, and unmet needs available for review]
+    E --> F{Has the cadet advanced to another level?}
+    F -- Yes --> G[Update current level]
+    G --> C
+    F -- No --> H{Has the cadet been dropped or commissioned?}
+    H -- No --> I[Continue tracking changes, requests, and needs]
+    I --> D
+    H -- Yes --> J[Stop treating the cadet as active for ongoing equipment-needs tracking]
+    J --> K[Retain historical transactions and recorded holdings for review]
+    K --> L([End active tracking])
+```
+
+### Candidate lifecycle rules
+
+- Track equipment holdings, requests, and unmet needs while a cadet remains active, until they are dropped or commission.
+- Use the authoritative requirements for the cadet's current level when determining expected equipment.
+- A level change updates the applicable requirements but does not reset or erase previously recorded holdings.
+- Compare current-level requirements with the cadet's recorded holdings and outstanding requests to identify unmet needs; do not assume a cadet has an item merely because their level requires it.
+- When a cadet is dropped or commissions, stop ongoing active-needs tracking but retain historical transactions and recorded holdings for review. Any separate equipment turn-in process is not defined by this rule.
+
 ## Behavioral rules represented for equipment issue
 
 - The uniform room team member records the transaction; the cadet is the recipient/requester.
@@ -221,7 +254,10 @@ flowchart TD
 - A partially fulfilled request must not be treated as fully fulfilled.
 - An unresolved issue must not silently change stock or holdings.
 - A recorded shipment receipt increases room stock by exactly the receipt quantity recorded.
-- Under the provisional return assumption, a return decreases recorded cadet holdings but does not increase available room stock.
+- A return decreases recorded cadet holdings; it increases available room stock unless the returned equipment is marked unserviceable.
+- Equipment marked unserviceable is excluded from available-stock calculations.
+- Cadet level changes update applicable requirements without erasing existing holdings or transaction history.
+- Ongoing equipment-needs tracking ends when a cadet is dropped or commissions, while historical records remain reviewable.
 - A correction must reconcile every affected record to the intended corrected outcome.
 - A suspected duplicate must not continue to contribute twice to the recorded business outcome once corrected.
 
@@ -232,6 +268,7 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 - Comparing authoritative equipment requirements with recorded holdings and outstanding requests (BR-09–BR-12, BR-15); the external standard's creation and approval are outside the system boundary.
 - Requisition planning and unreliable-stock warnings (BR-17–BR-18).
 - Establishing starting balances from the team's completed physical audit (BR-06, BR-07); the audit itself is outside the system boundary.
+- Tracking cadet-level changes and calculating expected holdings, recorded holdings, and unmet needs until a cadet is dropped or commissions.
 - Adding equipment variants, defining their units, and optionally recording internal relationships (BR-13–BR-14, BR-16). Existing-item editing is out of scope.
 - Exceptional receipt handling, and disposition of returned, damaged, or unusable equipment, if in scope.
 - Review/investigation behavior for questionable transactions (BR-05).
@@ -239,7 +276,6 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 ## Open questions
 
 1. Who approves the unit of measure for each variant, and where is it maintained?
-2. What happens to equipment returned by cadets if it is not added back to available stock?
 3. What correction representation and review history are required for incorrect or duplicate transactions?
 4. Which exceptional or disputed corrections, if any, require additional authorization?
 5. Which outcomes close or retain a request beyond ordinary full or partial fulfillment?
