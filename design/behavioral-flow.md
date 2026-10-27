@@ -306,6 +306,55 @@ flowchart TD
 - Requests for equipment outside the authoritative standard may not be represented by standard unmet-need totals; how such requests should affect requisition planning remains open.
 - The flow presents planning information for team review. It does not place an order or assume that a calculated shortage is automatically authorized for purchase.
 
+## Review a recorded transaction — candidate behavioral data-flow
+
+This flow supports BR-05. Review itself does not change records; suspected errors or duplicates proceed through the separate correction flow.
+
+```mermaid
+flowchart TD
+    A([Team member needs to review a transaction]) --> B[Search by item, date, cadet, or transaction type]
+    B --> C[Present matching transactions]
+    C --> D[Select a transaction]
+    D --> E[Show transaction details and recorded effects on stock, holdings, and request status where applicable]
+    E --> F{Suspect an error or duplicate?}
+    F -- No --> G[Leave records unchanged]
+    F -- Yes --> H[Start the transaction correction flow]
+    G --> I([End review])
+    H --> I
+```
+
+### Candidate transaction-review rules
+- Search uses relevant identifiers such as item, date, cadet, or transaction type; the exact interface is not selected here.
+- The selected transaction and its recorded details are available for inspection.
+- Where applicable, make recorded effects on room stock, cadet holdings, and request status understandable.
+- Review does not itself alter the transaction or related records.
+- Suspected errors or duplicates proceed through the separate correction behavior.
+
+## Record a nonstandard inventory change — candidate behavioral data-flow
+
+BR-03 includes losses, damage, disposal, and other nonstandard changes. The common recording path is modeled here, but balance effects remain unresolved because different events may affect available stock and cadet holdings differently.
+
+```mermaid
+flowchart TD
+    A([Team member identifies a nonstandard equipment change]) --> B[Identify item, quantity, date, and nature of change]
+    B --> C[Identify where the equipment is recorded as held or located]
+    C --> D{Are the applicable effects on stock and holdings defined?}
+    D -- No --> E[Seek a business decision before applying balance changes]
+    E --> F[Keep event unresolved; do not guess its effects]
+    D -- Yes --> G[Record the event with required details]
+    G --> H[Apply defined effects to available stock and cadet holdings, as applicable]
+    H --> I[Make transaction and resulting records reviewable]
+    F --> J([End pending clarification])
+    I --> K([End])
+```
+
+### Candidate nonstandard-change rules
+- Record the affected variant, quantity, date, nature of change, and relevant cadet or location association.
+- Do not treat every nonstandard event as the same stock adjustment.
+- Do not apply balance changes until the effects on available stock and cadet holdings are defined for that event.
+- Once defined, record the event and update affected records consistently; make the transaction and resulting balances reviewable.
+- Loss, damage, disposal, and other nonstandard-change rules remain unresolved and require Human PM/stakeholder direction.
+
 ## Behavioral rules represented for equipment issue
 
 - The uniform room team member records the transaction; the cadet is the recipient/requester.
