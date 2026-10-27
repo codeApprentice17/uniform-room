@@ -41,10 +41,10 @@ The uniform room team shall be able to determine what equipment a cadet is expec
 The uniform room team shall be able to determine what equipment is currently recorded as held by each cadet, given recorded issues, returns, exchanges, and other relevant changes.
 
 ### BR-11 — Identify outstanding equipment needs
-The uniform room team shall be able to identify equipment a cadet still needs, given applicable requirements, current recorded holdings, and outstanding requests.
+The uniform room team shall be able to identify standard-required equipment a cadet has not been issued, given the authoritative requirements for the cadet's current level and the cadet's recorded holdings.
 
-### BR-12 — Track an additional equipment request
-The uniform room team shall be able to track a cadet's additional equipment request until it is fulfilled or otherwise resolved, given the cadet, item variant, requested quantity, and request status.
+### BR-12 — Track an additional equipment request (out of scope)
+The system will not track cadet requests, request queues, or fulfillment commitments. Cadets are responsible for coming to the uniform room to obtain needed equipment. Unissued standard-required equipment is identified by comparing the authoritative standard with recorded cadet holdings. If a desired replacement cannot be issued during an exchange, the cadet is responsible for supplying themselves.
 
 ## Scenario D — Maintain the equipment catalog and requirements
 
@@ -63,7 +63,7 @@ The uniform room team shall be able to introduce new equipment variants or requi
 ## Scenario E — Support requisition decisions
 
 ### BR-17 — Determine requisition quantity
-The uniform room team shall be able to determine the quantity to requisition, given reliable current stock, applicable requirements, and outstanding equipment needs.
+The uniform room team shall be able to determine the quantity to requisition, given reliable current stock and the aggregate difference between authoritative equipment requirements and recorded cadet holdings.
 
 ### BR-18 — Identify unreliable or insufficient stock
 The uniform room team shall be able to identify when recorded inventory is insufficient or requires verification before it is relied upon for a requisition decision.
@@ -73,7 +73,7 @@ The uniform room team shall be able to identify when recorded inventory is insuf
 ## Traceability and unresolved rules
 - BR-01–BR-05 address transaction recording and review.
 - BR-06–BR-08 address starting balances and inventory consistency.
-- BR-09–BR-12 address requirements, holdings, and outstanding needs.
+- BR-09–BR-12 address requirements, holdings, and the explicit exclusion of request tracking.
 - BR-13–BR-16 address catalog and requirement scalability.
 - BR-17–BR-18 address requisition support and confidence in the stock figure.
 
