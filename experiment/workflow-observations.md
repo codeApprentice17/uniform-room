@@ -142,3 +142,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **BR-16:** Partial — variant addition is modeled; independent addition/change of requirement entries is not explicit enough.
 - **BR-17:** Candidate-level coverage with open policy — shortage calculation is modeled; out-of-standard requests and procurement constraints remain undecided.
 - **BR-18:** Human PM scope decision needed — known unresolved discrepancies are handled as exceptions, but the requirement’s intended capability and initial-scope status must be decided explicitly.
+
+
+### EXP-019 — Requests represent genuine equipment needs, including replacements
+- **Observation:** The Human PM clarified that cadets will not request equipment they do not need. A replacement request means the cadet still needs the equipment because their current equipment is lost or unserviceable.
+- **Interpretation:** Request tracking should not treat requests as discretionary demand or automatically add replacement requests on top of authoritative requirements. A request is separate from a recorded holding or a completed inventory movement; the request alone does not establish that an item was lost, returned, or issued.
+- **Recommendation:** Preserve the distinction between requirements, recorded holdings, and request status. Define how requests are cancelled, superseded, or closed without fulfillment and how request state responds to changes in requirements or original-item status before claiming the request lifecycle is complete.
+- **Status:** Business rule captured in candidate behavioral model; request closure and update rules remain open.
