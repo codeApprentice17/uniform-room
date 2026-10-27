@@ -46,6 +46,8 @@ The stakeholder's primary priority is reliable tracking of future changes after 
 | Shipment receipt exceptions are handled outside the system | Approved by Human PM | Record only the confirmed serviceable quantity accepted into inventory. Do not record damaged/unserviceable shipment items or create a separate shipment-discrepancy record; only confirmed inventory changes affect stock. |
 | Keep this repository private at project start | Approved | Avoid adding personal cadet information unless necessary and authorized. |
 
+| Unmet-quantity calculation | Approved by Human PM | For matching variants and compatible units, unmet quantity is required minus holdings when required exceeds holdings; otherwise zero. Ambiguous or incompatible data must be clarified. |
+
 ## Current assumptions and constraints
 - The existing catalog and equipment-level requirements standard can be accessed and interpreted by the project team; their exact formats and authority should be confirmed before detailed modeling depends on them.
 - The initial physical inventory count will establish starting balances.
