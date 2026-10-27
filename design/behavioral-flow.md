@@ -238,10 +238,40 @@ flowchart TD
 - Track equipment holdings, requests, and unmet needs while a cadet remains active, until they are dropped or commission.
 - Use the authoritative requirements for the cadet's current level when determining expected equipment.
 - A level change updates the applicable requirements but does not reset or erase previously recorded holdings.
-- Compare current-level requirements with the cadet's recorded holdings and outstanding requests to identify unmet needs; do not assume a cadet has an item merely because their level requires it.
+- Compare current-level requirements with recorded holdings to identify unmet needs, and show outstanding requests separately; a pending request is not equipment held or a fulfilled requirement.
 - When a cadet is dropped or commissions, identify all equipment recorded as issued and not yet returned, and reconcile the exit turn-in using the return flow.
 - Do not assume that equipment has been returned merely because the cadet exited. Any issued equipment not accounted for remains flagged as outstanding. Follow-up or escalation is outside the system boundary until the equipment is actually returned.
 - After exit reconciliation, stop active-needs tracking but retain historical transactions and holdings for review.
+
+## Determine a cadet's unmet equipment needs — candidate behavioral data-flow
+
+This flow compares the authoritative requirements for a cadet's current level with recorded holdings and separately shows any outstanding requests. A request does not count as equipment held or as a fulfilled requirement.
+
+```mermaid
+flowchart TD
+    A([Determine needs for an active cadet]) --> B[Identify cadet and current level]
+    B --> C[Obtain reviewed authoritative requirements for that level]
+    C --> D[Obtain recorded holdings from issue, return, and correction history]
+    D --> E[Match requirements and holdings by exact equipment variant]
+    E --> F{Are requirements, holdings, and units clear and comparable?}
+    F -- No --> G[Flag ambiguity or mismatch and seek clarification]
+    G --> C
+    F -- Yes --> H[Compare required quantity with recorded holdings for each variant]
+    H --> I[Determine unmet quantity without counting requests as holdings]
+    I --> J[Retrieve related outstanding requests, if any]
+    J --> K[Present required quantity, recorded holdings, unmet quantity, and request status separately]
+    K --> L([End])
+```
+
+### Candidate unmet-needs rules
+
+- Use the authoritative requirements applicable to the cadet's current level; a level change changes the applicable standard but does not erase previously recorded holdings.
+- Compare quantities only when they refer to the same equipment variant and compatible unit of measure. If they do not match or are ambiguous, flag the issue for clarification instead of silently treating it as zero or substituting another variant.
+- Determine recorded holdings from recorded equipment changes, including issues, returns, and approved corrections.
+- Keep three distinct values visible: required quantity, recorded holdings, and unmet quantity.
+- An outstanding request is not a holding and does not itself satisfy any part of the requirement. Do not add requested quantities to holdings or treat a pending request as fulfilled equipment.
+- Show related outstanding requests separately so the team can see whether an unmet need already has a request in progress. This flow does not yet define whether or how request quantities should be reconciled against unmet quantities when requests are duplicated, superseded, or made for reasons other than standard requirements.
+- This flow determines and presents the recorded need; it does not guarantee physical holdings match the records.
 
 ## Behavioral rules represented for equipment issue
 
@@ -267,6 +297,7 @@ flowchart TD
 - When a cadet exits, the system identifies equipment recorded as issued and not yet returned; return records update holdings and serviceable stock using the return rules.
 - Equipment not accounted for at exit remains visible for follow-up; exit alone does not count as a return.
 - Ongoing equipment-needs tracking ends after exit reconciliation, while historical records remain reviewable.
+- Outstanding requests do not count as recorded holdings or satisfy equipment requirements; required quantity, recorded holdings, unmet quantity, and request status remain distinct.
 - A correction must reconcile every affected record to the intended corrected outcome.
 - A suspected duplicate must not continue to contribute twice to the recorded business outcome once corrected.
 
@@ -275,7 +306,6 @@ These are proposed implications of BR-01–BR-12 and the applicable catalog/requ
 ## Adjacent flows to model
 
 - Exit equipment reconciliation, including identifying issued items not yet returned and recording returned items through the return flow. Unreturned items remain flagged; follow-up until return is outside the system boundary.
-- Comparing authoritative equipment requirements with recorded holdings and outstanding requests (BR-09–BR-12, BR-15); the external standard's creation and approval are outside the system boundary.
 - Requisition planning and unreliable-stock warnings (BR-17–BR-18).
 - Establishing starting balances from the team's completed physical audit (BR-06, BR-07); the audit itself is outside the system boundary.
 - Tracking cadet-level changes and calculating expected holdings, recorded holdings, and unmet needs until a cadet is dropped or commissions.
