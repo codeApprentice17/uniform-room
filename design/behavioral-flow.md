@@ -399,28 +399,26 @@ flowchart TD
 
 ## Record a nonstandard inventory change — candidate behavioral data-flow
 
-BR-03 includes losses, damage, disposal, and other nonstandard changes. The common recording path is modeled here, but balance effects remain unresolved because different events may affect available stock and cadet holdings differently.
+**Human PM decision:** nonstandard loss/unserviceability tracking applies to equipment while it is in the uniform room's custody. If equipment is lost in the room or becomes unserviceable there, record the event, decrease available room stock by the affected quantity, and dispose of the equipment. Equipment lost or made unserviceable while in a cadet's custody is the cadet's responsibility and does not need to be tracked as a loss/unserviceability event by the system. Actual equipment physically returned by a cadet still follows the normal return flow; unserviceable returned equipment does not increase available stock.
 
 ```mermaid
 flowchart TD
-    A([Team member identifies a nonstandard equipment change]) --> B[Identify item, quantity, date, and nature of change]
-    B --> C[Identify where the equipment is recorded as held or located]
-    C --> D{Are the applicable effects on stock and holdings defined?}
-    D -- No --> E[Seek a business decision before applying balance changes]
-    E --> F[Keep event unresolved; do not guess its effects]
-    D -- Yes --> G[Record the event with required details]
-    G --> H[Apply defined effects to available stock and cadet holdings, as applicable]
-    H --> I[Make transaction and resulting records reviewable]
-    F --> J([End pending clarification])
-    I --> K([End])
+    A([Team member identifies loss or unserviceability]) --> B{Did it occur while equipment was in uniform room custody?}
+    B -- No; cadet custody --> C[Do not record a separate loss/unserviceability event; cadet is responsible]
+    C --> Z([End])
+    B -- Yes --> D[Identify item variant, quantity, date, and event details]
+    D --> E[Record the nonstandard event]
+    E --> F[Decrease available room stock by the affected quantity]
+    F --> G[Dispose of the affected equipment]
+    G --> H[Make the event and updated stock balance reviewable]
+    H --> Z
 ```
 
-### Candidate nonstandard-change rules
-- Record the affected variant, quantity, date, nature of change, and relevant cadet or location association.
-- Do not treat every nonstandard event as the same stock adjustment.
-- Do not apply balance changes until the effects on available stock and cadet holdings are defined for that event.
-- Once defined, record the event and update affected records consistently; make the transaction and resulting balances reviewable.
-- Loss, damage, disposal, and other nonstandard-change rules remain unresolved and require Human PM/stakeholder direction.
+### Nonstandard-change rules
+- For equipment lost in the uniform room or made unserviceable while in uniform room custody, record the affected variant, quantity, date, and relevant details; decrease available room stock by that quantity and dispose of the affected equipment.
+- Do not record a separate loss/unserviceability event for equipment lost or made unserviceable while in a cadet's custody; the cadet is responsible for their equipment.
+- An actual physical return still uses the normal return flow. Returned unserviceable equipment reduces recorded cadet holdings but does not increase available room stock; room disposal follows the in-room handling rule.
+- Make in-room nonstandard events and resulting stock balances reviewable.
 
 ## Behavioral rules represented for equipment issue
 
@@ -458,7 +456,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 |---|---|---|
 | BR-01 — Record inventory movements | Partial | Normal receipts and issues are modeled. Receipt discrepancies/rejections and nonstandard movement effects are unresolved. |
 | BR-02 — Record cadet equipment changes | Candidate coverage | Issue, return, and exchange behavior exists; exchange is represented as separate actual return/issue transactions. |
-| BR-03 — Record nonstandard inventory changes | Partial | Common event path exists, but loss/damage/disposal effects on stock and cadet holdings need business rules. |
+| BR-03 — Record nonstandard inventory changes | Candidate coverage; core rule decided | Loss/unserviceability in uniform room custody decreases available stock and leads to disposal. Cadet-custody loss/unserviceability is not separately tracked; cadets are responsible. Additional nonstandard event types, if needed, require scope clarification. |
 | BR-04 — Apply transaction and quantity conventions | Partial | External inputs for units and category effects are modeled; authority, compatibility, and how the rules map to each event remain to be validated. |
 | BR-05 — Review recorded transactions | Candidate coverage | Read-only review is separate from correction. |
 | BR-06 — Establish starting inventory | Candidate coverage | Audit results are received, checked, and made reviewable; input format and authorization remain open. |
@@ -477,7 +475,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 
 ## Remaining behavioral gaps and open questions
 
-1. **Nonstandard movements:** What should loss, damage, disposal, or other nonstandard events change in available stock and recorded cadet holdings?
+1. **Other nonstandard movements:** Are there additional event types beyond in-room loss/unserviceability and disposal that the initial scope must handle?
 2. **Receipt exceptions:** How should the system record shipment discrepancies, damaged or rejected items, and uncertain counts?
 3. **Corrections:** Should a correction edit the original entry, create a reversal plus replacement, or use another representation? What review history and authorization are required for disputed or exceptional corrections?
 4. **Authoritative sources and updates:** Who provides authorized changes to the equipment standard, who clarifies ambiguous source data, and how should changed requirements be applied while preserving existing holdings/history?
