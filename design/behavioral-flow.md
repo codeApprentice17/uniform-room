@@ -67,7 +67,7 @@ flowchart TD
 
 ## Cadet-exit equipment return — candidate behavioral data-flow
 
-**Scope:** This ordinary return flow applies when a cadet leaves the detachment and turns in equipment. A serviceable exchange is modeled separately below. Returned equipment is added back to available stock unless the team marks it unserviceable; recorded cadet holdings are reduced by the quantity actually returned.
+**Scope:** This return flow applies when a cadet leaves the detachment and turns in equipment. A serviceable exchange is modeled separately below. Recorded cadet holdings are reduced by the quantity actually returned. Serviceable returns increase available stock; unserviceable returns are tracked as pending disposition until a repair or disposal outcome is recorded.
 
 ```mermaid
 flowchart TD
@@ -78,21 +78,50 @@ flowchart TD
     E --> F[Decrease cadet recorded holdings by the returned quantity]
     F --> G{Is returned equipment marked unserviceable?}
     G -- No --> H[Increase available room stock by the returned quantity]
-    G -- Yes --> I[Do not increase available stock; retain the unserviceable status]
+    G -- Yes --> I[Track returned quantity as unserviceable pending disposition; exclude it from available stock]
     H --> J[Make return transaction and resulting records available for review]
-    I --> J
+    I --> L[Make pending-disposition quantity and status available for review]
     J --> K([End])
+    L --> K
 ```
 
 ### Candidate return rules
 
 - For a cadet-exit turn-in, record the quantity physically returned, using the item's defined unit of measure.
 - Reduce the cadet's recorded holdings by the quantity returned, whether serviceable or unserviceable.
-- Returned equipment increases available room stock unless it is marked unserviceable.
-- Equipment marked unserviceable must not be counted as available stock for issue or requisition calculations.
-- Keep the return transaction and its serviceability status reviewable.
-- The later storage, repair, disposal, or possible return-to-service workflow for unserviceable equipment remains outside the current flow unless the stakeholder adds it to scope.
+- Serviceable returned equipment increases available room stock.
+- Unserviceable returned equipment is recorded as pending disposition, remains tracked separately from available stock, and must not be counted as available for issue or requisition planning.
+- The pending quantity and its status remain reviewable until resolved by a recorded repair or disposal outcome.
+- Keep the return transaction, serviceability status, and resulting stock/holding changes reviewable.
 
+
+
+## Resolve unserviceable equipment returned at cadet exit — candidate behavioral data-flow
+
+**Stakeholder-confirmed rule:** an unserviceable item returned when a cadet leaves the detachment remains tracked as pending disposition until it is repaired or disposed of. Repair work and physical disposal are outside the system; recording the outcome and applying its inventory effect are in scope.
+
+```mermaid
+flowchart TD
+    A([Unserviceable returned equipment is pending disposition]) --> B[Team records the outcome for the affected item variant and quantity]
+    B --> C{Was the equipment repaired and confirmed serviceable?}
+    C -- Yes --> D[Reduce pending-disposition quantity by the repaired quantity]
+    D --> E[Increase available room stock by the same repaired quantity]
+    C -- No; disposed --> F[Reduce pending-disposition quantity by the disposed quantity]
+    F --> G[Remove the disposed quantity from tracked inventory]
+    E --> H[Make outcome and resulting quantities available for review]
+    G --> H
+    H --> I{Is any quantity still pending disposition?}
+    I -- Yes --> A
+    I -- No --> J([End])
+```
+
+### Candidate disposition rules
+- Track unserviceable equipment returned at cadet exit separately from available serviceable stock.
+- Record a repair outcome only when the affected quantity is confirmed serviceable; move that quantity from pending disposition into available room stock.
+- Record a disposal outcome for the quantity disposed of and remove that quantity from pending disposition and tracked inventory.
+- If only part of a pending quantity is repaired or disposed of, keep the remaining quantity pending until it is resolved.
+- Repair and disposal work themselves remain outside the system. The system records the confirmed outcome and updates the corresponding quantities.
+- Keep the pending quantity, outcome, and resulting stock changes reviewable. Do not count pending-disposition equipment as available stock.
 
 ## Serviceable equipment exchange — two transaction records
 
@@ -264,7 +293,7 @@ flowchart TD
 
 ## Record loss or unserviceability in uniform room custody — candidate behavioral data-flow
 
-**Human PM clarification:** the system records inventory-affecting events, not unserviceability assessment or disposal. If equipment is lost while in uniform room custody, record the loss and decrease available room stock by the affected quantity. If equipment becomes unserviceable while in uniform room custody, record the inventory adjustment and decrease available room stock by the affected quantity; the system does not manage or track the unserviceability determination or disposal process. Equipment lost or made unserviceable while in a cadet's custody is the cadet's responsibility and does not need a separate system record. Actual equipment physically returned by a cadet still follows the normal return flow; returned unserviceable equipment reduces recorded cadet holdings but does not increase available stock.
+**Human PM clarification:** if equipment is lost while in uniform room custody, record the loss and decrease available room stock by the affected quantity. If equipment becomes unserviceable while in uniform room custody, record the inventory adjustment and decrease available room stock by the affected quantity; the system does not manage the physical assessment or disposal work for this event. Equipment lost or made unserviceable while in a cadet's custody is the cadet's responsibility and does not need a separate system record. For equipment returned unserviceable at cadet exit, reduce the cadet's recorded holdings and track the returned quantity as pending disposition until repair or disposal is recorded, as described in the separate disposition flow.
 
 ```mermaid
 flowchart TD
@@ -304,10 +333,11 @@ flowchart TD
 - An unresolved issue must not silently change stock or holdings.
 - A shipment receipt increases available room stock by exactly the confirmed serviceable quantity accepted and recorded.
 - An issue decreases room stock and increases the recipient cadet's recorded holdings by the same quantity.
-- A cadet-exit return decreases recorded cadet holdings by the actual returned quantity; it increases available room stock only for serviceable returned equipment.
+- A cadet-exit return decreases recorded cadet holdings by the actual returned quantity; serviceable returns increase available room stock, while unserviceable returns enter tracked pending disposition and do not increase available stock until repaired.
 - A serviceable exchange applies return effects to the original variant and issue effects to the replacement variant through two separate records; quantities and variants are not netted together.
 - Loss or unserviceability while in uniform room custody decreases available room stock by the affected quantity.
-- All quantity effects use the applicable variant's defined unit. Equipment marked unserviceable is excluded from available-stock calculations.
+- Unserviceable cadet-exit returns remain tracked as pending disposition. Recorded repair outcomes move the repaired quantity into available stock; recorded disposal outcomes remove the disposed quantity from tracked inventory.
+- All quantity effects use the applicable variant's defined unit. Equipment marked unserviceable or pending disposition is excluded from available-stock calculations.
 - Corrections and duplicate deletions must leave every affected balance consistent with the remaining corrected transaction history.
 - Cadet level changes update applicable requirements without erasing existing holdings or transaction history.
 - When a cadet exits, the system identifies equipment recorded as issued and not yet returned; return records update holdings and serviceable stock using the return rules.
@@ -328,7 +358,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 |---|---|---|
 | BR-01 — Record inventory movements | Candidate coverage | Receipts record only confirmed serviceable quantities accepted into inventory; shipment discrepancies and damaged/unserviceable shipment items are handled outside the system. Issue and in-room loss/unserviceability effects are modeled. |
 | BR-02 — Record cadet equipment changes | Candidate coverage | Issue and return are modeled; serviceable exchange is represented by two separately recorded effects, both classified as serviceable exchange. |
-| BR-03 — Record nonstandard inventory changes | Candidate coverage; core rule decided | In-room loss or unserviceability causes a recorded stock decrease. The system does not manage unserviceability assessment or disposal. Cadet-custody loss/unserviceability is not separately tracked; cadets are responsible. The scoped inventory-affecting event types are shipment input, issue output, cadet-exit return, serviceable exchange (represented by two records), and loss/unserviceability while in uniform room custody. |
+| BR-03 — Record nonstandard inventory changes | Candidate coverage; core rule updated | In-room loss or unserviceability causes a recorded stock decrease. Unserviceable cadet-exit returns remain tracked pending repair or disposal; repair returns the confirmed quantity to available stock and disposal removes it from tracked inventory. Physical repair/disposal work is outside scope. Cadet-custody loss/unserviceability is not separately tracked. |
 | BR-04 — Apply transaction and quantity conventions | Partial | Initial loading and validation are documented in the setup guide; source authority, compatibility, and how rules map to each event remain to be validated. |
 | BR-05 — Review recorded transactions | Candidate coverage | Read-only review is separate from correction. |
 | BR-06 — Establish starting inventory | Documented separately | Starting-balance setup procedure is in the setup guide; input format and authorization remain open. |
