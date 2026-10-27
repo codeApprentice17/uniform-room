@@ -144,15 +144,15 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **BR-18:** Human PM scope decision needed — known unresolved discrepancies are handled as exceptions, but the requirement’s intended capability and initial-scope status must be decided explicitly.
 
 
-### EXP-019 — Requests represent genuine equipment needs, including replacements
+### EXP-019 — Requests represent genuine equipment needs, including replacements (superseded by scope decision)
 - **Observation:** The Human PM clarified that cadets will not request equipment they do not need. A replacement request means the cadet still needs the equipment because their current equipment is lost or unserviceable.
 - **Interpretation:** Request tracking should not treat requests as discretionary demand or automatically add replacement requests on top of authoritative requirements. A request is separate from a recorded holding or a completed inventory movement; the request alone does not establish that an item was lost, returned, or issued.
 - **Recommendation:** Preserve the distinction between requirements, recorded holdings, and request status. Define how requests are cancelled, superseded, or closed without fulfillment and how request state responds to changes in requirements or original-item status before claiming the request lifecycle is complete.
-- **Status:** Business rule captured in candidate behavioral model; request closure and update rules remain open.
+- **Status:** Superseded by EXP-020. Request lifecycle behavior is out of scope; do not continue defining request closure/update rules unless the Human PM reopens that scope.
 
 
 ### EXP-020 — Cadet request tracking explicitly excluded from scope
 - **Observation:** The Human PM clarified with the stakeholder that cadets are responsible for coming to the uniform room when they need equipment. The system only needs to track physical inventory, recorded cadet holdings, and equipment not yet issued relative to the authoritative standard for the cadet's current level.
 - **Interpretation:** Requests, queues, and fulfillment commitments are not system responsibilities. Standard-required unmet needs are derived by comparing authoritative requirements with recorded holdings. If a cadet cannot exchange a serviceable item for the desired variant, the cadet is responsible for supplying themselves.
 - **Recommendation:** Remove request state from behavioral flows, transaction-review details, correction reconciliation, lifecycle tracking, invariants, and requisition calculations. Preserve only actual inventory movements and the requirements-versus-holdings comparison. Keep BR-12 explicitly marked out of scope rather than silently deleting the requirement.
-- **Status:** BR-11/BR-12/BR-17 updated; behavioral-flow document reconciled in commit c50db8e. Full cross-document consistency and remaining stale references still require verification.
+- **Status:** BR-11/BR-12/BR-17 updated; behavioral-flow request-state paths removed in commits c50db8e and eba2fa5. EXP-019 marked superseded. Verify remaining cross-document references before approving the behavioral baseline.
