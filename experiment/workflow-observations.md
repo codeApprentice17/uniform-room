@@ -142,3 +142,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** This makes the expected exception behavior explicit without introducing a new general stock-audit capability. The normal operating assumption remains that the opening physical count and consistently recorded movements maintain the stock balance.
 - **Recommendation:** Keep BR-18 traceability aligned with the requisition-planning flow and revisit broader discrepancy detection only if stakeholder evidence later justifies it.
 - **Status:** Human PM decision recorded in the business requirement, behavioral traceability, and project context.
+
+
+### EXP-023 — Nonstandard equipment loss/unserviceability depends on custody
+- **Observation:** The Human PM decided that equipment lost in the uniform room or made unserviceable while in room custody is recorded, removed from available room stock, and disposed of. Loss or unserviceability while in a cadet's custody is the cadet's responsibility and does not need a separate system event. Actual physical returns still use the normal return flow; returned unserviceable equipment does not increase available stock.
+- **Interpretation:** Defining the boundary by custody avoids expanding the system into tracking cadet-caused losses or equipment condition while equipment remains with a cadet, while retaining accountability for stock physically held by the uniform room.
+- **Recommendation:** Preserve this custody distinction in future transaction categories and tests. Ask about additional nonstandard event types only if they materially affect initial scope.
+- **Status:** Human PM decision recorded in BR-03, behavioral flow, traceability, and project context.
