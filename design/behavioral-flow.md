@@ -33,29 +33,37 @@ flowchart TD
 - The team is responsible for noticing needed equipment that is out of stock and making a requisition outside the system; the system does not decide whether to requisition or manage procurement.
 - Make the transaction and resulting records available for review.
 
-## Shipment receipt — provisional behavioral data-flow
+## Shipment receipt — confirmed behavioral data-flow
 
-**Provisional assumption for this draft:** the team can accurately identify and count the equipment received from a shipment. This assumption is awaiting stakeholder confirmation. The flow therefore models the normal receipt path and does not yet define discrepancy, damaged-item, or rejected-item handling.
+**Human PM decision:** record only the serviceable quantity accepted into inventory. Do not create a separate inventory event for damaged or unserviceable items in a shipment. Shipment discrepancies are handled outside the system; the system records only confirmed inventory changes.
 
 ```mermaid
 flowchart TD
     A([Shipment arrives]) --> B[Team member identifies each equipment variant]
-    B --> C[Count the quantity received using the variant's defined unit]
-    C --> D[Record the receipt: shipment, item, quantity, date, and relevant details]
-    D --> E[Increase recorded room stock by the received quantity]
-    E --> F[Make the receipt transaction and updated stock available for review]
-    F --> G([End])
+    B --> C[Determine serviceable quantity accepted into inventory using the variant's defined unit]
+    C --> D{Is the accepted quantity confirmed?}
+    D -- No --> E[Resolve shipment discrepancy outside the system; do not record uncertain quantity]
+    E --> Z([End without an inventory change for the uncertain quantity])
+    D -- Yes --> F{Is accepted serviceable quantity greater than zero?}
+    F -- No --> G[Do not create an inventory receipt]
+    G --> Z
+    F -- Yes --> H[Record receipt: shipment reference, item variant, accepted quantity, date, and relevant details]
+    H --> I[Increase recorded room stock by exactly the accepted quantity]
+    I --> J[Make receipt transaction and updated stock available for review]
+    J --> K([End])
 ```
 
-### Provisional receipt rules
+### Confirmed receipt rules
 
-- Record the quantity actually received, not merely the quantity expected on a shipment notice.
-- Identify each item variant using its unique item number and use its defined unit of measure.
-- The receipt transaction records the shipment reference or description, item variant, quantity, date, and relevant details.
-- Increase recorded room stock by exactly the quantity recorded as received.
+- Record only the serviceable quantity the team accepts into inventory, using the equipment variant's defined unit of measure.
+- Do not record damaged or unserviceable shipment items as inventory events.
+- Handle shipment discrepancies outside the system. Do not create a separate discrepancy record in the system.
+- Do not count missing, damaged, unserviceable, or otherwise unconfirmed quantities as available stock.
+- Identify each accepted item variant by its unique item number.
+- The receipt transaction records the shipment reference or description, item variant, accepted quantity, date, and relevant details.
+- Increase recorded room stock by exactly the accepted quantity recorded.
+- If no serviceable quantity is accepted, create no inventory receipt and make no stock change.
 - Make the receipt transaction and resulting stock balance available for review.
-- The assumption that the team can always accurately identify and count shipments is provisional until confirmed by the stakeholder.
-- This flow does not yet specify handling for discrepancies, damaged equipment, rejected items, or uncertain quantities.
 
 ## Cadet equipment return — candidate behavioral data-flow
 
