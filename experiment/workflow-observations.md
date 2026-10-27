@@ -175,6 +175,13 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Status:** Human PM decision recorded in business requirements, behavioral flow, and project context.
 
 
+### EXP-029 — Requisition quantity calculation stays outside the system
+
+- **Observation:** The Human PM's existing scope decision is that the uniform room team notices when required equipment is out of stock and makes requisitions outside the system; no additional system behavior is needed to make that decision.
+- **Interpretation:** The system should present accurate available stock and standard-required unmet needs without taking ownership of the team's procurement decision or implying that a calculated shortage equals a requisition quantity.
+- **Recommendation:** Replace BR-17's requisition-quantity calculation with a requirement to present available stock and unmet needs by variant. Keep known unresolved stock discrepancies flagged under BR-18. Do not add procurement calculations or workflow unless the Human PM explicitly changes scope.
+- **Status:** Consistency correction applied to the business requirements and candidate behavioral model; full behavioral baseline remains unapproved.
+
 ### EXP-028 — Shipment exception handling stays outside inventory tracking
 - **Observation:** The Human PM decided that shipment receipts include only the serviceable quantity accepted into inventory. Damaged or unserviceable items in a shipment do not receive separate inventory events. Shipment discrepancies are handled outside the system; the system records only confirmed inventory changes.
 - **Interpretation:** The inventory record represents confirmed accepted stock, not the shipment notice's expected quantity or a log of supplier disputes. This avoids adding discrepancy-management behavior to the system boundary.
