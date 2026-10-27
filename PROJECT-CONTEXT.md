@@ -1,0 +1,66 @@
+# Uniform Room — Project Context
+
+## Purpose
+Improve the uniform room team's ability to record equipment movements, maintain a trustworthy picture of inventory and cadet holdings, identify outstanding equipment needs, and support accurate requisitions.
+
+## Governance and status
+- **Repository:** Private GitHub repository, `codeApprentice17/uniform-room`.
+- **Project type:** Real project; stakeholder input and Human PM decisions are real unless explicitly labelled otherwise.
+- **Current phase:** Business requirements baseline established; behavioral data-flow model in draft.
+- **Human PM:** The user.
+- **PM AI responsibility:** Requirements coordination, traceability, and surfacing business decisions; no authority to make business decisions on the Human PM's behalf.
+- **Governing workflow:** Personal AI Organization's *Progressive Design and Human Implementation Workflow v1* and *AI Organization Operating Model — Single Chat v1*. Those documents remain the process source of truth; this repository holds project artifacts.
+
+## Stakeholder and current context
+The stakeholder is an ROTC detachment cadet leading the uniform room team. The uniform room team requests, stores, and distributes equipment. Team members record transactions when cadets come to them; cadets are recipients, not independent transaction recorders.
+
+The current process uses Google Sheets. A transaction is recorded in a transaction log, and the cadet's record is then updated separately. Cadet records use a separate column for each possible equipment type associated with a cadet's level. This becomes cumbersome as the equipment catalog grows. The current process does not provide a dependable running inventory balance.
+
+Transaction information currently includes the receiving cadet or “shipment” when stock is received, item number, item name, transaction category, date, reason, and quantity. Quantity conventions are undocumented for items issued or sold as pairs or sets.
+
+Each equipment variant has a unique item number; new variants receive new numbers. Cadets generally retain existing equipment as they advance and accumulate additional equipment. The existing equipment catalog and cadet-level requirements standard are useful foundations.
+
+## Stakeholder-validated problem summary
+> The uniform room team cannot confidently determine how much equipment is available or how much to requisition because its current spreadsheet-based process relies on cumbersome manual transaction logging, inconsistent quantity conventions, and separate updates to cadet records. The current system records transactions but does not maintain a running inventory balance. It also lacks documented rules for counting items sold or issued in pairs or sets. Consequently, omitted or incorrectly recorded transactions can leave the records inconsistent with physical inventory. Meanwhile, each equipment type occupies its own column in cadet records, making the process increasingly cumbersome as the catalog grows. The existing equipment catalog and cadet-level requirements standard provide a foundation, but the current structure makes it difficult to maintain a clear, scalable picture of what each cadet should have, what they actually have, and what remains outstanding.
+
+## Stakeholder-validated business needs
+1. Reliably track available inventory.
+2. Make transaction recording low-friction enough to reduce omissions and incorrect entries.
+3. Standardize quantity definitions and transaction categories.
+4. Maintain accurate records of equipment held by each cadet.
+5. Support growth of the equipment catalog without repeatedly restructuring cadet records.
+6. Support accurate requisition decisions.
+
+The stakeholder's primary priority is reliable tracking of future changes after an initial manual count establishes a verified starting inventory. The initial count is a prerequisite, not the main process problem.
+
+## Approved decisions
+| Decision | Status | Notes |
+|---|---|---|
+| Use the stakeholder-validated problem summary and business needs as the baseline | Approved | Human PM authorized progression without another stakeholder round for the current BR baseline. |
+| Treat the drafted business requirements as the working baseline | Approved to proceed | This does not mean every detailed business rule is resolved. |
+| Recording an equipment issue updates room stock and the cadet's recorded holdings together by the same issued quantity | Approved behavioral decision | Exact return, condition, correction, and exception behavior remains to be defined. |
+| Keep this repository private at project start | Approved | Avoid adding personal cadet information unless necessary and authorized. |
+
+## Current assumptions and constraints
+- The existing catalog and equipment-level requirements standard can be accessed and interpreted by the project team; their exact formats and authority should be confirmed before detailed modeling depends on them.
+- The initial physical inventory count will establish starting balances.
+- Item numbers uniquely identify equipment variants.
+- A transaction should not leave room inventory and cadet holdings inconsistent when both are affected.
+- No implementation technology, database, or interface has been selected.
+
+## Open business questions
+Resolve these when needed by the behavior being modeled; do not silently invent rules.
+1. What is the authoritative unit of measure for every item variant, especially pairs and sets?
+2. How should an incorrect or duplicate transaction be corrected while preserving an understandable history?
+3. How should loss, damage, disposal, or unusable returns affect room stock and cadet holdings?
+4. How should partial issues and partial fulfillment of a cadet request be represented?
+5. What should happen if a requested issue exceeds recorded available stock or the balance appears unreliable?
+6. What transaction categories and required details are necessary for the first usable scope?
+7. Which source is authoritative for cadet identity, level, applicable requirements, and requirement changes?
+8. Are requisition calculations expected to include only recorded stock and outstanding cadet needs, or also safety stock, lead time, minimum order quantities, or other constraints?
+
+## Scope boundary
+The current work is requirements and behavioral design, not implementation. The next artifact is a solution-neutral behavioral data-flow model. Technical architecture, database shape, spreadsheet replacement, user interface, and platform choices are deferred until behavioral fidelity is approved.
+
+## Trial workflow observations
+See [experiment/workflow-observations.md](experiment/workflow-observations.md). Keep observations separate from interpretations and recommendations, and do not generalize beyond the evidence from this project.
