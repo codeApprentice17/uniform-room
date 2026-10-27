@@ -74,11 +74,11 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Status:** Scope boundary recorded in candidate behavioral model.
 
 
-### EXP-011 — Unmet need separated from request status
+### EXP-011 — Unmet need separated from request status (superseded by scope decision)
 - **Observation:** While modeling the comparison between authoritative requirements, recorded holdings, and outstanding requests, the flow explicitly treats a pending request as distinct from equipment already held. It presents required quantity, recorded holdings, unmet quantity, and request status separately.
 - **Interpretation:** Without this distinction, a pending request could be mistaken for fulfilled equipment, producing an inaccurate view of cadet holdings or remaining needs.
 - **Recommendation:** Preserve these distinctions in later behavioral review and derive tests from them only after the Human PM approves the behavior. The policy for duplicate, superseded, or non-requirement-driven requests remains open.
-- **Status:** Human PM reviewed and approved the candidate behavioral flow.
+- **Status:** Superseded by EXP-020. The lasting distinction is required quantity versus recorded holdings versus unmet standard need; request status is out of scope.
 
 
 ### EXP-012 — Requisition planning assumes maintained stock balances, with known discrepancies handled as exceptions
@@ -95,10 +95,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Status:** Human PM approved both candidate flows. Business-rule clarification for the effects of loss, damage, disposal, and other nonstandard changes remains open; behavioral baseline is not yet complete.
 
 ### EXP-014 — Requirement-to-behavior traceability exposed remaining coverage gaps
-- **Observation:** A first-pass traceability review of BR-01–BR-18 found candidate coverage for the principal workflows, but several requirements are only partially covered. Explicit gaps include equipment exchanges, the complete transaction-category and unit-convention rules, authorized updates to equipment requirements, and adding/changing requirement entries independently of cadet records. Receipt exceptions and event-specific nonstandard-change effects also remain unresolved.
-- **Interpretation:** A broad workflow diagram can appear complete while still omitting distinct business outcomes or lifecycle operations. Traceability needs to test each requirement's actual behavior, not merely whether a related section exists.
-- **Recommendation:** Close or explicitly defer each partial/gap item, and decide the scope status of BR-18, before asking the Human PM to approve the complete behavioral baseline. Preserve intentional scope exclusions, such as editing existing equipment variants, as explicit decisions rather than treating them as accidental omissions.
-- **Status:** Initial review complete; follow-up behavior and business-rule decisions remain open.
+- **Observation:** The initial traceability review identified incomplete coverage for exception paths, correction behavior, ongoing requirements maintenance, independent requirement-entry changes, and BR-18 scope.
+- **Interpretation:** A diagram's existence does not establish complete coverage; each requirement must map to defined behavior or an explicit scope decision.
+- **Recommendation:** Maintain a current per-requirement disposition and distinguish unresolved business rules from intentional exclusions. Do not begin technical architecture before the Human PM approves the behavioral baseline or a defined subset.
+- **Status:** Initial review superseded by the updated traceability review in the behavioral model and EXP-021. Remaining gaps are enumerated there.
 
 ### EXP-015 — Exchanges reuse existing return and issue behavior
 - **Observation:** The Human PM accepted treating an equipment exchange as a return of the original variant followed by an issue of the replacement variant, rather than adding a dedicated exchange mechanism.
@@ -117,32 +117,11 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - The behavioral model includes a separate flow to receive and interpret categories and their documented effects, with clarification required for missing, ambiguous, conflicting, or incompatible rules.
 - Source format, update cadence, and approval authority remain open.
 
-### EXP-018 — Updated BR-01–BR-18 traceability review after additional behavioral flows
-- **Observation:** The model now explicitly includes equipment exchanges, externally supplied quantity conventions, and externally documented transaction categories/effects. Comparing the current flow set with the working BR baseline still shows partial coverage for BR-01, BR-03, BR-04, BR-07, BR-08, BR-10, BR-12, BR-13, BR-14, BR-15, BR-16, and BR-17. BR-18 remains a scope decision. BR-02, BR-05, BR-06, BR-09, and BR-11 have candidate-level coverage, subject to the caveats noted below.
-- **Interpretation:** Having a flow for a workflow is not sufficient when it leaves a business outcome undefined or omits an independently required capability. The most consequential remaining gaps are nonstandard-event effects on stock/holdings, authorized maintenance of authoritative requirements, requirement-entry changes independent of cadet records, and the scope/meaning of BR-18.
-- **Recommendation:** Resolve gaps by either defining the missing business behavior, recording an explicit scope exclusion, or revising a requirement with Human PM approval. Do not proceed to technical architecture until the Human PM approves the complete behavioral baseline or explicitly approves a defined subset.
-- **Status:** First-pass review updated after EXP-015–EXP-017; follow-up decisions remain open.
-
-#### Current traceability dispositions
-- **BR-01:** Partial — normal movements are modeled; receipt exceptions and nonstandard movement effects remain unresolved.
-- **BR-02:** Candidate-level coverage — issue, return, and exchange behavior exists; consistency depends on correction and exception behavior.
-- **BR-03:** Partial — common nonstandard-event path exists, but event-specific effects are intentionally undefined.
-- **BR-04:** Partial — externally supplied units and transaction categories/effects are modeled as inputs; their interpretation must be validated against the operational behaviors.
-- **BR-05:** Candidate-level coverage — read-only review and separate correction path are modeled.
-- **BR-06:** Candidate-level coverage — audited opening balances are received, checked, and made reviewable; authorization/input format remain open.
-- **BR-07:** Partial — current balances derive from opening quantities and movements, but unresolved event/correction rules can affect correctness.
-- **BR-08:** Partial — ordinary issue/return/exchange consistency is modeled; nonstandard effects and correction representation/policy remain open.
-- **BR-09:** Candidate-level coverage — authoritative requirements and cadet level inform expected equipment; source interpretation and maintenance remain open.
-- **BR-10:** Partial — holdings derive from recorded changes, but nonstandard-event effects remain unresolved.
-- **BR-11:** Candidate-level coverage — required quantity, recorded holdings, and unmet standard-required quantity are distinguished.
-- **BR-12:** Out of scope by explicit Human PM decision — the system does not track cadet requests, queues, or fulfillment commitments.
-- **BR-13:** Partial by deliberate scope — adding new variants is modeled; editing existing variants is out of scope; authorization remains open.
-- **BR-14:** Partial — external quantity conventions are modeled; unit authority and catalog compatibility need validation.
-- **BR-15:** Partial — loading the external standard is modeled; authorized changes and ongoing maintenance need clearer behavior.
-- **BR-16:** Partial — variant addition is modeled; independent addition/change of requirement entries is not explicit enough.
-- **BR-17:** Candidate-level coverage with open policy — shortage calculation is based on standard unmet needs and recorded available stock; procurement constraints remain undecided.
-- **BR-18:** Human PM scope decision needed — known unresolved discrepancies are handled as exceptions, but the requirement’s intended capability and initial-scope status must be decided explicitly.
-
+### EXP-018 — Earlier BR-01–BR-18 traceability review (superseded)
+- **Observation:** This first-pass disposition preceded the explicit exclusion of cadet request tracking and subsequent behavioral-flow cleanup.
+- **Interpretation:** Its request-lifecycle gaps and older coverage labels no longer represent the current scope and should not be used as the active traceability record.
+- **Recommendation:** Use the current table and open-gap list in `design/behavioral-flow.md`, maintained by EXP-021.
+- **Status:** Superseded by the current traceability review.
 
 ### EXP-019 — Requests represent genuine equipment needs, including replacements (superseded by scope decision)
 - **Observation:** The Human PM clarified that cadets will not request equipment they do not need. A replacement request means the cadet still needs the equipment because their current equipment is lost or unserviceable.
