@@ -1,6 +1,6 @@
-# Behavioral Flow — Draft 0.6
+# Behavioral Flow — Draft 0.7
 
-**Status:** Draft; awaiting Human PM review of the complete behavioral model. This artifact describes business behavior only. It does not select implementation technology.
+**Status:** Draft; awaiting Human PM review of the complete behavioral model. This artifact describes recurring operational behavior only; it does not select implementation technology. Initial setup and infrequent reference-data configuration are documented separately in [Initial Setup and Configuration](initial-setup-and-configuration.md).
 
 ## Routine equipment issue — behavioral data-flow
 
@@ -94,7 +94,6 @@ flowchart TD
 - The later storage, repair, disposal, or possible return-to-service workflow for unserviceable equipment remains outside the current flow unless the stakeholder adds it to scope.
 
 
-
 ## Serviceable equipment exchange — two transaction records
 
 **Human PM decision:** a serviceable exchange is represented by two separate transaction records, both classified as a **serviceable exchange**. Each record must make its behavioral role clear: **original variant returned** or **replacement variant issued**. The shared category does not mean the records have the same effect. The original-side record decreases the cadet's holdings and increases available stock for that variant; the replacement-side record decreases available stock and increases the cadet's holdings for that variant.
@@ -121,51 +120,6 @@ flowchart TD
 - Record a replacement-side transaction only if the replacement is physically issued. The system does not track a replacement request or pending fulfillment.
 - The exchange is limited to serviceable equipment; unserviceable returns follow the normal return rules, not this exchange flow.
 
-## Load quantity conventions — candidate behavioral data-flow
-
-**Human PM direction:** the stakeholder can supply quantity conventions externally as system input. The system consumes the supplied conventions; it does not invent or approve them. Transaction categories are a separate matter and are not assumed to come from the same source.
-
-```mermaid
-flowchart TD
-    A([Stakeholder provides quantity conventions]) --> B[Identify applicable equipment variants and units]
-    B --> C[Associate each convention with the correct variant and unit]
-    C --> D{Are conventions complete, unambiguous, and compatible with catalog entries?}
-    D -- No --> E[Request clarification or correction from the responsible source]
-    E --> B
-    D -- Yes --> F[Make interpreted conventions available for review]
-    F --> G([End])
-```
-
-### Candidate quantity-convention rules
-- Quantity conventions are supplied externally by the stakeholder; the system receives and interprets them.
-- Conventions must identify the applicable equipment variant and counting unit clearly enough to record and compare quantities consistently.
-- Missing, ambiguous, conflicting, or catalog-incompatible conventions are clarified rather than guessed.
-- Interpreted conventions are available for review before being relied upon in transactions, holdings, stock balances, or requisition calculations.
-- External source format, update cadence, and approval authority remain open.
-
-
-
-## Load transaction categories and effects — candidate behavioral data-flow
-
-**Human PM direction:** the stakeholder can provide existing external documentation defining transaction categories and their effects as system input. The system receives and interprets those rules; it does not invent or approve them.
-
-```mermaid
-flowchart TD
-    A([Stakeholder supplies transaction-category documentation]) --> B[Identify categories and documented effects on inventory and cadet holdings]
-    B --> C[Associate each category with its applicable event and recorded effects]
-    C --> D{Is the documentation complete, unambiguous, and consistent with the inventory model?}
-    D -- No --> E[Request clarification or correction from the responsible source]
-    E --> B
-    D -- Yes --> F[Make interpreted category rules available for review]
-    F --> G([End])
-```
-
-### Candidate transaction-category rules
-- Transaction categories and their intended effects are supplied through stakeholder-provided external documentation.
-- The system receives and interprets documented categories and effects rather than inventing them.
-- Missing, ambiguous, conflicting, or behaviorally incompatible rules are clarified with the responsible source instead of guessed.
-- Interpreted category rules are available for review before being relied upon to change recorded inventory or cadet holdings.
-- External source format, update cadence, and approval authority remain open.
 
 ## Correct an incorrect or duplicate transaction — behavioral data-flow
 
@@ -192,92 +146,6 @@ flowchart TD
 - The correction and resulting records remain available for review.
 - This workflow does not prescribe a particular technical storage or audit-history mechanism.
 
-## Add equipment variant — candidate behavioral data-flow
-
-**Scope decision from the Human PM:** the current catalog workflow adds new equipment variants only. Editing existing variants is not in scope. Each variant has its own unique item number and is treated as a distinct equipment item for inventory and holdings. Related-variant links may be recorded as internal catalog information, but substitution recommendations or decisions are outside current scope.
-
-```mermaid
-flowchart TD
-    A([Team member identifies a new equipment variant])
-    A --> B[Determine unique item number and description]
-    B --> C[Define the unit of measure]
-    C --> D{Identity and unit are clear?}
-    D -- No --> E[Resolve missing or conflicting information]
-    E --> B
-    D -- Yes --> F{Item number or variant conflicts with existing entry?}
-    F -- Yes --> E
-    F -- No --> G[Record the new equipment variant]
-    G --> H{Is it related to another variant?}
-    H -- Yes --> I[Record internal relationship]
-    H -- No --> J[Make catalog entry reviewable]
-    I --> J
-    J --> K([End])
-```
-
-### Candidate catalog rules
-
-- Each equipment variant has a unique item number and is tracked separately from other variants, including variants that differ only by size or another attribute.
-- A new variant has a description and a defined unit of measure before it is used in inventory transactions.
-- Potential duplicate or conflicting entries are resolved before adding the new variant.
-- A new variant may be linked internally to related variants. This relationship does not merge item identities, stock balances, or cadet holdings.
-- Substitution rules are agreed by the team ahead of time, but implementing or enforcing those rules is outside the current scope.
-- The current catalog workflow does not edit existing variants. How to correct a mistaken existing catalog entry remains a separate unresolved data-correction question.
-- Authorization for adding variants and defining units, and the source of unit conventions, remain open.
-
-
-
-## Establish starting inventory balances — candidate behavioral data-flow
-
-**Scope decision from the Human PM:** the physical inventory audit is an existing uniform-room activity outside the system boundary. The system receives the starting quantities produced by that audit, validates that each quantity is associated with the correct equipment variant and unit, and establishes reviewable starting balances.
-
-```mermaid
-flowchart TD
-    A([Uniform room team completes its physical inventory audit])
-    A --> B[Team provides starting quantity for each equipment variant]
-    B --> C[Confirm each quantity is associated with the correct item number and unit]
-    C --> D{Are all starting quantities usable and unambiguous?}
-    D -- No --> E[Ask the team to clarify or correct the supplied information]
-    E --> C
-    D -- Yes --> F[Establish the recorded starting stock for each variant]
-    F --> G[Make starting balances available for review]
-    G --> H([End])
-```
-
-### Candidate starting-balance rules
-
-- The physical audit itself is performed by the uniform room team and is outside the system's behavioral boundary.
-- The system receives a starting quantity for each equipment variant.
-- Each quantity must be associated with the correct unique item number and the variant's defined unit of measure.
-- Missing, ambiguous, or mismatched quantities must be clarified before a starting balance is established.
-- Established starting balances are available for review.
-- This flow does not yet specify import format, who authorizes initial balances, or how later changes to an established starting balance are handled.
-
-
-
-## Load authoritative equipment requirements — candidate behavioral data-flow
-
-**Scope assumption from the Human PM:** an existing authoritative document provides the equipment standard. Creating or approving that external standard is outside the system boundary. The system receives and interprets the standard so requirements can be used in later holdings and outstanding-needs workflows.
-
-```mermaid
-flowchart TD
-    A([Existing authoritative equipment standard is provided])
-    A --> B[Identify cadet levels, equipment variants, and required quantities]
-    B --> C[Associate each requirement with the correct level, variant, and unit]
-    C --> D{Are the requirements complete and unambiguous?}
-    D -- No --> E[Clarify the supplied standard with the responsible source]
-    E --> B
-    D -- Yes --> F[Make the interpreted requirements available for review]
-    F --> G([End])
-```
-
-### Candidate requirements rules
-
-- The authoritative equipment standard exists outside the system and is provided to it.
-- The system interprets the standard as requirements associated with a cadet level, equipment variant, required quantity, and the variant's defined unit of measure.
-- Missing, ambiguous, or mismatched requirements must be clarified rather than silently treated as zero or as a different item.
-- Interpreted requirements are available for review before being relied upon to determine expected holdings or outstanding needs.
-- The source document's file format, update cadence, and technical import method remain open; no particular implementation is selected here.
-- Creating, approving, or governing the external standard is outside the current system boundary.
 
 ## Cadet lifecycle and ongoing equipment needs — candidate behavioral data-flow
 
@@ -461,19 +329,19 @@ This section is a first-pass traceability review, not Human PM approval of the b
 | BR-01 — Record inventory movements | Candidate coverage | Receipts record only confirmed serviceable quantities accepted into inventory; shipment discrepancies and damaged/unserviceable shipment items are handled outside the system. Issue and in-room loss/unserviceability effects are modeled. |
 | BR-02 — Record cadet equipment changes | Candidate coverage | Issue and return are modeled; serviceable exchange is represented by two separately recorded effects, both classified as serviceable exchange. |
 | BR-03 — Record nonstandard inventory changes | Candidate coverage; core rule decided | In-room loss or unserviceability causes a recorded stock decrease. The system does not manage unserviceability assessment or disposal. Cadet-custody loss/unserviceability is not separately tracked; cadets are responsible. The scoped inventory-affecting event types are shipment input, issue output, cadet-exit return, serviceable exchange (represented by two records), and loss/unserviceability while in uniform room custody. |
-| BR-04 — Apply transaction and quantity conventions | Partial | External inputs for units and category effects are modeled; authority, compatibility, and how the rules map to each event remain to be validated. |
+| BR-04 — Apply transaction and quantity conventions | Partial | Initial loading and validation are documented in the setup guide; source authority, compatibility, and how rules map to each event remain to be validated. |
 | BR-05 — Review recorded transactions | Candidate coverage | Read-only review is separate from correction. |
-| BR-06 — Establish starting inventory | Candidate coverage | Audit results are received, checked, and made reviewable; input format and authorization remain open. |
+| BR-06 — Establish starting inventory | Documented separately | Starting-balance setup procedure is in the setup guide; input format and authorization remain open. |
 | BR-07 — Determine current inventory | Partial | Balances are updated by normal movements, but nonstandard events and correction semantics can affect correctness. Explicit balance derivation and reconciliation behavior need validation. |
 | BR-08 — Keep affected records consistent | Partial | Issue/return consistency and direct correction/deletion behavior are modeled; handling of failed or incomplete updates remains to be validated. |
 | BR-09 — Determine expected equipment | Candidate coverage | Standard and current cadet level are compared; source authority, updates, and ongoing maintenance need clarification. |
 | BR-10 — Determine recorded holdings | Partial | Issue/return history supports holdings; nonstandard event effects and correction rules remain unresolved. |
 | BR-11 — Identify unmet standard needs | Candidate coverage; calculation rule approved | Unmet quantity is the positive difference when required exceeds holdings, otherwise zero; ambiguous or incompatible variant/unit data requires clarification. |
 | BR-12 — Track an additional equipment request | Explicitly out of scope | No request, queue, or fulfillment commitment tracking. |
-| BR-13 — Maintain equipment variants | Partial by deliberate scope | Adding variants is modeled; editing existing entries is out of scope. Authorization and correction of bad catalog data remain open. |
-| BR-14 — Define item units | Partial | External conventions are loaded; authority and handling of incompatible or later-corrected units remain open. Existing-item edits are out of scope. |
-| BR-15 — Maintain equipment requirements | Partial | Initial standard loading is modeled; receiving authorized updates and applying changes to existing requirements need clearer behavior. |
-| BR-16 — Add items/requirements without restructuring records | Partial | Adding variants is modeled; independently adding or changing requirement entries without changing cadet records is not yet explicit. |
+| BR-13 — Maintain equipment variants | Documented separately | Adding variants is described in the setup guide; editing existing entries is out of scope. Authorization and correction of bad catalog data remain open. |
+| BR-14 — Define item units | Documented separately | Unit definitions and quantity conventions are addressed in the setup guide; authority and handling of incompatible or later-corrected units remain open. Existing-item edits are out of scope. |
+| BR-15 — Maintain equipment requirements | Documented separately / partial | Initial loading is addressed in the setup guide; receiving authorized updates and applying changes to existing requirements need clearer behavior. |
+| BR-16 — Add items/requirements without restructuring records | Partial | Adding variants is addressed in the setup guide; independently adding or changing requirement entries without changing cadet records is not yet explicit. |
 | BR-17 — Present stock and unmet needs for requisition decisions | Candidate coverage | The system presents available stock and standard-required unmet needs by variant; the team decides whether and how much to requisition outside the system. |
 | BR-18 — Flag known unresolved stock discrepancies | Candidate coverage; initial scope decided | Flag a balance only when a discrepancy is already known and unresolved; require investigation/reconciliation before treating it as confirmed for requisition planning. No independent discrepancy detection or routine reliability assessment is required. |
 
