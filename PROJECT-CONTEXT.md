@@ -76,3 +76,11 @@ The current work is requirements and architecture evaluation, not implementation
 
 ## Trial workflow observations
 See [experiment/workflow-observations.md](experiment/workflow-observations.md). Keep observations separate from interpretations and recommendations, and do not generalize beyond the evidence from this project.
+
+
+## Architecture constraint update — no technical maintainer
+- **Human PM constraint:** eliminate architecture options that require an ongoing technical maintainer. The stakeholder/team must not maintain custom code, APIs, server infrastructure, or complex application logic.
+- Ordinary operational administration through supported interfaces (e.g. authorized records, catalog entries, requirements, and permissions) may still be necessary.
+- The previous custom-code/API/SQL and tailored-app candidates are excluded under this constraint. Native Microsoft Lists/SharePoint Lists is the only remaining candidate from the current seven-option set, but it has not been proven capable of meeting the approved behavioral baseline.
+- Do not weaken inventory correctness requirements to force a native-list solution. If native Lists cannot meet the baseline without fragile manual workarounds, look for an institution-provided, vendor-supported inventory/business application already covered at no extra cost.
+- No architecture selection or proof of concept has been approved.
