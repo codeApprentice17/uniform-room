@@ -26,9 +26,12 @@ Access provides the forms, queries, and reports; SharePoint Lists store shared d
 
 **Risks to validate**
 - A logical operation can affect multiple records or lists (for example, an exchange or a correction). The design must prevent or detect partial updates and must not present inconsistent stock/holdings as trustworthy.
+- Microsoft specifically cautions against distributing copies of an Access database containing linked SharePoint lists to multiple users because the linked-table connection information is not encrypted and may allow link/permission tampering. A secure deployment pattern must be identified before this candidate can proceed.
 - Access-to-SharePoint linking, permissions, authentication, and local front-end distribution require setup and support.
 - The team must not rely on offline edits or synchronization for routine operations unless conflict behavior is explicitly tested.
 - SharePoint list relationships and query capabilities may constrain the data model.
+
+**Current feasibility status:** Plausible, but not yet cleared for a proof of concept. The linked-table security/deployment warning and multi-record consistency issue are material blockers to resolve first.
 
 **Hard exclusion:** Do not place an active shared Access database file in OneDrive or a SharePoint document library and treat it as a multi-user cloud database.
 
@@ -43,8 +46,9 @@ A browser-based Power Apps interface uses SharePoint Lists as the shared data st
 
 **Risks to validate**
 - The exact Microsoft 365 licenses and Power Apps use rights must cover every intended user and the proposed app. No premium connector, premium entitlement, or paid capacity may be assumed.
-- Multi-record operations, correction behavior, validation, and data consistency still require explicit design and testing.
+- Multi-record operations, correction behavior, validation, and data consistency still require explicit design and testing. Power Apps error handling can detect failed writes, but multiple SharePoint writes should not be assumed to be one atomic transaction.
 - App ownership and maintenance may require maker skills and permissions that the uniform room team does not currently have.
+- SharePoint data-source query delegation must be checked for every inventory/holdings query so the app does not silently calculate from only a subset of records.
 
 **Condition:** Keep this candidate only if licensing and required capabilities can be confirmed without additional cost.
 
@@ -89,7 +93,25 @@ The following are required evaluation scenarios, not claims that any candidate h
 | S9 | Transaction history grows over multiple semesters | Common operations remain responsive and records can be filtered without fragile manual workarounds | List/query design and maintainability |
 | S10 | The primary maintainer leaves the team | Another authorized team member can maintain reference data and perform routine support using documented steps | Ownership and continuity |
 
-## 4. Important design question: authoritative data and consistency
+## 4. Findings from the documentation review
+
+### 4.1 Access + SharePoint has a deployment/security caveat
+
+Microsoft's Access guidance says linked SharePoint lists can be used as shared data from Access forms and queries, but also warns against sharing copies of an Access database containing links to SharePoint lists among multiple end users because linked-table connection information is unencrypted and can potentially be changed to target a different location or affect site permissions. This is distinct from the warning not to open an active `.accdb` file directly from OneDrive/SharePoint. The first warning means that merely keeping the front-end file locally does not automatically settle deployment security.
+
+Before treating Option A as viable, the team would need a supported way to protect the front end and connection details, ensure least-privilege SharePoint permissions, and distribute updates without requiring specialist intervention. Documentation alone has not established that a secure, maintainable pattern is available within the team's current constraints.
+
+### 4.2 SharePoint Lists do not provide all-or-nothing multi-item writes
+
+Microsoft documents that SharePoint REST batch change sets with multiple write operations are not transactional and do not guarantee all-or-nothing behavior. A client-side sequence of writes must therefore not be treated as an atomic business operation. Power Apps can detect and report write errors, but that alone does not roll back earlier successful writes.
+
+This is especially relevant to a serviceable exchange, which the approved baseline represents as two separate transaction records. A possible design direction is to make the transaction ledger authoritative and derive stock and cadet holdings from recorded movements, reducing the need to update separate balance rows for every event. That is only a candidate design: it does not by itself make a two-record exchange atomic. The design would still need to define how an interrupted exchange is detected, represented, recovered, and prevented from being mistaken for a completed exchange.
+
+### 4.3 Power Apps is not an automatic consistency fix
+
+Replacing the Access interface with Power Apps would simplify browser deployment, but keeping SharePoint Lists as the data store would not remove the underlying multi-write transaction limitation. It also introduces licensing verification and delegation requirements. Thus Option B should not be preferred solely because it is browser-based.
+
+## 5. Important design question: authoritative data and consistency
 
 The architecture should distinguish the authoritative transaction history from any displayed or cached balances.
 
@@ -97,16 +119,17 @@ A candidate design may calculate stock and holdings from recorded movements, or 
 
 In particular, do not assume that two separate SharePoint list updates behave as one atomic database transaction. If an operation affects multiple records, the design must either provide a reliable consistency mechanism or make incomplete operations detectable and recoverable before affected balances are trusted.
 
-## 5. Preliminary assessment (not a selection)
+## 6. Preliminary assessment (not a selection)
 
-1. **Evaluate A first** because it uses existing Access and SharePoint and aligns with Windows desktop use.
-2. **Keep B as a comparison candidate** only while its licensing is verified as fully covered and its consistency/maintenance design appears feasible.
-3. **Keep C conditional** on confirmation that a suitable database service is already available without additional cost or unacceptable support burden.
+1. **Do not yet advance A to a proof of concept.** First resolve the documented linked-table security/deployment caveat and define how interrupted multi-record operations would be detected and recovered. Existing software availability alone does not clear these risks.
+2. **Keep B as a comparison candidate**, but do not assume it solves multi-record consistency while SharePoint Lists remain the data store. Retain it only if licensing is fully covered, query delegation is safe, and a credible recovery design is available.
+3. **Keep C conditional** on confirming an already-covered database service and a practical support owner. A transactional database backend could address the multi-record consistency concern more directly, but new hosting/licensing or specialist maintenance would violate current constraints.
 4. **Deprioritize D** unless a suitable local network share and support model are confirmed.
+5. **Next technical task:** conduct a technology-neutral data-model/consistency review. Determine which business operations can be represented by a single authoritative event, which require multiple records, and what the approved behavior should be if only part of an exchange is saved. Do not implement yet.
 
 This ordering is a proposal for evaluation effort, not an architecture decision.
 
-## 6. Evaluation gates
+## 7. Evaluation gates
 
 Before recommending a direction:
 
@@ -117,11 +140,14 @@ Before recommending a direction:
 5. Record test evidence, unresolved risks, total-cost assumptions, deployment/maintenance responsibilities, and the tradeoffs.
 6. Present a recommendation with credible alternatives and obtain explicit Human PM approval before selecting an architecture or beginning implementation.
 
-## 7. External technical references
+## 8. External technical references
 
 - Microsoft Support, [Import, link, or move data to SharePoint](https://support.microsoft.com/en-us/access/import-link-or-move-data-to-sharepoint): Access can link to SharePoint lists; Microsoft warns against opening Access database files directly from OneDrive or a SharePoint document library for multi-user use.
+- Microsoft Support, [Split an Access database](https://support.microsoft.com/en-us/access/split-an-access-database): Microsoft warns against sharing copies of a database containing links to SharePoint lists because linked-table connection information is unencrypted.
 - Microsoft Support, [Work offline with tables linked to SharePoint lists](https://support.microsoft.com/en-us/access/work-offline-with-tables-that-are-linked-to-sharepoint-lists): offline edits are synchronized and conflicts may need resolution; routine offline operation is not assumed for this project.
 - Microsoft Learn, [Power Apps licensing FAQ](https://learn.microsoft.com/power-platform/admin/powerapps-licensing-faq) and [Licensing overview](https://learn.microsoft.com/en-us/power-platform/admin/pricing-billing-skus): app capabilities and user access depend on applicable use rights; verify the actual entitlement before retaining Power Apps as a no-extra-cost option.
 - Microsoft Support, [Create list relationships using lookup columns](https://support.microsoft.com/en-us/sharepoint/lists/data-and-lists/create-list-relationships-by-using-lookup-columns): SharePoint list relationships have supported-column and scale considerations that should inform the proposed data model.
+- Microsoft Learn, [Make batch requests with SharePoint REST APIs](https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/make-batch-requests-with-the-rest-apis): SharePoint REST change sets with multiple writes do not guarantee all-or-nothing transactional behavior.
+- Microsoft Learn, [Patch function](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-patch): Power Apps can handle and report data-source write errors; this does not by itself establish multi-record rollback.
 
 These references establish platform considerations, not that any candidate meets this project's requirements.
