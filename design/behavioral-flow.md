@@ -1,4 +1,4 @@
-# Behavioral Flow — Approved Baseline 0.9
+# Behavioral Flow — Approved Baseline 1.0
 
 **Status:** Behavioral baseline approved by Human PM. This document describes recurring operational behavior only; it does not select implementation technology. Initial setup and infrequent reference-data configuration are documented separately in [Initial Setup and Configuration](initial-setup-and-configuration.md).
 
@@ -152,27 +152,33 @@ flowchart TD
 
 ## Correct an incorrect transaction — behavioral data-flow
 
-**Human PM decision:** an authorized team member corrects an inaccurate transaction directly. Transaction deletion is not a supported correction workflow; the stakeholder prioritizes correcting inaccurate records over dedicated duplicate deletion support. The system must ensure affected room stock and cadet holdings reflect the corrected transaction history.
+**Human PM decision (2026-10-28):** do not edit the original transaction as a correction method. An authorized team member records new compensating correction/reversal transaction(s), with a reason and a reference to the original transaction where practical; if needed, the intended correct transaction is then recorded separately. The ledger, including all correction entries, must produce correct affected balances. Dedicated duplicate-deletion support is out of scope.
 
 ```mermaid
 flowchart TD
-    A([Team member identifies a suspected transaction error]) --> B[Find and review the transaction]
+    A([Team member identifies a suspected transaction error]) --> B[Find and review the original transaction]
     B --> C{Is the transaction incorrect?}
-    C -- No --> D[Leave the transaction unchanged]
+    C -- No --> D[Leave the ledger unchanged]
     D --> Z([End])
-    C -- Yes --> E[Correct the transaction directly]
-    E --> F[Recalculate or reconcile affected room stock and cadet holdings from the corrected records]
-    F --> G[Make the corrected transaction history and resulting balances available for review]
-    G --> Z
+    C -- Yes --> E[Record a correction/reversal entry that compensates for the incorrect movement]
+    E --> F[Record the reason and reference the original transaction where practical]
+    F --> G{Is a different intended transaction needed?}
+    G -- Yes --> H[Record the intended correct transaction as a new entry]
+    G -- No --> I[Keep the compensating entry as the correction]
+    H --> J[Recalculate or reconcile all affected balances from the complete ledger]
+    I --> J
+    J --> K[Make the original, correction entries, and resulting balances available for review]
+    K --> Z
 ```
 
 ### Correction rules
-- An authorized uniform room team member must be able to correct an inaccurate transaction directly.
-- Deleting a transaction is not a supported correction workflow; dedicated duplicate deletion is not a priority requirement.
-- After a correction, affected room stock and cadet holdings must reflect the corrected transaction history; a correction must not leave stale or inconsistent balances.
-- The correction and resulting records remain available for review.
-- This workflow does not prescribe a particular technical storage or audit-history mechanism.
-- Because platform-level deletion may still be possible, the eventual design must consider permissions or operating procedures to reduce accidental deletion and document recovery expectations.
+- An authorized uniform room team member corrects an inaccurate transaction by adding new correction/reversal transaction(s); the original transaction is not edited.
+- A correction/reversal entry records the compensating stock movement and a reason, and references the original transaction where practical.
+- If the intended business event should still be recorded after reversing the erroneous entry, record it as a separate new transaction.
+- The transaction model must support the required compensating movement without misclassifying the event or falsifying its business meaning.
+- Recalculate or reconcile every affected inventory and cadet-holdings balance from the complete ledger; no affected balance may remain stale or inconsistent.
+- The original entry, correction entries, and resulting balances remain available for review.
+- Editing existing transactions and dedicated duplicate-deletion workflows are out of scope. Accidental platform-level deletion remains a risk; consider permissions/operating procedures and recovery expectations.
 
 
 ## Cadet lifecycle and ongoing equipment needs — candidate behavioral data-flow
@@ -268,7 +274,7 @@ flowchart TD
 
 ## Review a recorded transaction — candidate behavioral data-flow
 
-This flow supports BR-05. Review itself does not change records; suspected errors or duplicates proceed through the separate correction flow.
+This flow supports BR-05. Review itself does not change records; suspected errors or duplicates proceed through the separate correction flow, which adds compensating ledger entries rather than editing the original.
 
 ```mermaid
 flowchart TD
@@ -288,7 +294,7 @@ flowchart TD
 - The selected transaction and its recorded details are available for inspection.
 - Where applicable, make recorded effects on room stock and cadet holdings understandable.
 - Review does not itself alter the transaction or related records.
-- Suspected errors or duplicates proceed through the separate correction behavior.
+- Suspected errors or duplicates proceed through the separate correction behavior. Errors are corrected with new compensating entries, not by editing the original transaction; duplicate deletion remains out of scope.
 
 ## Record loss or unserviceability in uniform room custody — candidate behavioral data-flow
 
@@ -337,15 +343,15 @@ flowchart TD
 - Loss or unserviceability while in uniform room custody decreases available room stock by the affected quantity.
 - Unserviceable cadet-exit returns remain tracked as pending disposition. Recorded repair outcomes move the repaired quantity into available stock; recorded disposal outcomes remove the disposed quantity from tracked inventory.
 - All quantity effects use the applicable variant's defined unit. Equipment marked unserviceable or pending disposition is excluded from available-stock calculations.
-- Corrections to existing transactions must leave every affected balance consistent with the corrected transaction history. Transaction deletion is not a supported correction workflow.
+- Corrections use new compensating correction/reversal entries rather than editing existing transactions. Every affected balance must reflect the complete ledger, including correction entries and any new intended transaction. Dedicated duplicate deletion is out of scope.
 - Cadet level changes update applicable requirements without erasing existing holdings or transaction history.
 - When a cadet exits, the system identifies equipment recorded as issued and not yet returned; return records update holdings and serviceable stock using the return rules.
 - Equipment not accounted for at exit remains visible for follow-up; exit alone does not count as a return.
 - Ongoing equipment-needs tracking ends after exit reconciliation, while historical records remain reviewable.
 - Required quantity, recorded holdings, and unmet quantity remain distinct. When quantities use the same equipment variant and compatible unit, unmet quantity is the positive difference if required quantity exceeds recorded holdings; otherwise unmet quantity is zero.
 - If requirements, holdings, variants, or units are ambiguous or incompatible, flag the issue for clarification rather than silently calculating an unmet quantity.
-- A correction must reconcile every affected record to the intended corrected outcome.
-- Duplicate records remain a known risk because dedicated deletion support is out of scope; the system must prioritize accurate transaction correction and must not imply duplicate handling is solved.
+- A correction must reconcile every affected balance to the intended outcome through compensating entries, with a reason and a reference to the original transaction where practical.
+- Duplicate records remain a known risk because dedicated deletion support is out of scope; the system must prioritize reliable compensating corrections and must not imply duplicate handling is solved.
 
 These are proposed implications of the in-scope business requirements and applicable catalog/requirements rules; the Human PM should confirm or correct them. The consolidated balance effects above are intended to resolve cross-flow inconsistencies, not to approve the complete behavioral baseline.
 
@@ -362,7 +368,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 | BR-05 — Review recorded transactions | Candidate coverage | Read-only review is separate from correction. |
 | BR-06 — Establish starting inventory | Documented separately | Starting-balance setup procedure is in the setup guide; input format and authorization remain open. |
 | BR-07 — Determine current inventory | Partial | Balances are updated by normal movements, but nonstandard events and correction semantics can affect correctness. Explicit balance derivation and reconciliation behavior need validation. |
-| BR-08 — Keep affected records consistent | Partial | Issue/return consistency and direct correction behavior are modeled; handling of failed or incomplete updates remains to be validated. Transaction deletion is not a supported correction workflow. |
+| BR-08 — Keep affected records consistent | Partial | Issue/return consistency and compensating-entry correction behavior are modeled; handling of failed or incomplete updates remains to be validated. Editing originals and dedicated transaction deletion are not supported correction workflows. |
 | BR-09 — Determine expected equipment | Candidate coverage | Standard and current cadet level are compared; source authority, updates, and ongoing maintenance need clarification. |
 | BR-10 — Determine recorded holdings | Partial | Issue/return history supports holdings; nonstandard event effects and correction rules remain unresolved. |
 | BR-11 — Identify unmet standard needs | Candidate coverage; calculation rule approved | Unmet quantity is the positive difference when required exceeds holdings, otherwise zero; ambiguous or incompatible variant/unit data requires clarification. |
@@ -376,7 +382,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 
 ## Remaining behavioral gaps and open questions
 
-1. **Corrections:** Direct correction of inaccurate transactions is required; transaction deletion is not a supported correction workflow. Remaining authorization and review-history requirements for disputed or exceptional corrections need clarification if they affect the initial system. Accidental platform-level deletion remains a risk to address through permissions or operating procedures.
+1. **Corrections:** Inaccurate transactions are corrected through new compensating correction/reversal entries, not by editing the original. Each correction needs a reason and should reference the original transaction where practical; record the intended correct transaction separately when needed. The transaction model must represent compensating movement without misclassifying the business event. Dedicated duplicate deletion is out of scope. Accidental platform-level deletion remains a risk to address through permissions or operating procedures.
 2. **Authoritative sources and updates:** Who provides authorized changes to the equipment standard, who clarifies ambiguous source data, and how should changed requirements be applied while preserving existing holdings/history?
 3. **Catalog/unit authority:** Who authorizes a new variant and its unit? What is the process if an existing variant or unit definition is discovered to be wrong, given that editing existing variants is out of scope?
 4. **Requirement-entry maintenance:** How are new or changed cadet-level requirement entries provided and reviewed independently of catalog additions?
