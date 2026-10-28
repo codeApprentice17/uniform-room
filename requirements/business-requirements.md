@@ -30,7 +30,7 @@ The uniform room team shall be able to determine the current recorded quantity f
 ### BR-08 — Keep affected records consistent
 The uniform room team shall be able to record an in-scope transaction so that all affected room-stock and cadet-holdings balances reflect the same confirmed business event, given the applicable event type, item variant, defined unit, and recorded quantity.
 
-**Behavioral rules:** An issue decreases room stock and increases the recipient cadet's recorded holdings by the same quantity. A cadet-exit return decreases recorded holdings; serviceable returns increase available stock, while unserviceable returns are tracked as pending disposition and excluded from available stock. A recorded repair outcome moves the repaired quantity from pending disposition into available stock; a recorded disposal outcome removes the disposed quantity from tracked inventory. A serviceable exchange applies the return effect to the original variant and the issue effect to the replacement variant through two separate records. Loss or unserviceability in room custody decreases available stock. Corrections and duplicate deletions must cause affected balances to reflect the remaining corrected transaction history.
+**Behavioral rules:** An issue decreases room stock and increases the recipient cadet's recorded holdings by the same quantity. A cadet-exit return decreases recorded holdings; serviceable returns increase available stock, while unserviceable returns are tracked as pending disposition and excluded from available stock. A recorded repair outcome moves the repaired quantity from pending disposition into available stock; a recorded disposal outcome removes the disposed quantity from tracked inventory. A serviceable exchange applies the return effect to the original variant and the issue effect to the replacement variant through two separate records. Loss or unserviceability in room custody decreases available stock. Corrections to existing transactions must cause affected balances to reflect the corrected transaction history. Deleting transactions is not a supported correction workflow; duplicate handling is lower priority than correcting inaccurate records.
 
 ## Scenario C — Understand cadet equipment requirements and holdings
 
@@ -72,9 +72,9 @@ The uniform room team shall be able to flag an equipment variant whose recorded 
 
 ## Traceability and unresolved rules
 - BR-01–BR-05 address transaction recording and review.
-- BR-06–BR-08 address starting balances and inventory consistency.
+- BR-06–BR-08 address starting balances and inventory consistency; transaction correction is required, while transaction deletion is not a supported correction workflow.
 - BR-09–BR-12 address requirements, holdings, and the explicit exclusion of request tracking.
 - BR-13–BR-16 address catalog and requirement scalability.
 - BR-17–BR-18 address the presentation of stock/unmet-needs information and the handling of known unresolved stock discrepancies. Requisition decisions and quantity selection remain team responsibilities outside the system.
 
-See [../PROJECT-CONTEXT.md](../PROJECT-CONTEXT.md) for unresolved quantity conventions, corrections, source authority, and other open business rules. These requirements describe business capabilities, not a prescribed interface, database, or technology.
+Authorized team members must be able to correct inaccurate transactions; deletion is not a supported correction workflow. Accidental deletion through platform-level capabilities remains a risk to address through permissions or operating procedures. See [../PROJECT-CONTEXT.md](../PROJECT-CONTEXT.md) for unresolved quantity conventions, correction details, source authority, and other open business rules. These requirements describe business capabilities, not a prescribed interface, database, or technology.
