@@ -85,7 +85,7 @@ The following are required evaluation scenarios, not claims that any candidate h
 | S1 | Two team members record different transactions close together | Both confirmed transactions persist once; neither overwrites or silently loses the other | Concurrency and duplicate submission |
 | S2 | Record a serviceable exchange between two equipment variants | Two distinct exchange records preserve each variant and its separate return/issue effects; no netting across variants | Multi-record consistency |
 | S3 | Record an unserviceable cadet-exit return, then repair part of it | Pending quantity is excluded from available stock; repaired quantity moves to available stock; unresolved remainder remains pending | State transitions and partial resolution |
-| S4 | Correct a prior transaction | Resulting inventory and cadet holdings reflect the corrected transaction history; the result is reviewable | Corrections, recalculation, and auditability; deletion is not a supported correction workflow |
+| S4 | Correct a prior transaction | Record compensating correction/reversal entries, with reason and original-transaction reference where practical; add the intended correct transaction when needed; all affected balances reflect the complete ledger | Ledger correction semantics, recalculation/reconciliation, auditability, and failure recovery; editing originals and dedicated deletion workflows are out of scope |
 | S5 | Submit an ambiguous or incompatible item unit | The system prevents a silent calculation and prompts for clarification | Validation and reference-data integrity |
 | S6 | A save fails or the user closes the application during a multi-record operation | The system does not silently report success with only some effects applied; incomplete state is detectable and recoverable | Failure handling and transaction boundaries |
 | S7 | A new team member opens the solution on an authorized Windows computer | Setup and sign-in are documented; shared data is available without copying the live database file | Deployment, identity, and support burden |
@@ -117,7 +117,7 @@ Candidate record categories would include:
 - A pending-disposition state associated with an unserviceable cadet-exit return, plus separate recorded repair/disposal outcomes for the quantities resolved.
 - Catalog, unit definitions, cadet identity/level, and authoritative requirements as reference data rather than repeated free-text values in each movement.
 
-This is a candidate model, not an approved schema. It would reduce duplicated balance writes, but it introduces questions about how balances are queried and recalculated after corrections/deletions, how pending quantities are represented, and whether SharePoint query behavior and scale remain acceptable.
+This is a candidate model, not an approved schema. It would reduce duplicated balance writes, but it introduces questions about how balances are queried and recalculated after compensating correction entries, how pending quantities are represented, and whether SharePoint query behavior and scale remain acceptable.
 
 **Exchange-specific caveat:** the approved behavior calls for two separate transaction records. A return without a replacement issue is a valid outcome when no replacement is physically issued, so the design must not force the two legs to occur as one indivisible business action. However, if both physical movements occur and saving the second record fails, the system needs a practical recovery path and must not silently imply that both movements were recorded. A shared exchange reference may help link the legs, but by itself it does not guarantee both records exist.
 
@@ -131,7 +131,7 @@ Replacing the Access interface with Power Apps would simplify browser deployment
 
 The architecture should distinguish the authoritative transaction history from any displayed or cached balances.
 
-A candidate design may calculate stock and holdings from recorded movements, or maintain derived balances with a controlled reconciliation/rebuild mechanism. Neither approach is selected yet. Whichever is evaluated must define how corrections, duplicate removal, partial failures, and pending unserviceable returns affect the results.
+A candidate design may calculate stock and holdings from recorded movements, or maintain derived balances with a controlled reconciliation/rebuild mechanism. Neither approach is selected yet. Whichever is evaluated must define how compensating correction entries, duplicate records, partial failures, and pending unserviceable returns affect the results.
 
 In particular, do not assume that two separate SharePoint list updates behave as one atomic database transaction. If an operation affects multiple records, the design must either provide a reliable consistency mechanism or make incomplete operations detectable and recoverable before affected balances are trusted.
 
@@ -340,7 +340,7 @@ Do not compare interfaces as if they were databases. The key architecture choice
 
 For each remaining candidate, evaluate scenarios S1–S10 in Section 3. In particular:
 - A serviceable exchange remains two separate business records; when both physical legs occur, failure to record one must be detectable and recoverable without silently claiming both were recorded.
-- Corrections/deletions must produce balances consistent with the remaining history.
+- Compensating correction entries must produce balances consistent with the complete ledger; the design must recover from partial or failed correction operations. Direct editing and dedicated deletion workflows are not required.
 - Pending unserviceable returns must remain excluded from available stock until recorded repair/disposal outcomes resolve them.
 - Derived balances must be correct for the full dataset, not merely the first page or a client-side subset.
 - Confirm license entitlements, tenant permissions, hosting costs, backup/restore, onboarding, and who owns the solution after the current maintainer leaves.
@@ -383,6 +383,8 @@ For every remaining candidate, ask:
 No architecture is selected. The immediate question is whether native Lists can meet the requirements without creating technical-maintenance obligations; if not, search for an already-covered, vendor-supported application rather than automatically building a custom one.
 
 
-## 10. Updated correction scope
+## 10. Updated correction scope — compensating ledger entries
 
-The Human PM approved that correcting inaccurate transactions remains mandatory, while transaction deletion is not a supported correction workflow. Architecture evaluation and any future prototype must test whether edits reliably recalculate all affected balances. Duplicate records remain a risk; this scope change does not make duplicates harmless. Because native SharePoint controls may still allow deletion, consider permissions or operating procedures to reduce accidental deletion and define recovery expectations. Do not treat deletion support as a required architecture scenario.
+On 2026-10-28, the Human PM approved correcting inaccurate transactions by adding compensating correction/reversal entries rather than editing the original. Each correction must include a reason and reference the original transaction where practical; if needed, the intended correct transaction is recorded separately. The transaction model must support the required compensating movement without misclassifying the underlying business event. All affected balances must reflect the complete ledger, including the original and correction entries.
+
+Architecture evaluation and any future prototype must test correction entries across item identity, cadet holdings, units, and partial/failure paths. Direct editing of existing transactions and dedicated duplicate-deletion workflows are out of scope. Duplicate records and accidental platform-level deletion remain risks; consider permissions, operating procedures, and recovery expectations without treating deletion support as a required capability.
