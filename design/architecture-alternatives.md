@@ -404,3 +404,19 @@ Architecture evaluation and any future prototype must test correction entries ac
 **Next evidence-gathering step:** Ask the institution's appropriate IT/service owner or ROTC administration whether an inventory, asset-management, or business application is already provided and supported at no additional cost for this team. For any candidate identified, confirm: (1) availability and user entitlement, (2) named vendor/institution support and ownership after the current team leaves, and (3) whether its standard configuration can satisfy scenarios S1–S10, especially correction, multi-balance effects, pending unserviceable returns, and recovery from interrupted operations.
 
 If no supported application is available, return to the Human PM with the constraint conflict and evidence. Do not silently weaken inventory correctness, introduce custom logic, or assume a paid service is covered. This checkpoint is an evaluation finding, not an architecture selection or implementation authorization.
+
+
+## 13. Native Microsoft Lists feasibility finding — cross-row calculations block full baseline
+
+**New evidence (2026-10-28):** Human PM confirmed that the uniform room team has Microsoft 365 accounts with access to SharePoint Online and Microsoft Lists.
+
+Microsoft's documented calculated-column behavior is a material constraint: calculated columns operate on the current row and cannot reference another row or columns in another list; lookup fields are not supported in calculated-column formulas. Grouped view totals can display sums but are view-level summaries, not stored values that other calculated columns can consume. Sources:
+- Microsoft Support, [Examples of common formulas in lists](https://support.microsoft.com/en-us/sharepoint/lists/data-and-lists/examples-of-common-formulas-in-lists)
+- Microsoft Support, [Create list relationships by using lookup columns](https://support.microsoft.com/en-us/sharepoint/lists/data-and-lists/create-list-relationships-by-using-lookup-columns)
+- Microsoft Learn Q&A, [Calculations in list](https://learn.microsoft.com/en-us/answers/questions/5870118/calculations-in-list)
+
+**Impact:** Native Lists can store a transaction ledger and show grouped sums in views, but the documented native calculated-column feature cannot by itself maintain stored running balances or calculate unmet requirements across transaction rows, inventory rows, and cadet holdings. A view-only grouped sum may be useful for a limited report, but it does not demonstrate the complete approved workflow, including correction effects across three balance categories, pending unserviceable quantities, disposal status, and actionable unmet-needs comparisons.
+
+**Assessment update:** Access to Microsoft 365 is confirmed. Native Lists remains useful as a record store and simple reporting tool, but is **not demonstrated to be a complete standalone solution** for the approved baseline using native list features alone. Do not attempt to bridge this limitation with custom Power Automate/Power Apps logic unless the Human PM explicitly revisits the no-technical-maintainer constraint.
+
+**Next step:** Ask the institution's IT/service owner or ROTC administration whether a supported inventory/business application is available under existing entitlements. If not, present the verified constraint conflict to the Human PM. No architecture selection or implementation is authorized by this finding.
