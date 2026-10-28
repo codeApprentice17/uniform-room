@@ -150,30 +150,29 @@ flowchart TD
 - The exchange is limited to serviceable equipment; unserviceable returns follow the normal return rules, not this exchange flow.
 
 
-## Correct an incorrect or duplicate transaction — behavioral data-flow
+## Correct an incorrect transaction — behavioral data-flow
 
-**Human PM decision:** if a recorded transaction is incorrect, an authorized team member corrects that transaction directly. If a transaction is a duplicate, the team member deletes the duplicate. The system must ensure the resulting room stock and cadet holdings reflect the remaining corrected transaction history.
+**Human PM decision:** an authorized team member corrects an inaccurate transaction directly. Transaction deletion is not a supported correction workflow; the stakeholder prioritizes correcting inaccurate records over dedicated duplicate deletion support. The system must ensure affected room stock and cadet holdings reflect the corrected transaction history.
 
 ```mermaid
 flowchart TD
-    A([Team member identifies a suspected transaction error or duplicate]) --> B[Find and review the transaction]
-    B --> C{Is the transaction incorrect or duplicated?}
+    A([Team member identifies a suspected transaction error]) --> B[Find and review the transaction]
+    B --> C{Is the transaction incorrect?}
     C -- No --> D[Leave the transaction unchanged]
     D --> Z([End])
-    C -- Incorrect --> E[Correct the transaction directly]
-    C -- Duplicate --> F[Delete the duplicate transaction]
-    E --> G[Recalculate or reconcile affected room stock and cadet holdings from the corrected records]
-    F --> G
-    G --> H[Make the corrected transaction history and resulting balances available for review]
-    H --> Z
+    C -- Yes --> E[Correct the transaction directly]
+    E --> F[Recalculate or reconcile affected room stock and cadet holdings from the corrected records]
+    F --> G[Make the corrected transaction history and resulting balances available for review]
+    G --> Z
 ```
 
 ### Correction rules
-- An authorized uniform room team member may correct an incorrect transaction directly.
-- An authorized uniform room team member may delete a duplicate transaction.
-- After either action, affected room stock and cadet holdings must reflect the resulting transaction history; a correction or deletion must not leave stale or inconsistent balances.
+- An authorized uniform room team member must be able to correct an inaccurate transaction directly.
+- Deleting a transaction is not a supported correction workflow; dedicated duplicate deletion is not a priority requirement.
+- After a correction, affected room stock and cadet holdings must reflect the corrected transaction history; a correction must not leave stale or inconsistent balances.
 - The correction and resulting records remain available for review.
 - This workflow does not prescribe a particular technical storage or audit-history mechanism.
+- Because platform-level deletion may still be possible, the eventual design must consider permissions or operating procedures to reduce accidental deletion and document recovery expectations.
 
 
 ## Cadet lifecycle and ongoing equipment needs — candidate behavioral data-flow
