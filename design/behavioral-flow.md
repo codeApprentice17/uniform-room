@@ -1,6 +1,6 @@
-# Behavioral Flow — Approved Baseline 1.0
+# Behavioral Flow — Approved Baseline 1.1
 
-**Status:** Behavioral baseline approved by Human PM. This document describes recurring operational behavior only; it does not select implementation technology. Initial setup and infrequent reference-data configuration are documented separately in [Initial Setup and Configuration](initial-setup-and-configuration.md).
+**Status:** Behavioral baseline 1.1. The Human PM approved the original behavioral baseline and setup/configuration guide on 2026-10-27, then approved the signed-quantity model, separate serviceable/unserviceable room-stock balances, and separate shipment entries by condition on 2026-10-28. This document describes recurring operational behavior only; it does not select implementation technology. Initial setup and infrequent reference-data configuration are documented separately in [Initial Setup and Configuration](initial-setup-and-configuration.md).
 
 ## Routine equipment issue — behavioral data-flow
 
@@ -35,39 +35,41 @@ flowchart TD
 
 ## Shipment receipt — confirmed behavioral data-flow
 
-**Human PM decision:** record only the serviceable quantity accepted into inventory. Do not create a separate inventory event for damaged or unserviceable items in a shipment. Shipment discrepancies are handled outside the system; the system records only confirmed inventory changes.
+**Human PM decision (2026-10-28):** record accepted serviceable and accepted unserviceable quantities as separate transaction entries, assigned to their respective room-stock balances. Do not count unconfirmed, missing, or rejected quantities. Supplier discrepancy management remains outside the system.
 
 ```mermaid
 flowchart TD
     A([Shipment arrives]) --> B[Team member identifies each equipment variant]
-    B --> C[Determine serviceable quantity accepted into inventory using the variant's defined unit]
-    C --> D{Is the accepted quantity confirmed?}
+    B --> C[Determine accepted serviceable and unserviceable quantities using the variant's defined unit]
+    C --> D{Are the quantities confirmed?}
     D -- No --> E[Resolve shipment discrepancy outside the system; do not record uncertain quantity]
-    E --> Z([End without an inventory change for the uncertain quantity])
+    E --> Z([End without an inventory change for uncertain quantities])
     D -- Yes --> F{Is accepted serviceable quantity greater than zero?}
-    F -- No --> G[Do not create an inventory receipt]
-    G --> Z
-    F -- Yes --> H[Record receipt: shipment reference, item variant, accepted quantity, date, and relevant details]
-    H --> I[Increase recorded room stock by exactly the accepted quantity]
-    I --> J[Make receipt transaction and updated stock available for review]
-    J --> K([End])
+    F -- Yes --> G[Record a positive serviceable-stock receipt]
+    F -- No --> H[No serviceable-stock entry needed]
+    G --> I{Is accepted unserviceable quantity greater than zero?}
+    H --> I
+    I -- Yes --> J[Record a separate positive unserviceable-stock receipt]
+    I -- No --> K[No unserviceable-stock entry needed]
+    J --> L[Make both applicable entries and resulting balances reviewable]
+    K --> L
+    L --> M([End])
 ```
 
 ### Confirmed receipt rules
 
-- Record only the serviceable quantity the team accepts into inventory, using the equipment variant's defined unit of measure.
-- Do not record damaged or unserviceable shipment items as inventory events.
-- Handle shipment discrepancies outside the system. Do not create a separate discrepancy record in the system.
-- Do not count missing, damaged, unserviceable, or otherwise unconfirmed quantities as available stock.
-- Identify each accepted item variant by its unique item number.
-- The receipt transaction records the shipment reference or description, item variant, accepted quantity, date, and relevant details.
-- Increase recorded room stock by exactly the accepted quantity recorded.
-- If no serviceable quantity is accepted, create no inventory receipt and make no stock change.
-- Make the receipt transaction and resulting stock balance available for review.
+- Record accepted serviceable quantity as a positive movement into serviceable room stock.
+- Record accepted unserviceable quantity as a separate positive movement into unserviceable room stock; it is not available for issue or counted as available stock for requisition planning.
+- Do not combine serviceable and unserviceable quantities into one entry.
+- Handle supplier discrepancies outside the system. Do not record missing, rejected, or unconfirmed quantities as inventory.
+- Identify each accepted item variant by its unique item number and use its defined unit of measure.
+- Each entry records the shipment reference or description, item variant, signed quantity, inventory category, date, and relevant details.
+- If no quantity of a condition is accepted, create no entry for that category.
+- Make both applicable entries and resulting balances available for review.
 
 ## Cadet-exit equipment return — candidate behavioral data-flow
 
-**Scope:** This return flow applies when a cadet leaves the detachment and turns in equipment. A serviceable exchange is modeled separately below. Recorded cadet holdings are reduced by the quantity actually returned. Serviceable returns increase available stock; unserviceable returns are tracked as pending disposition until a repair or disposal outcome is recorded.
+**Scope:** This return flow applies when a cadet leaves the detachment and turns in equipment. A serviceable exchange is modeled separately below. Recorded cadet holdings are reduced by the quantity actually returned. Serviceable returns increase serviceable room stock; unserviceable returns increase unserviceable room stock and remain excluded from available stock until repaired or marked disposed.
 
 ```mermaid
 flowchart TD
@@ -77,10 +79,10 @@ flowchart TD
     D --> E[Record return transaction with cadet, item, quantity, date, and serviceability status]
     E --> F[Decrease cadet recorded holdings by the returned quantity]
     F --> G{Is returned equipment marked unserviceable?}
-    G -- No --> H[Increase available room stock by the returned quantity]
-    G -- Yes --> I[Track returned quantity as unserviceable pending disposition; exclude it from available stock]
+    G -- No --> H[Increase serviceable room stock by the returned quantity]
+    G -- Yes --> I[Increase unserviceable room stock by the returned quantity]
     H --> J[Make return transaction and resulting records available for review]
-    I --> L[Make pending-disposition quantity and status available for review]
+    I --> L[Make unserviceable quantity and status available for review]
     J --> K([End])
     L --> K
 ```
@@ -89,39 +91,35 @@ flowchart TD
 
 - For a cadet-exit turn-in, record the quantity physically returned, using the item's defined unit of measure.
 - Reduce the cadet's recorded holdings by the quantity returned, whether serviceable or unserviceable.
-- Serviceable returned equipment increases available room stock.
-- Unserviceable returned equipment is recorded as pending disposition, remains tracked separately from available stock, and must not be counted as available for issue or requisition planning.
-- The pending quantity and its status remain reviewable until resolved by a recorded repair or disposal outcome.
+- Serviceable returned equipment increases serviceable room stock.
+- Unserviceable returned equipment increases unserviceable room stock, remains tracked separately, and must not be counted as available for issue or requisition planning.
+- The unserviceable quantity remains reviewable until repaired into serviceable stock or marked disposed.
 - Keep the return transaction, serviceability status, and resulting stock/holding changes reviewable.
 
 
 
 ## Resolve unserviceable equipment returned at cadet exit — candidate behavioral data-flow
 
-**Stakeholder-confirmed rule:** an unserviceable item returned when a cadet leaves the detachment remains tracked as pending disposition until it is repaired or disposed of. Repair work and physical disposal are outside the system; recording the outcome and applying its inventory effect are in scope.
+**Human PM decision:** unserviceable items are tracked in a separate unserviceable room-stock balance. Repair work and physical disposal are outside the system. Recording a repair transfers quantity to serviceable stock; marking quantity disposed reduces unserviceable stock without a separate disposal transaction.
 
 ```mermaid
 flowchart TD
-    A([Unserviceable returned equipment is pending disposition]) --> B[Team records the outcome for the affected item variant and quantity]
-    B --> C{Was the equipment repaired and confirmed serviceable?}
-    C -- Yes --> D[Reduce pending-disposition quantity by the repaired quantity]
-    D --> E[Increase available room stock by the same repaired quantity]
-    C -- No; disposed --> F[Reduce pending-disposition quantity by the disposed quantity]
-    F --> G[Remove the disposed quantity from tracked inventory]
-    E --> H[Make outcome and resulting quantities available for review]
-    G --> H
-    H --> I{Is any quantity still pending disposition?}
-    I -- Yes --> A
-    I -- No --> J([End])
+    A([Unserviceable room stock exists]) --> B{What happened to the affected quantity?}
+    B -- Repaired and confirmed serviceable --> C[Record repair movement: negative unserviceable quantity]
+    C --> D[Record corresponding positive serviceable quantity]
+    B -- Disposed --> E[Mark the affected quantity as disposed]
+    E --> F[Reduce unserviceable balance; no separate disposal transaction]
+    D --> G[Make updated balances reviewable]
+    F --> G
+    G --> H([End; repeat for remaining unserviceable stock as needed])
 ```
 
 ### Candidate disposition rules
-- Track unserviceable equipment returned at cadet exit separately from available serviceable stock.
-- Record a repair outcome only when the affected quantity is confirmed serviceable; move that quantity from pending disposition into available room stock.
-- Record a disposal outcome for the quantity disposed of and remove that quantity from pending disposition and tracked inventory.
-- If only part of a pending quantity is repaired or disposed of, keep the remaining quantity pending until it is resolved.
-- Repair and disposal work themselves remain outside the system. The system records the confirmed outcome and updates the corresponding quantities.
-- Keep the pending quantity, outcome, and resulting stock changes reviewable. Do not count pending-disposition equipment as available stock.
+- Track unserviceable equipment in a separate room-stock balance, distinct from serviceable stock and cadet holdings.
+- Only transfer a quantity to serviceable stock after repair is complete and the quantity is confirmed serviceable; record a negative movement from unserviceable stock and a corresponding positive movement into serviceable stock.
+- Mark disposed quantities as disposed. This status change reduces unserviceable stock; do not require a separate disposal transaction.
+- Partial repairs or disposals are permitted; the remaining unserviceable quantity stays tracked.
+- Physical repair and disposal work remain outside the system. Keep the resulting balances and disposition status reviewable.
 
 ## Serviceable equipment exchange — two transaction records
 
@@ -173,7 +171,8 @@ flowchart TD
 
 ### Correction rules
 - An authorized uniform room team member corrects an inaccurate transaction by adding new correction/reversal transaction(s); the original transaction is not edited.
-- A correction/reversal entry records the compensating stock movement and a reason, and references the original transaction where practical.
+- Quantity is signed: positive increases and negative decreases the explicitly affected balance. The transaction type and inventory category identify the affected balance; events affecting multiple balances must reverse or apply every corresponding effect.
+- A correction/reversal entry records the compensating signed movement(s) and a reason, and references the original transaction where practical.
 - If the intended business event should still be recorded after reversing the erroneous entry, record it as a separate new transaction.
 - The transaction model must support the required compensating movement without misclassifying the event or falsifying its business meaning.
 - Recalculate or reconcile every affected inventory and cadet-holdings balance from the complete ledger; no affected balance may remain stale or inconsistent.
@@ -298,7 +297,7 @@ flowchart TD
 
 ## Record loss or unserviceability in uniform room custody — candidate behavioral data-flow
 
-**Human PM clarification:** if equipment is lost while in uniform room custody, record the loss and decrease available room stock by the affected quantity. If equipment becomes unserviceable while in uniform room custody, record the inventory adjustment and decrease available room stock by the affected quantity; the system does not manage the physical assessment or disposal work for this event. Equipment lost or made unserviceable while in a cadet's custody is the cadet's responsibility and does not need a separate system record. For equipment returned unserviceable at cadet exit, reduce the cadet's recorded holdings and track the returned quantity as pending disposition until repair or disposal is recorded, as described in the separate disposition flow.
+**Human PM clarification:** if equipment is lost while in uniform room custody, reduce the applicable room-stock balance by the lost quantity. If equipment becomes unserviceable while in room custody, transfer the quantity from serviceable to unserviceable room stock; the system does not manage physical assessment or disposal work for this event. Equipment lost or made unserviceable while in a cadet's custody is the cadet's responsibility and does not need a separate system record. For equipment returned unserviceable at cadet exit, reduce the cadet's holdings and increase unserviceable room stock.
 
 ```mermaid
 flowchart TD
@@ -336,13 +335,14 @@ flowchart TD
 - An issue must not be complete if only one of room stock or cadet holdings has changed.
 - Stock and holdings changes use the same item unit and quantity.
 - An unresolved issue must not silently change stock or holdings.
-- A shipment receipt increases available room stock by exactly the confirmed serviceable quantity accepted and recorded.
-- An issue decreases room stock and increases the recipient cadet's recorded holdings by the same quantity.
-- A cadet-exit return decreases recorded cadet holdings by the actual returned quantity; serviceable returns increase available room stock, while unserviceable returns enter tracked pending disposition and do not increase available stock until repaired.
+- Maintain three distinct balance categories: serviceable room stock, unserviceable room stock, and each cadet's recorded holdings.
+- Quantities are signed: positive quantities increase and negative quantities decrease the explicitly affected balance. Event type determines any required counterpart effects; for example, issue reduces serviceable room stock and increases cadet holdings, while repair reduces unserviceable stock and increases serviceable stock.
+- A shipment receipt records accepted serviceable and accepted unserviceable quantities as separate entries. Unserviceable stock is excluded from available-stock and requisition-planning totals.
+- A cadet-exit return decreases recorded holdings and increases either serviceable or unserviceable room stock according to condition.
+- Repair transfers quantity from unserviceable to serviceable stock. Marking disposed reduces unserviceable stock without a separate disposal transaction.
 - A serviceable exchange applies return effects to the original variant and issue effects to the replacement variant through two separate records; quantities and variants are not netted together.
-- Loss or unserviceability while in uniform room custody decreases available room stock by the affected quantity.
-- Unserviceable cadet-exit returns remain tracked as pending disposition. Recorded repair outcomes move the repaired quantity into available stock; recorded disposal outcomes remove the disposed quantity from tracked inventory.
-- All quantity effects use the applicable variant's defined unit. Equipment marked unserviceable or pending disposition is excluded from available-stock calculations.
+- Loss reduces the applicable stock balance; unserviceability in room custody transfers quantity from serviceable to unserviceable stock.
+- All quantity effects use the applicable variant's defined unit. Unserviceable stock is excluded from available stock.
 - Corrections use new compensating correction/reversal entries rather than editing existing transactions. Every affected balance must reflect the complete ledger, including correction entries and any new intended transaction. Dedicated duplicate deletion is out of scope.
 - Cadet level changes update applicable requirements without erasing existing holdings or transaction history.
 - When a cadet exits, the system identifies equipment recorded as issued and not yet returned; return records update holdings and serviceable stock using the return rules.
@@ -361,7 +361,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 
 | Requirement | Candidate disposition | Remaining issue or boundary |
 |---|---|---|
-| BR-01 — Record inventory movements | Candidate coverage | Receipts record only confirmed serviceable quantities accepted into inventory; shipment discrepancies and damaged/unserviceable shipment items are handled outside the system. Issue and in-room loss/unserviceability effects are modeled. |
+| BR-01 — Record inventory movements | Candidate coverage | Record confirmed accepted serviceable and unserviceable shipment quantities as separate entries in separate room-stock balances; unconfirmed quantities and supplier discrepancy management remain outside the system. Issue and in-room loss/unserviceability effects are modeled. |
 | BR-02 — Record cadet equipment changes | Candidate coverage | Issue and return are modeled; serviceable exchange is represented by two separately recorded effects, both classified as serviceable exchange. Unserviceable cadet-exit returns enter pending disposition and remain tracked through repair or disposal. |
 | BR-03 — Record nonstandard inventory changes | Candidate coverage; core rule updated | In-room loss or unserviceability causes a recorded stock decrease. Unserviceable cadet-exit returns remain tracked pending repair or disposal; repair returns the confirmed quantity to available stock and disposal removes it from tracked inventory. Physical repair/disposal work is outside scope. Cadet-custody loss/unserviceability is not separately tracked. |
 | BR-04 — Apply transaction and quantity conventions | Partial | Initial loading and validation are documented in the setup guide; source authority, compatibility, and how rules map to each event remain to be validated. |
@@ -392,4 +392,4 @@ The Human PM approved this behavioral baseline and the separate initial setup/co
 
 ## Approval gate
 
-Review actor responsibilities, normal and exception paths, consistency of stock and holdings, unit conventions, BR traceability, and unresolved rules. Approval gate passed: the Human PM approved the behavioral baseline and separate setup/configuration guide on 2026-10-27.
+Review actor responsibilities, normal and exception paths, consistency of serviceable room stock, unserviceable room stock, and cadet holdings, signed-quantity semantics, unit conventions, BR traceability, and unresolved rules. The original behavioral baseline and setup/configuration guide were approved on 2026-10-27. The Human PM approved the amendments for signed quantities, separate serviceable/unserviceable stock, and separate shipment entries by condition on 2026-10-28.
