@@ -306,18 +306,19 @@ flowchart TD
     C --> Z([End])
     B -- Yes --> D{Was equipment lost or made unserviceable?}
     D -- Lost --> E[Record loss details and affected quantity]
-    D -- Made unserviceable --> F[Record inventory adjustment and affected quantity]
-    E --> G[Decrease available room stock by affected quantity]
-    F --> G
-    G --> H[Make the inventory change and updated stock balance reviewable]
-    H --> Z
+    D -- Made unserviceable --> F[Record condition change and affected quantity]
+    E --> G[Decrease serviceable room stock by affected quantity]
+    F --> H[Decrease serviceable stock and increase unserviceable stock by the same quantity]
+    G --> I[Make the inventory change and updated balance reviewable]
+    H --> I
+    I --> Z
 ```
 
 ### Nonstandard-change rules
-- For equipment lost while in uniform room custody, record the affected variant, quantity, date, and relevant details; decrease available room stock by that quantity.
-- For equipment made unserviceable while in uniform room custody, record the inventory-affecting adjustment and decrease available room stock by the affected quantity. The system does not track the unserviceability determination or disposal process.
+- For equipment lost while in uniform room custody, record the affected variant, signed quantity, date, and relevant details; decrease the applicable room-stock balance by that quantity.
+- For equipment made unserviceable while in uniform room custody, record the condition change and transfer the quantity from serviceable to unserviceable room stock. The system does not manage the physical assessment process.
 - Do not record a separate loss/unserviceability event for equipment lost or made unserviceable while in a cadet's custody; the cadet is responsible for their equipment.
-- An actual physical return still uses the normal return flow. Returned unserviceable equipment reduces recorded cadet holdings but does not increase available room stock. The system does not track its subsequent disposal.
+- An actual physical return still uses the normal return flow. Returned unserviceable equipment reduces recorded cadet holdings and increases unserviceable room stock. If subsequently disposed of, the team marks the affected quantity disposed, reducing unserviceable stock without a separate disposal transaction.
 - Make in-room inventory adjustments and resulting stock balances reviewable.
 
 ## Behavioral rules represented for equipment issue
