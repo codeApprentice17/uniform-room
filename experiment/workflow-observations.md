@@ -252,3 +252,11 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** No current candidate has evidence that it satisfies both the business correctness requirements and the maintenance/cost constraints. This is an unresolved feasibility gap, not a reason to lower the requirements or select a familiar platform by default.
 - **Recommendation:** Do not extend the custom prototype or select an architecture yet. First ask the institution's appropriate IT/service owner or ROTC administration whether a vendor-supported inventory/business application is already available to this team at no additional cost. Evaluate any identified service against the approved scenarios and ownership requirements. If none is available, return the constraint conflict to the Human PM for an explicit decision.
 - **Status:** Architecture evaluation checkpoint recorded on 2026-10-28; no architecture, proof of concept, or implementation authorized.
+
+
+### EXP-039 — Microsoft 365 access confirmed; native Lists calculation limits are material
+
+- **Observation:** Human PM confirmed the team has Microsoft 365 accounts with SharePoint Online and Microsoft Lists. Official Microsoft documentation says calculated columns operate only on the current row and cannot reference other rows or another list; lookup fields are not supported in calculated-column formulas. Grouped view totals can display sums but are not stored for use in other calculated columns.
+- **Interpretation:** Native Lists can hold the transaction ledger and offer grouped reporting, but native calculated columns alone cannot maintain the required cross-row balances and derive unmet need across inventory, transactions, and cadet holdings. Microsoft 365 access is confirmed; complete native-only feasibility is not.
+- **Recommendation:** Do not extend the custom Power Automate prototype or weaken the requirements to fit Lists. Check for an institution-supported inventory/business application under existing entitlements. If none is available, bring the resulting constraint conflict to the Human PM for an explicit decision.
+- **Status:** Architecture evidence update recorded 2026-10-28; no architecture or implementation authorized.
