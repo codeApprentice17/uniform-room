@@ -337,7 +337,7 @@ flowchart TD
 - Loss or unserviceability while in uniform room custody decreases available room stock by the affected quantity.
 - Unserviceable cadet-exit returns remain tracked as pending disposition. Recorded repair outcomes move the repaired quantity into available stock; recorded disposal outcomes remove the disposed quantity from tracked inventory.
 - All quantity effects use the applicable variant's defined unit. Equipment marked unserviceable or pending disposition is excluded from available-stock calculations.
-- Corrections and duplicate deletions must leave every affected balance consistent with the remaining corrected transaction history.
+- Corrections to existing transactions must leave every affected balance consistent with the corrected transaction history. Transaction deletion is not a supported correction workflow.
 - Cadet level changes update applicable requirements without erasing existing holdings or transaction history.
 - When a cadet exits, the system identifies equipment recorded as issued and not yet returned; return records update holdings and serviceable stock using the return rules.
 - Equipment not accounted for at exit remains visible for follow-up; exit alone does not count as a return.
@@ -345,7 +345,7 @@ flowchart TD
 - Required quantity, recorded holdings, and unmet quantity remain distinct. When quantities use the same equipment variant and compatible unit, unmet quantity is the positive difference if required quantity exceeds recorded holdings; otherwise unmet quantity is zero.
 - If requirements, holdings, variants, or units are ambiguous or incompatible, flag the issue for clarification rather than silently calculating an unmet quantity.
 - A correction must reconcile every affected record to the intended corrected outcome.
-- A suspected duplicate must not continue to contribute twice to the recorded business outcome once corrected.
+- Duplicate records remain a known risk because dedicated deletion support is out of scope; the system must prioritize accurate transaction correction and must not imply duplicate handling is solved.
 
 These are proposed implications of the in-scope business requirements and applicable catalog/requirements rules; the Human PM should confirm or correct them. The consolidated balance effects above are intended to resolve cross-flow inconsistencies, not to approve the complete behavioral baseline.
 
@@ -362,7 +362,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 | BR-05 — Review recorded transactions | Candidate coverage | Read-only review is separate from correction. |
 | BR-06 — Establish starting inventory | Documented separately | Starting-balance setup procedure is in the setup guide; input format and authorization remain open. |
 | BR-07 — Determine current inventory | Partial | Balances are updated by normal movements, but nonstandard events and correction semantics can affect correctness. Explicit balance derivation and reconciliation behavior need validation. |
-| BR-08 — Keep affected records consistent | Partial | Issue/return consistency and direct correction/deletion behavior are modeled; handling of failed or incomplete updates remains to be validated. |
+| BR-08 — Keep affected records consistent | Partial | Issue/return consistency and direct correction behavior are modeled; handling of failed or incomplete updates remains to be validated. Transaction deletion is not a supported correction workflow. |
 | BR-09 — Determine expected equipment | Candidate coverage | Standard and current cadet level are compared; source authority, updates, and ongoing maintenance need clarification. |
 | BR-10 — Determine recorded holdings | Partial | Issue/return history supports holdings; nonstandard event effects and correction rules remain unresolved. |
 | BR-11 — Identify unmet standard needs | Candidate coverage; calculation rule approved | Unmet quantity is the positive difference when required exceeds holdings, otherwise zero; ambiguous or incompatible variant/unit data requires clarification. |
@@ -376,7 +376,7 @@ This section is a first-pass traceability review, not Human PM approval of the b
 
 ## Remaining behavioral gaps and open questions
 
-1. **Corrections:** Direct correction and duplicate deletion are decided; remaining authorization and review-history requirements for disputed or exceptional corrections need clarification if they affect the initial system.
+1. **Corrections:** Direct correction of inaccurate transactions is required; transaction deletion is not a supported correction workflow. Remaining authorization and review-history requirements for disputed or exceptional corrections need clarification if they affect the initial system. Accidental platform-level deletion remains a risk to address through permissions or operating procedures.
 2. **Authoritative sources and updates:** Who provides authorized changes to the equipment standard, who clarifies ambiguous source data, and how should changed requirements be applied while preserving existing holdings/history?
 3. **Catalog/unit authority:** Who authorizes a new variant and its unit? What is the process if an existing variant or unit definition is discovered to be wrong, given that editing existing variants is out of scope?
 4. **Requirement-entry maintenance:** How are new or changed cadet-level requirement entries provided and reviewed independently of catalog additions?
