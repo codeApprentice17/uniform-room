@@ -6,7 +6,7 @@ Improve the uniform room team's ability to record equipment movements, maintain 
 ## Governance and status
 - **Repository:** Private GitHub repository, `codeApprentice17/uniform-room`.
 - **Project type:** Real project; stakeholder input and Human PM decisions are real unless explicitly labelled otherwise.
-- **Current phase:** Behavioral baseline approved by Human PM; technical architecture design is next.
+- **Current phase:** Behavioral baseline approved by Human PM; technical architecture alternatives are being evaluated. No architecture or implementation is approved.
 - **Human PM:** The user.
 - **PM AI responsibility:** Requirements coordination, traceability, and surfacing business decisions; no authority to make business decisions on the Human PM's behalf.
 - **Governing workflow:** Personal AI Organization's *Progressive Design and Human Implementation Workflow v1* and *AI Organization Operating Model — Single Chat v1*. Those documents remain the process source of truth; this repository holds project artifacts.
@@ -55,6 +55,9 @@ The stakeholder's primary priority is reliable tracking of future changes after 
 - The initial physical inventory count will establish starting balances.
 - Item numbers uniquely identify equipment variants.
 - A transaction should not leave room inventory and cadet holdings inconsistent when both are affected.
+- Everyone on the team can use Windows computers, Access desktop is installed and available, Microsoft 365 / SharePoint is available, and internet access is reliable during normal operations.
+- The uniform room team should maintain the solution with minimal IT support.
+- No additional licensing or hosting cost is acceptable; use only currently covered services.
 - No implementation technology, database, or interface has been selected.
 
 ## Open business questions
@@ -69,7 +72,7 @@ Resolve these when needed by the behavior being modeled; do not silently invent 
 8. Are requisition calculations based only on standard unmet needs and recorded available stock, or do safety stock, lead time, minimum order quantities, budget, or other constraints matter?
 
 ## Scope boundary
-The current work is requirements and behavioral design, not implementation. The recurring operational model is in `design/behavioral-flow.md`; initial setup and infrequent reference-data configuration are documented in `design/initial-setup-and-configuration.md`. The Human PM has approved the recurring behavioral flows and the separate setup/configuration guide as the behavioral baseline. Technical architecture, database shape, user interface, and platform choices may now be evaluated against that baseline.
+The current work is requirements and architecture evaluation, not implementation. The recurring operational model is in `design/behavioral-flow.md`; initial setup and infrequent reference-data configuration are documented in `design/initial-setup-and-configuration.md`. The Human PM has approved the recurring behavioral flows and the separate setup/configuration guide as the behavioral baseline. The initial architecture alternatives and scenario-based evaluation are in `design/architecture-alternatives.md`. No proof of concept or production implementation is authorized by this evaluation.
 
 ## Trial workflow observations
 See [experiment/workflow-observations.md](experiment/workflow-observations.md). Keep observations separate from interpretations and recommendations, and do not generalize beyond the evidence from this project.
