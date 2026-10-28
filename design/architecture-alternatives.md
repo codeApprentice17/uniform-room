@@ -167,3 +167,182 @@ Before recommending a direction:
 - Microsoft Learn, [Patch function](https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-patch): Power Apps can handle and report data-source write errors; this does not by itself establish multi-record rollback.
 
 These references establish platform considerations, not that any candidate meets this project's requirements.
+
+
+## 9. Expanded architecture landscape — options and data-flow diagrams
+
+**Purpose:** Explain the potentially feasible architecture shapes before choosing a technology. This section broadens the earlier shortlist; it does not select an architecture or authorize a proof of concept. The user's PostgreSQL + API background is a teaching reference, not a requirement to reproduce that stack.
+
+All options must satisfy the approved behavioral baseline and constraints: Windows-compatible team access, existing Microsoft 365/SharePoint, reliable internet during normal operations, no additional licensing/hosting cost, and minimal IT support. A "central data store" means one authoritative source; local interfaces or cached display data do not become separate authorities.
+
+### Option 1 — Microsoft Lists / SharePoint Lists directly
+
+**Shape:** Team members use Lists' built-in forms, views, and filters. The SharePoint lists are the central data store; there is no separately built application or API.
+
+```mermaid
+flowchart TD
+    U[Team member] --> UI[Microsoft Lists form or view]
+    UI --> V[SharePoint validates supported field rules and permissions]
+    V --> DB[(Central SharePoint Lists)]
+    DB --> R[Views show saved transactions and records]
+    R --> U
+```
+
+**Advantages:** Lowest custom-code and deployment burden; native sign-in and permissions; data is already in the cloud.
+
+**Limitations:** This may not express the required workflows and cross-record calculations cleanly. Current stock, per-cadet holdings, pending unserviceable returns, requirements-versus-holdings, and safe correction behavior may require more logic than native forms/views provide. Do not assume list formulas alone are enough.
+
+**Assessment:** Feasible as a baseline or fallback if a requirements-based prototype demonstrates that the required calculations and controls can be maintained without fragile manual steps. Otherwise too limited.
+
+### Option 2 — Power Apps + SharePoint Lists (optionally Power Automate)
+
+**Shape:** Power Apps supplies guided forms and screens; SharePoint Lists remain the central data store. Power Automate may handle notifications or supporting automation, but should not be assumed to provide a database transaction.
+
+```mermaid
+flowchart TD
+    U[Team member in browser or Teams] --> APP[Power Apps interface]
+    APP --> VAL[Validate input and select operation]
+    VAL --> SP[SharePoint Lists API]
+    SP --> DB[(Central SharePoint Lists)]
+    DB --> Q[App reads saved records and derives displayed stock / holdings]
+    Q --> U
+    SP -. write error .-> REC[Show failure and offer a safe retry or recovery path]
+    REC --> U
+```
+
+**Advantages:** Guided user experience and central app distribution; likely less custom code than a fully custom web app.
+
+**Limitations:** Confirm the exact license and standard-connector rights for all users. SharePoint multi-write operations are not all-or-nothing; error handling and recovery must be designed. Every inventory/holdings query must be checked for delegation and correctness as history grows.
+
+**Assessment:** Plausible only if licensing is covered and the data model/recovery behavior passes the required scenarios. Power Apps is an interface builder, not a fix for the underlying SharePoint data-store limitations.
+
+### Option 3 — Access desktop front end + SharePoint Lists
+
+**Shape:** Each team member runs Access locally. Access forms and queries connect to central SharePoint Lists; the Access file itself is not the shared database.
+
+```mermaid
+flowchart TD
+    U[Team member on Windows] --> A[Local Access application]
+    A --> SP[Linked SharePoint Lists]
+    SP --> DB[(Central SharePoint Lists)]
+    DB --> SP
+    SP --> A
+    A --> U
+```
+
+**Advantages:** Uses installed Access desktop; familiar forms, queries, and reports.
+
+**Limitations:** Microsoft warns about distributing copies of Access front ends containing linked SharePoint lists because linked-table connection information is unencrypted and may be tampered with. A supported secure deployment/permission pattern must be demonstrated. Multi-record writes remain non-transactional at the SharePoint layer. Never use a live Access database file in OneDrive/SharePoint as a shared multi-user database.
+
+**Assessment:** Do not advance unless a secure, supportable deployment method and consistency/recovery design are established.
+
+### Option 4 — Custom SharePoint Framework (SPFx) web app + SharePoint Lists
+
+**Shape:** A custom TypeScript/JavaScript web interface is deployed as a SharePoint web part. It uses the signed-in user's SharePoint context and SharePoint APIs. This resembles a custom client application, but SharePoint provides the hosting surface and data API; there is no separate custom API server.
+
+```mermaid
+flowchart TD
+    U[Team member in browser] --> PAGE[SharePoint page with custom SPFx app]
+    PAGE --> AUTH[Microsoft 365 identity and SharePoint permissions]
+    PAGE --> API[SharePoint REST API]
+    API --> DB[(Central SharePoint Lists)]
+    DB --> API
+    API --> PAGE
+    PAGE --> U
+```
+
+**Advantages:** Flexible, tailored interface; avoids a separate app-hosting service and custom API server; can use familiar web-development concepts.
+
+**Limitations:** Requires development, tenant approval/deployment, secure authorization, and a maintainer for custom code. The data store is still SharePoint Lists, so its query and multi-write consistency limits remain. Client-side code alone cannot create atomic database transactions.
+
+**Assessment:** Technically plausible if SharePoint is the required hosting/data environment and the team can maintain the code. It is not necessarily lower-maintenance than Power Apps.
+
+### Option 5 — Power Apps + full Microsoft Dataverse
+
+**Shape:** Power Apps provides the interface; full Dataverse stores related records and provides server-side business logic and richer data integrity capabilities. Multi-record operations that must succeed or fail together need to be implemented as a server-side transactional operation, not merely as two unrelated client writes.
+
+```mermaid
+flowchart TD
+    U[Team member] --> APP[Power Apps interface]
+    APP --> CMD[Submit one business operation]
+    CMD --> LOGIC[Dataverse server-side logic / transactional operation]
+    LOGIC --> DB[(Central Dataverse tables)]
+    DB --> LOGIC
+    LOGIC --> APP
+    APP --> U
+```
+
+**Advantages:** Relational data model, managed identity/security, and more capable server-side rules. Dataverse documents transaction support for grouped operations when invoked through the appropriate server-side mechanism.
+
+**Limitations:** Full Dataverse and associated app capabilities may require premium licensing or capacity not included in the assumed education plan. Exact rights and cost must be verified before this remains a zero-cost candidate. Some transactional approaches require more specialized Power Platform development than simple low-code forms.
+
+**Assessment:** Architecturally attractive, but currently conditional on proving that the required licensing and capacity are already covered.
+
+### Option 6 — Custom web app + API + Azure SQL Database
+
+**Shape:** This is closest to the user's familiar PostgreSQL + API model. A browser app calls an authenticated API; the API validates the operation and performs database work; Azure SQL is the central relational database.
+
+```mermaid
+flowchart TD
+    U[Team member in browser] --> WEB[Web app]
+    WEB --> AUTH[Microsoft Entra ID authentication]
+    AUTH --> API[API service]
+    API --> VAL[Validate business rules and units]
+    VAL --> TX[Execute database transaction]
+    TX --> DB[(Central Azure SQL Database)]
+    DB --> TX
+    TX --> API
+    API --> WEB
+    WEB --> U
+```
+
+**Advantages:** Familiar separation of interface, business logic, and relational database; server-side validation; SQL transactions can coordinate changes to related rows. This offers the clearest path to enforce multi-record invariants.
+
+**Limitations:** Requires cloud-resource setup, identity/security configuration, deployment, monitoring, backups, and a named owner. A Microsoft 365 education license does not itself prove that Azure hosting is covered. Azure SQL's current free offer has monthly limits and explicitly has no SLA; Microsoft recommends it primarily for development/proof-of-concept use. Free quotas and student credits must not be treated as guaranteed organizational production hosting.
+
+**Assessment:** A strong technical fit if the detachment or institution has an authorized, sustainable Azure subscription/service and accepts the support responsibility. Do not select it on the assumption that "Azure has a free tier" guarantees zero-cost, supported production operation.
+
+### Option 7 — Access front end + an already-available SQL Server/Azure SQL service
+
+**Shape:** Access remains the desktop UI, but data lives in an existing central SQL database service rather than in an Access file or SharePoint Lists.
+
+```mermaid
+flowchart TD
+    U[Team member on Windows] --> A[Access front end]
+    A --> DBAPI[Database connection with authorized identity]
+    DBAPI --> DB[(Central SQL Server / Azure SQL)]
+    DB --> DBAPI
+    DBAPI --> A
+    A --> U
+```
+
+**Advantages:** Combines the installed Access UI with a relational server capable of enforcing constraints and transactions. Avoids building a custom web UI/API if Access is sufficient.
+
+**Limitations:** No existing qualifying SQL service or support owner has been confirmed. Direct database connectivity, credentials/identity, schema deployment, front-end updates, backups, and permissions still need a supported plan. Creating a new paid service would violate the current constraint.
+
+**Assessment:** Keep only if an already-covered service and an appropriate owner are confirmed.
+
+### Nearby approaches screened out or not treated as durable candidates
+
+- **An active shared Access database file stored in OneDrive/SharePoint:** not a supported substitute for a central multi-user database; concurrent opening can produce local copies and unexpected behavior.
+- **Dataverse for Teams for a new system:** do not invest in a new solution on this basis. Microsoft's current lifecycle notice says creation of new Dataverse for Teams environments ends November 15, 2026, with later suspension/decommissioning of existing environments. Full Dataverse would need separate licensing verification.
+- **Excel workbook on SharePoint/OneDrive:** possible for a very small manual tracker, but not a strong fit for this approved scope's linked catalog, movement history, derived holdings, pending disposition, correction behavior, and reliable multi-user updates. It should not be promoted as a database architecture without evidence that the required behavior can be met.
+- **A private/student Azure subscription or expiring credit as the only production host:** not a durable organizational service unless the institution explicitly owns and supports the subscription and its continuing eligibility/cost.
+
+## 10. Cross-option interpretation and evaluation plan
+
+These options vary along three independent dimensions:
+1. **Interface:** native Lists, Power Apps, Access, or custom web app.
+2. **Data store:** SharePoint Lists, full Dataverse, or SQL Server/Azure SQL.
+3. **Business-logic location:** mostly interface-side, automation, or server-side transactional logic.
+
+Do not compare interfaces as if they were databases. The key architecture choice is the combination of data store and business-logic location; the interface can be selected separately where compatible.
+
+For each remaining candidate, evaluate scenarios S1–S10 in Section 3. In particular:
+- A serviceable exchange remains two separate business records; when both physical legs occur, failure to record one must be detectable and recoverable without silently claiming both were recorded.
+- Corrections/deletions must produce balances consistent with the remaining history.
+- Pending unserviceable returns must remain excluded from available stock until recorded repair/disposal outcomes resolve them.
+- Derived balances must be correct for the full dataset, not merely the first page or a client-side subset.
+- Confirm license entitlements, tenant permissions, hosting costs, backup/restore, onboarding, and who owns the solution after the current maintainer leaves.
+
+**No option is selected.** Next step is to narrow the candidates based on actual tenant entitlements and operational ownership, then recommend a minimal synthetic-data proof of concept only if documentation leaves a material question unresolved. Explicit Human PM approval is required before that proof of concept or any implementation.
