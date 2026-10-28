@@ -9,7 +9,7 @@
 - Microsoft Access desktop is installed and available to the team.
 - Microsoft 365 / SharePoint is available.
 - Internet access is reliable during normal operations.
-- The uniform room team should maintain the solution with minimal IT support.
+- **New hard constraint (Human PM):** exclude options that require an ongoing technical maintainer. The stakeholder/team must not be responsible for maintaining custom code, APIs, server infrastructure, or complex app logic. Ordinary operational administration (records, catalog entries, requirements, permissions through standard controls) may still be necessary.
 - No additional licensing or hosting cost is acceptable; only currently covered services may be considered.
 - The approved behavioral baseline is authoritative. This document does not change business requirements or authorize implementation.
 
@@ -346,3 +346,38 @@ For each remaining candidate, evaluate scenarios S1–S10 in Section 3. In parti
 - Confirm license entitlements, tenant permissions, hosting costs, backup/restore, onboarding, and who owns the solution after the current maintainer leaves.
 
 **No option is selected.** Next step is to narrow the candidates based on actual tenant entitlements and operational ownership, then recommend a minimal synthetic-data proof of concept only if documentation leaves a material question unresolved. Explicit Human PM approval is required before that proof of concept or any implementation.
+
+
+## 11. Candidate elimination based on the no-technical-maintainer constraint
+
+The Human PM clarified that options requiring an ongoing technical maintainer should be eliminated; the system must not depend on the stakeholder maintaining its technical internals.
+
+### Eliminated from the current shortlist
+
+- **Option 3 — Access + SharePoint Lists:** custom Access forms/queries and a secure linked-table deployment pattern would create a technical support burden; previously identified security/deployment concern is unresolved.
+- **Option 4 — Custom SPFx web app + SharePoint Lists:** custom code, tenant deployment, and ongoing code ownership require a technical maintainer.
+- **Option 5 — Power Apps + full Dataverse:** although Microsoft manages the platform, a tailored app and its server-side logic still need an app owner capable of maintaining configuration/logic, and the required licensing is unconfirmed. Exclude under the current strict maintenance constraint unless later evidence shows the needed behavior is delivered as a supported standard product with no custom logic to maintain.
+- **Option 6 — Custom web app + API + Azure SQL:** custom code, API hosting, database administration, deployment, monitoring, and security require technical ownership.
+- **Option 7 — Access + SQL Server/Azure SQL:** database service administration and front-end deployment require a technical owner; no existing supported SQL service has been confirmed.
+
+### Not automatically accepted
+
+- **Option 2 — Power Apps + SharePoint Lists:** a custom Power App is still a maintained software artifact. Do not treat it as maintenance-free just because Microsoft hosts the platform. Exclude the custom-app form for now. It could be reconsidered only if a minimal, supported configuration can satisfy the requirements without bespoke logic and with a clear nontechnical ownership/repair path.
+- **Option 1 — Native Microsoft Lists / SharePoint Lists:** remains the only current candidate from the original seven that does not inherently require custom software maintenance. It is **not yet shown to satisfy the approved behavioral baseline**. Native lists/views/standard validation may not support all required calculations and recovery behavior robustly enough. This must be tested against the requirements before accepting it.
+
+### Important feasibility conclusion
+
+The new constraint may reveal that **none of the current options has yet been proven both fit-for-purpose and free of technical-maintenance dependence**. Do not relax the inventory correctness requirements or quietly introduce fragile manual workarounds merely to make native Lists appear feasible.
+
+If native Lists cannot meet the approved behavior without custom logic, the next step is to identify whether the institution already provides a supported, managed inventory/business application or service that the team can use at no additional cost. A vendor-managed product would shift software maintenance to its provider, but licensing, data handling, and fit would need verification. Do not assume such a product exists or is free.
+
+### Evaluation rule going forward
+
+For every remaining candidate, ask:
+1. Who fixes it if the workflow stops working or a platform change breaks it?
+2. Does that person need programming, database, or Power Platform expertise?
+3. Can normal catalog, requirements, and user administration be done through supported configuration?
+4. Is the service supported and available at no additional cost for the expected lifetime?
+5. Can it satisfy the approved behavior without unreliable manual reconciliation?
+
+No architecture is selected. The immediate question is whether native Lists can meet the requirements without creating technical-maintenance obligations; if not, search for an already-covered, vendor-supported application rather than automatically building a custom one.
