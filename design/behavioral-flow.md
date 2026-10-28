@@ -1,4 +1,4 @@
-# Behavioral Flow — Approved Baseline 0.8
+# Behavioral Flow — Approved Baseline 0.9
 
 **Status:** Behavioral baseline approved by Human PM. This document describes recurring operational behavior only; it does not select implementation technology. Initial setup and infrequent reference-data configuration are documented separately in [Initial Setup and Configuration](initial-setup-and-configuration.md).
 
