@@ -221,3 +221,10 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Interpretation:** Starting from an available product can prematurely narrow the solution space and make alternatives seem more complicated than they are. The user's existing mental model is useful for explaining the flow of data and responsibilities, but should not constrain the architecture.
 - **Recommendation:** Describe architecture options as end-to-end data-flow diagrams; distinguish interface, data store, and business-logic location; include the conventional API/database shape alongside low-code and Microsoft 365-native alternatives. State cost, licensing, lifecycle, security, transaction, and maintenance conditions for each. Treat any shortlist as provisional until evidence and constraints narrow it.
 - **Status:** Expanded `design/architecture-alternatives.md` with seven end-to-end options, flowcharts, and explicit screened-out approaches. No architecture selected; no proof of concept or implementation authorized.
+
+
+### EXP-035 — Correct inaccurate transactions; transaction deletion is not a supported correction workflow
+- **Observation:** The Human PM approved changing scope because correcting inaccurate transactions is more important to the stakeholder than dedicated duplicate deletion support. The stakeholder does not prioritize transaction deletion.
+- **Interpretation:** Direct correction of an inaccurate transaction remains mandatory. A dedicated delete-duplicate workflow is excluded. Duplicate records can still distort balances, so the scope change does not make duplicates harmless and does not resolve accidental deletion through the platform's native controls.
+- **Recommendation:** Update the business requirements, correction flow, traceability, and architecture scenarios to remove transaction deletion as a required capability. Evaluate supported permissions/operating procedures to reduce accidental deletion, and keep correction integrity, concurrent edits, and failure recovery as required feasibility checks.
+- **Status:** Approved by Human PM on 2026-10-28; dependent artifacts updated.
