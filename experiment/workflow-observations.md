@@ -223,8 +223,15 @@ For each entry, distinguish observation, interpretation, recommendation, and sta
 - **Status:** Expanded `design/architecture-alternatives.md` with seven end-to-end options, flowcharts, and explicit screened-out approaches. No architecture selected; no proof of concept or implementation authorized.
 
 
-### EXP-035 — Correct inaccurate transactions; transaction deletion is not a supported correction workflow
-- **Observation:** The Human PM approved changing scope because correcting inaccurate transactions is more important to the stakeholder than dedicated duplicate deletion support. The stakeholder does not prioritize transaction deletion.
-- **Interpretation:** Direct correction of an inaccurate transaction remains mandatory. A dedicated delete-duplicate workflow is excluded. Duplicate records can still distort balances, so the scope change does not make duplicates harmless and does not resolve accidental deletion through the platform's native controls.
-- **Recommendation:** Update the business requirements, correction flow, traceability, and architecture scenarios to remove transaction deletion as a required capability. Evaluate supported permissions/operating procedures to reduce accidental deletion, and keep correction integrity, concurrent edits, and failure recovery as required feasibility checks.
+### EXP-035 — Transaction deletion not a supported correction workflow (superseded by EXP-036)
+- **Observation:** The earlier Human PM decision excluded dedicated duplicate-deletion support while retaining direct editing of inaccurate transactions.
+- **Interpretation:** The Human PM later decided that direct edits should also be removed from the correction workflow; inaccuracies should be corrected through compensating ledger entries.
+- **Recommendation:** Follow EXP-036 and the current business requirements/behavioral flow. Do not treat direct editing or dedicated duplicate deletion as required workflows.
+- **Status:** Superseded by EXP-036.
+
+
+### EXP-036 — Correct inaccurate transactions through compensating ledger entries
+- **Observation:** On 2026-10-28, the Human PM approved narrowing correction scope: rather than editing an inaccurate transaction, a team member records a new transaction that reverses/compensates for the incorrect movement, then records the intended correct transaction when needed. The correction must include a reason and reference the original transaction where practical. Dedicated duplicate-deletion support remains out of scope.
+- **Interpretation:** An append-only correction pattern avoids requiring edit-specific recalculation of prior and new inventory identities. It preserves the original event and its correction trail, but it does not automatically solve correctness: the transaction model must support compensating movements, and all affected balances must be recalculated or reconciled from the complete ledger. A correction must not be disguised as a normal receipt/issue if that misstates the business event.
+- **Recommendation:** Update requirements, behavioral flow, project decisions, and architecture scenarios. Test reversal/correction entries across item identity, cadet holdings, units, and partial/failed operations. Keep accidental platform-level deletion and duplicate records as separate risks, not as required deletion workflows.
 - **Status:** Approved by Human PM on 2026-10-28; dependent artifacts updated.
