@@ -107,7 +107,23 @@ Microsoft documents that SharePoint REST batch change sets with multiple write o
 
 This is especially relevant to a serviceable exchange, which the approved baseline represents as two separate transaction records. A possible design direction is to make the transaction ledger authoritative and derive stock and cadet holdings from recorded movements, reducing the need to update separate balance rows for every event. That is only a candidate design: it does not by itself make a two-record exchange atomic. The design would still need to define how an interrupted exchange is detected, represented, recovered, and prevented from being mistaken for a completed exchange.
 
-### 4.3 Power Apps is not an automatic consistency fix
+### 4.3 Candidate consistency pattern to evaluate (technology-neutral)
+
+A plausible data-model direction is to treat each confirmed physical inventory movement as the authoritative record and derive room stock and cadet holdings from the effects of those records, instead of maintaining separate stock and holdings rows that must be updated for every event.
+
+Candidate record categories would include:
+- Opening-balance records for verified starting quantities.
+- One movement record for each actual receipt, issue, return, room-custody loss/unserviceability adjustment, or exchange leg.
+- A pending-disposition state associated with an unserviceable cadet-exit return, plus separate recorded repair/disposal outcomes for the quantities resolved.
+- Catalog, unit definitions, cadet identity/level, and authoritative requirements as reference data rather than repeated free-text values in each movement.
+
+This is a candidate model, not an approved schema. It would reduce duplicated balance writes, but it introduces questions about how balances are queried and recalculated after corrections/deletions, how pending quantities are represented, and whether SharePoint query behavior and scale remain acceptable.
+
+**Exchange-specific caveat:** the approved behavior calls for two separate transaction records. A return without a replacement issue is a valid outcome when no replacement is physically issued, so the design must not force the two legs to occur as one indivisible business action. However, if both physical movements occur and saving the second record fails, the system needs a practical recovery path and must not silently imply that both movements were recorded. A shared exchange reference may help link the legs, but by itself it does not guarantee both records exist.
+
+This pattern may improve feasibility for a SharePoint-backed design, but it is not evidence that the design will meet consistency, security, or performance needs. The data model and recovery behavior must be reviewed before a proof of concept.
+
+### 4.4 Power Apps is not an automatic consistency fix
 
 Replacing the Access interface with Power Apps would simplify browser deployment, but keeping SharePoint Lists as the data store would not remove the underlying multi-write transaction limitation. It also introduces licensing verification and delegation requirements. Thus Option B should not be preferred solely because it is browser-based.
 
