@@ -85,7 +85,7 @@ The following are required evaluation scenarios, not claims that any candidate h
 | S1 | Two team members record different transactions close together | Both confirmed transactions persist once; neither overwrites or silently loses the other | Concurrency and duplicate submission |
 | S2 | Record a serviceable exchange between two equipment variants | Two distinct exchange records preserve each variant and its separate return/issue effects; no netting across variants | Multi-record consistency |
 | S3 | Record an unserviceable cadet-exit return, then repair part of it | Pending quantity is excluded from available stock; repaired quantity moves to available stock; unresolved remainder remains pending | State transitions and partial resolution |
-| S4 | Correct a prior transaction or delete a duplicate | Resulting inventory and cadet holdings reflect the remaining history; the result is reviewable | Corrections, recalculation, and auditability |
+| S4 | Correct a prior transaction | Resulting inventory and cadet holdings reflect the corrected transaction history; the result is reviewable | Corrections, recalculation, and auditability; deletion is not a supported correction workflow |
 | S5 | Submit an ambiguous or incompatible item unit | The system prevents a silent calculation and prompts for clarification | Validation and reference-data integrity |
 | S6 | A save fails or the user closes the application during a multi-record operation | The system does not silently report success with only some effects applied; incomplete state is detectable and recoverable | Failure handling and transaction boundaries |
 | S7 | A new team member opens the solution on an authorized Windows computer | Setup and sign-in are documented; shared data is available without copying the live database file | Deployment, identity, and support burden |
@@ -381,3 +381,8 @@ For every remaining candidate, ask:
 5. Can it satisfy the approved behavior without unreliable manual reconciliation?
 
 No architecture is selected. The immediate question is whether native Lists can meet the requirements without creating technical-maintenance obligations; if not, search for an already-covered, vendor-supported application rather than automatically building a custom one.
+
+
+## 10. Updated correction scope
+
+The Human PM approved that correcting inaccurate transactions remains mandatory, while transaction deletion is not a supported correction workflow. Architecture evaluation and any future prototype must test whether edits reliably recalculate all affected balances. Duplicate records remain a risk; this scope change does not make duplicates harmless. Because native SharePoint controls may still allow deletion, consider permissions or operating procedures to reduce accidental deletion and define recovery expectations. Do not treat deletion support as a required architecture scenario.
