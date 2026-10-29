@@ -1,96 +1,77 @@
 # Uniform Room — Project Context
 
 ## Purpose
-Improve the uniform room team's ability to record equipment movements, maintain a trustworthy picture of inventory and cadet holdings, identify outstanding equipment needs, and support accurate requisitions.
+Improve the ROTC detachment uniform room team's ability to record equipment movements reliably, determine which cadets have received their standard issue, maintain accountability for equipment issued to cadets, and provide transaction records to the existing inventory tally process.
 
 ## Governance and status
 - **Repository:** Private GitHub repository, `codeApprentice17/uniform-room`.
 - **Project type:** Real project; stakeholder input and Human PM decisions are real unless explicitly labelled otherwise.
-- **Current phase:** Behavioral baseline approved by Human PM; technical architecture alternatives are being evaluated. No architecture or implementation is approved.
 - **Human PM:** The user.
-- **PM AI responsibility:** Requirements coordination, traceability, and surfacing business decisions; no authority to make business decisions on the Human PM's behalf.
-- **Governing workflow:** Personal AI Organization's *Progressive Design and Human Implementation Workflow v1* and *AI Organization Operating Model — Single Chat v1*. Those documents remain the process source of truth; this repository holds project artifacts.
+- **PM AI responsibility:** Requirements coordination, traceability, and surfacing business decisions. The PM AI does not make business decisions or infer approval on the Human PM's behalf.
+- **Governing workflow:** Personal AI Organization's Progressive Design and Human Implementation Workflow and AI Organization Operating Model — Single Chat. Those documents remain the process source of truth; this repository holds project artifacts.
+- **Current phase:** Project scope has been clarified and the work split into two sequential workstreams. Phase 1 requirements and design have not yet been approved. No implementation approach is selected or authorized for the revised scope.
+- **Important baseline change (2026-10-29):** The earlier project baseline treated inventory balances, stock sufficiency, and requisition support as core capabilities. The Human PM has now clarified that current inventory tallies are sufficient and redesigning tally calculations is out of scope. The new transaction logging system must feed the existing tally process. Prior requirements and architecture artifacts that conflict with this direction are historical inputs, not the active scope.
 
 ## Stakeholder and current context
-The stakeholder is an ROTC detachment cadet leading the uniform room team. The uniform room team receives, stores, and distributes equipment. Team members record transactions when cadets come to them; cadets are recipients, not independent transaction recorders.
+The stakeholder is an ROTC detachment cadet leading the uniform room team. The uniform room team receives, stores, and distributes equipment. Team members perform the transactions; cadets are recipients, not independent transaction recorders.
 
-The current process uses Google Sheets. A transaction is recorded in a transaction log, and the cadet's record is then updated separately. Cadet records use a separate column for each possible equipment type associated with a cadet's level. This becomes cumbersome as the equipment catalog grows. The current process does not provide a dependable running inventory balance.
+The current process uses Google Sheets. The cadet standard-issue status is represented with separate columns for possible equipment types associated with cadet levels. This becomes cumbersome as the equipment catalog grows and makes it difficult to see what each cadet has and has not received. Transaction logging is error-prone. Movement records and cadet status updates are separate activities. Each equipment variant has a unique item number; cadets generally retain existing equipment as they advance and accumulate additional equipment.
 
-Transaction information currently includes the receiving cadet or “shipment” when stock is received, item number, item name, transaction category, date, reason, and quantity. Quantity conventions are undocumented for items issued or sold as pairs or sets.
+The current inventory tallies are considered sufficient by the Human PM. The project is not intended to redesign or replace the tallying process. It must ensure that the new transaction-entry system supplies accurate movement records to that existing process.
 
-Each equipment variant has a unique item number; new variants receive new numbers. Cadets generally retain existing equipment as they advance and accumulate additional equipment. The existing equipment catalog and cadet-level requirements standard are useful foundations.
+## Current approved scope
+The Human PM has confirmed that the project scope is best organized into two sequential workstreams:
 
-## Stakeholder-validated problem summary
-> The uniform room team cannot confidently determine how much equipment is available or how much to requisition because its current spreadsheet-based process relies on cumbersome manual transaction logging, inconsistent quantity conventions, and separate updates to cadet records. The current system records transactions but does not maintain a running inventory balance. It also lacks documented rules for counting items sold or issued in pairs or sets. Consequently, omitted or incorrectly recorded transactions can leave the records inconsistent with physical inventory. Meanwhile, each equipment type occupies its own column in cadet records, making the process increasingly cumbersome as the catalog grows. The existing equipment catalog and cadet-level requirements standard provide a foundation, but the current structure makes it difficult to maintain a clear, scalable picture of what each cadet should have, what they actually have, and what remains outstanding.
+1. **Phase 1 — Revise the existing cadet standard-issue status system.** Prefer revising the current spreadsheet to minimize setup and training costs. A new interface or tool remains acceptable if its benefits justify the change. Determine cumulative requirements from the authoritative standard and cadet progression; show fulfilled and outstanding requirements; use successful issue history to track exact issued equipment and support return accountability. Investigate the existing spreadsheet and source data before designing a replacement. Phase 1 is the first focus.
+2. **Phase 2 — Create a new equipment transaction-entry system.** Record all equipment movements, including shipment receipts, successful cadet issues, cadet-exit returns, and exchanges, as well as other previously agreed in-scope movement types where relevant. Maintain reviewable transaction history and provide the recorded movement data to the existing inventory tally process. Phase 2 follows Phase 1; do not design or implement both workstreams concurrently.
 
-## Stakeholder-validated business needs
-1. Reliably track available inventory.
-2. Make transaction recording low-friction enough to reduce omissions and incorrect entries.
-3. Standardize quantity definitions and transaction categories.
-4. Maintain accurate records of equipment held by each cadet.
-5. Support growth of the equipment catalog without repeatedly restructuring cadet records.
-6. Support accurate requisition decisions.
+These are separate deliverables with shared definitions and data dependencies. Phase 1 needs a trustworthy representation of successful issues and equipment accountability. Phase 2 must ultimately support the status/accountability behavior and the existing tally process. The integration method is not yet selected.
 
-The stakeholder's primary priority is reliable tracking of future changes after an initial manual count establishes a verified starting inventory. The initial count is a prerequisite, not the main process problem.
+## Business rules already confirmed
+- Requirements accumulate across the cadet's program levels; advancement adds the equipment allocation for the new level rather than erasing prior requirements.
+- A successful issue of a suitable item fulfills the corresponding standard-issue requirement and makes the exact issued variant accountable to that cadet.
+- Different variants may satisfy the same requirement if the item fits when the cadet tries it on. Preserve the exact variant issued for accountability and exchanges.
+- If no candidate variant fits and no equipment is issued, record no issue transaction; the requirement remains outstanding and visible.
+- Serviceable exchanges must preserve the history of the returned and replacement variants without creating an extra standard-issue entitlement or a false shortage.
+- If equipment is lost or damaged after successful issue while in cadet custody, the standard-issue requirement remains fulfilled. The issue history remains relevant to accountability; cadet-custody loss/unserviceability does not create a separate replacement-management workflow.
+- On departure from the detachment, the team needs to reconcile equipment issued against equipment returned and identify unresolved items.
+- All equipment movements must be logged by the new transaction-entry system. Transaction records must contain sufficient information for cadet accountability and to feed the existing inventory tally process.
+- Quantity conventions, including whether pairs or sets count as one or multiple units, must be defined consistently with the existing tally process rather than guessed.
+- The existing inventory tally process remains in place. Designing its calculations, display, or reconciliation process is out of scope.
 
-## Approved decisions
-| Decision | Status | Notes |
-|---|---|---|
-| Use the stakeholder-validated problem summary and business needs as the baseline | Approved | Human PM authorized progression without another stakeholder round for the current BR baseline. |
-| Treat the drafted business requirements as the working baseline | Approved to proceed | This does not mean every detailed business rule is resolved. |
-| Recording an equipment issue updates room stock and the cadet's recorded holdings together by the same issued quantity | Approved behavioral decision | Exact return, condition, correction, and exception behavior remains to be defined. |
-| Correct inaccurate transactions using compensating ledger entries; do not edit the original transaction | Approved by Human PM on 2026-10-28 | Record a correction/reversal entry with a reason and reference to the original transaction where practical. If needed, record the intended correct transaction as a separate new entry. All affected balances must reflect the complete ledger. Direct editing and dedicated duplicate-deletion workflows are out of scope; accidental platform-level deletion remains a permissions/recovery risk. |
-| Use signed quantities and separate condition inventories | Approved by Human PM on 2026-10-28 | Positive quantities increase and negative quantities decrease the explicitly affected balance. Event type and inventory category determine the affected balance and required counterpart effects; multi-balance events must keep all affected balances consistent. Track serviceable room stock, unserviceable room stock, and cadet holdings separately. |
-| Partial issues are permitted where necessary and possible; stockout recognition and requisitioning remain team responsibilities | Approved by Human PM | Record only the quantity physically issued. The system presents available stock and unmet standard-required needs; the team decides whether and how much to requisition outside the system. |
-| BR-18 initial scope is limited to known unresolved stock discrepancies | Approved by Human PM | Flag affected balances and require investigation/reconciliation before treating them as confirmed for requisition planning; no independent detection or routine reliability assessment. |
-| Inventory-affecting event types and condition handling | Approved by Human PM | Maintain separate serviceable room stock, unserviceable room stock, and cadet holdings. Shipment receipts record accepted serviceable and unserviceable quantities as separate entries in their respective room-stock categories. Unserviceable returns and in-room unserviceability increase/transfer into unserviceable stock; repair transfers quantity from unserviceable to serviceable stock. Marking pending unserviceable quantity disposed reduces unserviceable stock without requiring a separate disposal transaction. Loss reduces the applicable stock balance. Serviceable exchange remains two separate records, both classified as serviceable exchange: return effects apply to the original variant and issue effects to the replacement variant. Cadet-custody loss/unserviceability is not separately tracked. |
-| Shipment receipt condition handling | Approved by Human PM on 2026-10-28 | Record accepted serviceable and accepted unserviceable shipment quantities as separate entries in separate room-stock balances. Do not record missing, rejected, or unconfirmed quantities. Supplier discrepancy management remains outside the system. |
-| Separate recurring operational flows from setup/configuration procedures | Approved by Human PM | Flowcharts are reserved for recurring operational behavior. Initial setup and infrequent reference-data configuration are documented separately in `design/initial-setup-and-configuration.md`. |
-| Track unserviceable cadet-exit returns until repair or disposal | Approved by Human PM | Returned unserviceable quantity remains tracked as pending disposition and excluded from available stock. Record repair outcomes as available stock; record disposal outcomes as removal from tracked inventory. Physical repair/disposal work remains outside scope. |
-| Keep this repository private at project start | Approved | Avoid adding personal cadet information unless necessary and authorized. |
+## Explicit exclusions from the current project scope
+- Redesigning, replacing, or independently implementing the existing inventory tally process.
+- Building a new stock-balance or inventory-reconciliation capability as a separate project deliverable.
+- Requisition calculation, purchasing, or supplier discrepancy management.
+- Managing cadet equipment request queues or fulfillment commitments. Outstanding standard-issue needs are identified from requirements versus successful issue records; a request-management workflow has not been approved.
+- Managing physical repair or disposal work.
+- Choosing a platform, database, custom application, automation, or interface before requirements and feasibility justify it.
 
-| Unmet-quantity calculation | Approved by Human PM | For matching variants and compatible units, unmet quantity is required minus holdings when required exceeds holdings; otherwise zero. Ambiguous or incompatible data must be clarified. |
+## Implementation strategy
+- Prefer revising the existing spreadsheet for Phase 1 to minimize setup and training cost.
+- A replacement is acceptable only if the benefits justify the additional setup and training cost.
+- The preference is not a hard technology constraint. Evaluate the current spreadsheet and actual team workflow before recommending a solution.
+- Keep Phase 1 and Phase 2 sequential. Complete and validate Phase 1 before detailed design and implementation of Phase 2.
+- Do not assume the existing records are complete or trustworthy enough for the revised status view; assess their suitability as part of Phase 1 discovery.
+- No additional licensing or hosting cost and no ongoing technical maintainer are important project constraints previously stated by the Human PM. Verify whether these remain applicable to the narrowed scope before selecting a solution.
+- Do not place real cadet personally identifying information, credentials, or sensitive operational data in this repository.
 
-## Current assumptions and constraints
-- The existing catalog and equipment-level requirements standard can be accessed and interpreted by the project team; their exact formats and authority should be confirmed before detailed modeling depends on them.
-- The initial physical inventory count will establish starting balances.
-- Item numbers uniquely identify equipment variants.
-- A transaction should not leave room inventory and cadet holdings inconsistent when both are affected.
-- Everyone on the team can use Windows computers, Access desktop is installed and available, Microsoft 365 / SharePoint is available, and internet access is reliable during normal operations.
-- The uniform room team should maintain the solution with minimal IT support.
-- No additional licensing or hosting cost is acceptable; use only currently covered services.
-- No implementation technology, database, or interface has been selected.
+## Decisions and open questions
+| Topic | Current status |
+|---|---|
+| Overall functional scope | Approved in principle by Human PM on 2026-10-29; see `PROJECT-SCOPE.md`. |
+| Two workstreams and order | Approved direction: Phase 1 cadet status first, Phase 2 transaction entry second. |
+| Phase 1 implementation preference | Prefer revising existing spreadsheet; replacement allowed if benefits justify setup/training cost. |
+| Existing inventory tallies | Current tallies are sufficient. New transaction logging must feed them; tally design is out of scope. |
+| Phase 1 requirements and acceptance criteria | Not yet drafted/approved. |
+| Existing spreadsheet structure and data quality | Must be inspected before detailed design. |
+| Transaction fields and category rules | Must be validated, including quantity conventions and fields needed by the existing tally process. |
+| How Phase 2 feeds the existing tally | Open; do not assume manual export or automation. |
+| Platform/architecture | Not selected for the revised scope. |
+| Data migration and handling of historical issue records | Open; determine from the current spreadsheet and source data. |
 
-## Open business questions and design dependencies
-Resolve these when needed by the behavior being modeled; do not silently invent rules.
-1. What is the authoritative unit of measure for every item variant, especially pairs and sets?
-2. Inaccurate transactions are corrected through compensating correction/reversal entries rather than editing the original. Each correction needs a reason and should reference the original transaction where practical; record the intended correct transaction separately when needed. Determine practical permissions/operating procedures to reduce accidental platform-level deletion and define recovery expectations.
-3. None — the in-scope event types are shipment input, issue output, cadet-exit return, serviceable exchange (two records), and loss/unserviceability while in uniform room custody.
-4. None — partial issues are permitted where necessary and possible, and the team handles stockout recognition and requisitioning outside the system. The system presents stock and unmet-needs information but does not calculate requisition quantity.
-5. What exact required details and effects are specified in the external transaction-category documentation, and how will that documentation be supplied and interpreted?
-6. Which source is authoritative for cadet identity, level, applicable requirements, and authorized requirement changes?
-7. Who authorizes new catalog variants and units, and how should incorrect existing catalog data be handled when editing existing variants is out of scope?
-8. Are requisition calculations based only on standard unmet needs and recorded available stock, or do safety stock, lead time, minimum order quantities, budget, or other constraints matter?
-9. **Design dependency:** how should marking unserviceable quantity as disposed reduce the unserviceable balance while preserving a reviewable audit trail, given that the Human PM does not want a separate disposal transaction?
-10. **Design dependency:** how should signed quantities, inventory-category selection, and event-specific counterpart effects be represented so issues, returns, repairs, exchanges, and corrections update all affected balances consistently?
-
-## Scope boundary
-The current work is requirements and architecture evaluation, not implementation. The recurring operational model is in `design/behavioral-flow.md`; initial setup and infrequent reference-data configuration are documented in `design/initial-setup-and-configuration.md`. The Human PM approved the original recurring behavioral flows and setup/configuration guide on 2026-10-27, then approved the compensating-entry correction policy, signed quantities, separate serviceable/unserviceable room-stock balances, and separate shipment entries by condition on 2026-10-28. The behavioral baseline is version 1.1. The initial architecture alternatives and scenario-based evaluation are in `design/architecture-alternatives.md`. No proof of concept or production implementation is authorized by this evaluation.
+## Historical artifacts
+The former business requirements, behavioral flows, setup guide, and architecture alternatives were created for a broader inventory-management scope. They are retained for traceability but marked as superseded or inactive where they conflict with the 2026-10-29 scope decision. Do not treat the former stock-balance, requisition, or inventory-calculation requirements as active without explicit reapproval.
 
 ## Trial workflow observations
-See [experiment/workflow-observations.md](experiment/workflow-observations.md). Keep observations separate from interpretations and recommendations, and do not generalize beyond the evidence from this project.
-
-
-## Architecture constraint update — no technical maintainer
-- **Human PM constraint:** eliminate architecture options that require an ongoing technical maintainer. The stakeholder/team must not maintain custom code, APIs, server infrastructure, or complex application logic.
-- Ordinary operational administration through supported interfaces (e.g. authorized records, catalog entries, requirements, and permissions) may still be necessary.
-- The previous custom-code/API/SQL and tailored-app candidates are excluded under this constraint. Native Microsoft Lists/SharePoint Lists is the only remaining candidate from the current seven-option set, but it has not been proven capable of meeting the approved behavioral baseline.
-- Do not weaken inventory correctness requirements to force a native-list solution. If native Lists cannot meet the baseline without fragile manual workarounds, look for an institution-provided, vendor-supported inventory/business application already covered at no extra cost.
-- No architecture selection or proof of concept has been approved. The team has confirmed Microsoft 365 access. Official Microsoft documentation shows native calculated columns cannot aggregate across rows or lists, and grouped view totals are not reusable calculated values; therefore native Lists alone is not demonstrated to meet the complete balance and unmet-needs requirements. Next step is to check for an institution-supported inventory/business application under existing entitlements, then return the constraint conflict to the Human PM if none exists.
-
-
-### EXP-035 — Transaction deletion not a supported correction workflow (superseded by EXP-036)
-- **Observation:** The earlier Human PM decision excluded dedicated duplicate-deletion support while retaining direct editing of inaccurate transactions.
-- **Interpretation:** The 2026-10-28 decision further changed correction policy: the original transaction is not edited; new compensating correction/reversal entries are recorded instead.
-- **Recommendation:** Follow EXP-036 and the current business requirements/behavioral flow. Do not treat direct editing or dedicated duplicate deletion as required workflows.
-- **Status:** Approved by Human PM on 2026-10-28; dependent artifacts updated.
+See [experiment/workflow-observations.md](experiment/workflow-observations.md). Keep observations separate from interpretations and recommendations, and do not generalize beyond evidence from this project.
