@@ -1,3 +1,5 @@
+> **Status notice — 2026-10-29:** This architecture evaluation was performed against the former broader inventory-management baseline, including calculated stock balances and requisition support. It is historical evidence only; it is not an architecture selection and must not be treated as an evaluation of the narrowed scope. Current scope excludes redesigning the existing inventory tally process and splits work into Phase 1 cadet status followed by Phase 2 transaction entry. Re-evaluate options only after the relevant phase requirements are approved. See [Project Scope](../PROJECT-SCOPE.md).
+
 # Technical Architecture Alternatives — Evaluation 0.1
 
 **Status:** Evaluation in progress. No architecture or implementation has been approved.
