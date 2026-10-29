@@ -1,3 +1,5 @@
+> **Status notice — 2026-10-29:** This is a historical requirements baseline for the earlier, broader inventory-management scope. It is retained for traceability but is **not the active requirements baseline**. The Human PM clarified that the existing inventory tallies are sufficient; the new transaction logging system must feed them, but redesigning tally calculations, stock balances, or requisition support is out of scope. Current project scope and workstream order are documented in [Project Scope](../PROJECT-SCOPE.md). Re-baseline requirements for Phase 1 before proceeding. Do not use BRs concerning stock balances, inventory calculations, or requisition decisions as active requirements unless explicitly reapproved.
+
 # Business Requirements — Working Baseline
 
 **Status:** Working baseline approved by the Human PM to proceed to behavioral modeling. The stakeholder has validated the problem summary and business needs. Detailed business rules listed in project context remain open where noted.

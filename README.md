@@ -1,22 +1,22 @@
 # Uniform Room
 
-Project documentation for improving how the ROTC detachment uniform room tracks equipment transactions, inventory, cadet holdings, outstanding needs, and requisitions.
+Project documentation for improving ROTC detachment uniform-room equipment issue status and transaction logging.
 
 ## Current status
 
-- **Lifecycle stage:** Behavioral baseline approved; architecture candidates narrowed by the no-technical-maintainer constraint; feasibility not yet demonstrated.
-- **Problem summary:** Validated by the stakeholder.
-- **Business needs:** Validated by the stakeholder.
-- **Business requirements:** Working baseline approved by the Human PM for progression to behavioral modeling.
-- **Behavioral model:** Approved by Human PM, including recurring operational flows and separate setup/configuration guidance.
-- **Technical architecture:** No selection or implementation approved. Compare credible alternatives against the approved behavioral baseline and confirmed constraints.
+- **Scope:** Re-baselined on 2026-10-29. Current inventory tallies are sufficient; the new transaction-entry system must feed them, but tally design is out of scope.
+- **Phase 1:** Revise the existing cadet standard-issue status system. Prefer revising the current spreadsheet to minimize setup and training costs; replacement is acceptable if its benefits justify the change.
+- **Phase 2:** Create a new transaction-entry system covering all equipment movements. Begin after Phase 1 is designed, implemented, and validated.
+- **Current activity:** Establish the Phase 1 requirements and inspect the existing spreadsheet and source data.
+- **Implementation:** No implementation approach for the revised scope is selected or authorized.
 
 ## Navigate the project
 
+- [Project scope and workstreams](PROJECT-SCOPE.md)
 - [Project context and decisions](PROJECT-CONTEXT.md)
-- [Business requirements](requirements/business-requirements.md)
-- [Approved behavioral data-flow model](design/behavioral-data-flow.md)
-- [Technical architecture alternatives evaluation](design/architecture-alternatives.md)
+- [Business requirements — historical baseline, pending re-baseline](requirements/business-requirements.md)
+- [Prior behavioral flow — superseded for current scope](design/behavioral-flow.md)
+- [Prior architecture alternatives — historical evaluation](design/architecture-alternatives.md)
 - [Workflow experiment observations](experiment/workflow-observations.md)
 
 ## Working principles
@@ -24,5 +24,6 @@ Project documentation for improving how the ROTC detachment uniform room tracks 
 1. Preserve the distinction between confirmed facts, approved decisions, proposals, assumptions, and open questions.
 2. The Human PM owns business scope, priorities, tradeoffs, and approvals.
 3. Model behavior before choosing implementation or technology.
-4. Treat a single-chat AI review as structured self-review, not independent assurance.
-5. Do not place real cadet personally identifying information, credentials, or sensitive operational data in this repository. The repository is private, but privacy still matters.
+4. Work on one approved deliverable at a time; revisit downstream artifacts when scope changes.
+5. Treat a single-chat AI review as structured self-review, not independent assurance.
+6. Do not place real cadet personally identifying information, credentials, or sensitive operational data in this repository.

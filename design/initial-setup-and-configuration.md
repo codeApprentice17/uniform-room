@@ -1,3 +1,5 @@
+> **Status notice — 2026-10-29:** This setup guide belongs to the former broader inventory-management baseline and is not an active implementation instruction for the narrowed scope. In particular, its procedures for establishing starting inventory balances and configuring stock calculations must not be interpreted as a requirement to redesign inventory tallies. Revisit setup and configuration only after the requirements for the relevant workstream are approved. See [Project Scope](../PROJECT-SCOPE.md).
+
 # Initial Setup and Configuration — Approved Baseline 0.2
 
 **Status:** Setup/configuration baseline approved by Human PM on 2026-10-27; solution-neutral setup guidance. This document separates one-time initialization and infrequent reference-data maintenance from recurring operational behavior. It intentionally uses written procedures and validation rules rather than flowcharts.
