@@ -43,6 +43,13 @@
     <p id="setup" class="admin-only" hidden><label>First-time setup: import the barcode workbook (.xlsx) <input type="file" id="file" accept=".xlsx"></label></p>
     <p id="move" class="admin-only" hidden>The stock needs moving into folders before it can be shown. This is done once.
       <button type="button" id="move-button" class="primary">Move stock into folders</button></p>
+    <details class="admin-only import">
+      <summary>Import stock from a CSV file</summary>
+      <p>Columns: Barcode, Item, Category, On hand, Unserviceable, Status. Samples and the rules are in <code>IMPORTING.md</code>.</p>
+      <input type="file" id="stock-import-file" accept=".csv,text/csv">
+      <p id="stock-import-message" role="status"></p>
+      <ul id="stock-import-errors"></ul>
+    </details>
     <section id="stock" hidden>
       <p><button type="button" id="item-new" class="admin-only">New item</button></p>
       <form id="item-form" class="admin-only panel" novalidate hidden>
@@ -122,15 +129,23 @@
       <button type="button" id="save" class="primary">Save</button>
     </section>
     <section id="cadets-tab" hidden>
-      <div class="columns">
-        <div>
-          <p class="filters"><label>Find a cadet <input type="search" id="cadet-filter" autocomplete="off"></label></p>
-          <button type="button" id="cadet-new" class="admin-only">New cadet</button>
-          <table>
-            <thead><tr><th>Student ID</th><th>Name</th><th>Class year</th><th>Branch</th></tr></thead>
-            <tbody id="cadet-rows"></tbody>
-          </table>
-        </div>
+    <details class="admin-only import">
+      <summary>Import cadets from a CSV file</summary>
+      <p>Columns: Student ID, Name, Class year, Branch, AS level, Sizes, Current holdings. Samples and the rules are in <code>IMPORTING.md</code>.</p>
+      <input type="file" id="cadet-import-file" accept=".csv,text/csv">
+      <p id="cadet-import-message" role="status"></p>
+      <ul id="cadet-import-errors"></ul>
+    </details>
+      <p class="filters"><label>Find a cadet <input type="search" id="cadet-filter" autocomplete="off"></label></p>
+      <p><button type="button" id="cadet-new" class="admin-only">New cadet</button>
+        <button type="button" id="holdings-button">Show current holdings</button></p>
+      <div class="table roster">
+        <table>
+          <thead><tr><th>Student ID</th><th>Name</th><th>Class year</th><th>Branch</th><th>AS level</th><th>Sizes</th><th>Current holdings</th></tr></thead>
+          <tbody id="cadet-rows"></tbody>
+        </table>
+      </div>
+      <div>
         <form id="cadet-form" data-admin novalidate>
           <h2 id="cadet-title">New cadet</h2>
           <label>Name (Last, First) <input id="cadet-name" autocomplete="off"></label>
