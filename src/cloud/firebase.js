@@ -1,5 +1,6 @@
 // Everything that talks to Firebase
 import { importBatches } from "../data/records.js";
+import { records } from "../data/transactions.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
@@ -25,6 +26,31 @@ export async function firebaseBackend() {
         (snapshot) => callback(snapshot.docs.map((doc) => doc.data())),
         onError
       ),
+    watchCadets: (callback, onError) =>
+      store.onSnapshot(
+        store.collection(database, "cadets"),
+        (snapshot) => callback(snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }))),
+        onError
+      ),
+    // A cadet without an id is new
+    saveCadet: ({ id, ...cadet }) =>
+      store.setDoc(id ? store.doc(database, "cadets", id) : store.doc(store.collection(database, "cadets")), cadet),
+    cadetMovements: async (id) =>
+      (await store.getDocs(store.query(store.collection(database, "movements"), store.where("cadet", "==", id))))
+        .docs.map((doc) => doc.data()),
+    // All of a transaction is saved, or none of it
+    saveTransaction(transaction) {
+      const batch = store.writeBatch(database);
+      const by = session.currentUser.uid;
+      for (const { movement, change } of records(transaction)) {
+        batch.set(store.doc(store.collection(database, "movements")), { ...movement, by, at: store.serverTimestamp() });
+        batch.update(store.doc(database, "items", movement.item), {
+          onHand: store.increment(change.onHand),
+          unserviceable: store.increment(change.unserviceable)
+        });
+      }
+      return batch.commit();
+    },
     async saveImport(inventory) {
       const by = session.currentUser.uid;
       for (const writes of importBatches(inventory)) {
