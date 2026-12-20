@@ -27,7 +27,7 @@
     </form>
     <section id="unapproved" hidden>
       <h2>This account is not approved yet</h2>
-      <p>Ask the uniform room lead to add this user ID to the staff list: <code id="user-id"></code></p>
+      <p>Only people the admin has invited can use the app. Ask them to invite your email address. Your user ID is <code id="user-id"></code>.</p>
     </section>
     <div id="app" hidden>
     <nav>
@@ -37,12 +37,28 @@
       <button type="button" data-tab="history-tab">Transaction log</button>
       <button type="button" data-tab="requirements-tab">Requirements</button>
       <button type="button" data-tab="returns-tab">Returns</button>
+      <button type="button" data-tab="staff-tab" class="admin-only">Staff</button>
     </nav>
     <div id="stock-tab">
-    <p id="setup" hidden><label>First-time setup: import the barcode workbook (.xlsx) <input type="file" id="file" accept=".xlsx"></label></p>
-    <p id="move" hidden>The stock needs moving into folders before it can be shown. This is done once.
+    <p id="setup" class="admin-only" hidden><label>First-time setup: import the barcode workbook (.xlsx) <input type="file" id="file" accept=".xlsx"></label></p>
+    <p id="move" class="admin-only" hidden>The stock needs moving into folders before it can be shown. This is done once.
       <button type="button" id="move-button" class="primary">Move stock into folders</button></p>
     <section id="stock" hidden>
+      <p><button type="button" id="item-new" class="admin-only">New item</button></p>
+      <form id="item-form" class="admin-only panel" novalidate hidden>
+        <h2 id="item-title">New item</h2>
+        <label>Barcode <input id="item-code" autocomplete="off"></label>
+        <label>Name <input id="item-name" autocomplete="off"></label>
+        <label>Category <input id="item-category" list="item-categories" autocomplete="off"></label>
+        <datalist id="item-categories"></datalist>
+        <label>On hand <input id="item-on-hand" type="number" step="1"></label>
+        <label>Unserviceable <input id="item-unserviceable" type="number" min="0" step="1"></label>
+        <p>Changing a count here leaves no record in the transaction log. Use Recount to keep one.</p>
+        <button type="submit" class="primary">Save item</button>
+        <button type="button" id="item-delete">Delete item</button>
+        <button type="button" id="item-cancel">Cancel</button>
+        <p id="item-message" role="status"></p>
+      </form>
       <div class="filters">
         <label>Scan or search <input type="search" id="search" autofocus autocomplete="off"></label>
         <label>Status
@@ -60,7 +76,7 @@
       <div class="table" id="stock-table">
       <table>
         <thead>
-          <tr><th>Barcode</th><th>Item</th><th>Category</th><th>On hand</th><th>Unserviceable</th><th>Status</th></tr>
+          <tr><th>Barcode</th><th>Item</th><th>Category</th><th>On hand</th><th>Unserviceable</th><th>Status</th><th class="admin-only"></th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -109,13 +125,13 @@
       <div class="columns">
         <div>
           <p class="filters"><label>Find a cadet <input type="search" id="cadet-filter" autocomplete="off"></label></p>
-          <button type="button" id="cadet-new">New cadet</button>
+          <button type="button" id="cadet-new" class="admin-only">New cadet</button>
           <table>
             <thead><tr><th>Name</th><th>Class year</th><th>Branch</th></tr></thead>
             <tbody id="cadet-rows"></tbody>
           </table>
         </div>
-        <form id="cadet-form" novalidate>
+        <form id="cadet-form" data-admin novalidate>
           <h2 id="cadet-title">New cadet</h2>
           <label>Name (Last, First) <input id="cadet-name" autocomplete="off"></label>
           <label>Class year <input id="cadet-year" type="number" min="2000" max="2100"></label>
@@ -123,7 +139,8 @@
           <label>AS level <select id="cadet-level"></select></label>
           <label>Leaving before graduation on (leave empty if not) <input type="date" id="cadet-left"></label>
           <fieldset id="sizes"><legend>Sizes</legend></fieldset>
-          <button type="submit" class="primary">Save cadet</button>
+          <button type="submit" class="primary admin-only">Save cadet</button>
+          <button type="button" id="cadet-delete" class="admin-only">Delete cadet</button>
           <p id="cadet-message" role="status"></p>
           <div id="held-section"><h3>Issued to this cadet</h3><ul id="held"></ul>
             <h3>Requirements</h3><ul id="needs"></ul><p id="needs-note"></p>
@@ -142,7 +159,7 @@
       <p id="history-count"></p>
       <div class="table">
         <table class="history">
-          <thead><tr><th>Date</th><th>Cadet</th><th>Barcode</th><th>Item</th><th>Type</th><th>Quantity</th><th>Recorded by</th><th>Note</th><th></th></tr></thead>
+          <thead><tr><th>Date</th><th>Cadet</th><th>Barcode</th><th>Item</th><th>Type</th><th>Quantity</th><th>Recorded by</th><th>Note</th><th class="admin-only"></th></tr></thead>
           <tbody id="history-rows"></tbody>
         </table>
       </div>
@@ -152,15 +169,15 @@
       <div class="columns">
         <div>
           <p>What cadets should have. Each cadet's page shows what they still need.</p>
-          <button type="button" id="requirement-new">New requirement</button>
-          <button type="button" id="requirement-samples">Add sample requirements</button>
+          <button type="button" id="requirement-new" class="admin-only">New requirement</button>
+          <button type="button" id="requirement-samples" class="admin-only">Add sample requirements</button>
           <table>
             <thead><tr><th>Requirement</th><th>Quantity</th><th>Who</th></tr></thead>
             <tbody id="requirement-rows"></tbody>
           </table>
           <p id="requirement-none">No requirements yet.</p>
         </div>
-        <form id="requirement-form" novalidate>
+        <form id="requirement-form" data-admin novalidate>
           <h2 id="requirement-title">New requirement</h2>
           <label>Name <input id="requirement-name" autocomplete="off" placeholder="For example: Service coat"></label>
           <label>How many each <input id="requirement-quantity" type="number" min="1" step="1"></label>
@@ -169,8 +186,8 @@
           <fieldset><legend>Categories that count (tick every one that satisfies it)</legend><div id="requirement-categories" class="categories"></div></fieldset>
           <label>Only items whose name includes (optional) <input id="requirement-match" autocomplete="off" placeholder="For example: belt"></label>
           <p id="requirement-preview"></p>
-          <button type="submit" class="primary">Save requirement</button>
-          <button type="button" id="requirement-delete">Delete</button>
+          <button type="submit" class="primary admin-only">Save requirement</button>
+          <button type="button" id="requirement-delete" class="admin-only">Delete</button>
           <p id="requirement-message" role="status"></p>
         </form>
       </div>
@@ -197,26 +214,26 @@
       </div>
       <h2>Return dates</h2>
       <p>Everything a cadet holds is due back after graduation, within the days set here. A cadet marked as leaving before then is counted from the day they leave.</p>
-      <form id="timeline-form" class="filters" novalidate>
+      <form id="timeline-form" class="filters" data-admin novalidate>
         <label>Graduation month <select id="timeline-month"></select></label>
         <label>Day <input id="timeline-day" type="number" min="1" max="31"></label>
         <label>Graduates: days after graduation <input id="timeline-after" type="number" min="0" step="1"></label>
         <label>Leaving early: days after they leave <input id="timeline-days" type="number" min="0" step="1"></label>
-        <button type="submit">Save dates</button>
+        <button type="submit" class="admin-only">Save dates</button>
       </form>
       <p id="timeline-message" role="status"></p>
       <h2>Exceptions</h2>
       <div class="columns">
         <div>
           <p>Items that do not have to come back.</p>
-          <button type="button" id="rule-new">New exception</button>
+          <button type="button" id="rule-new" class="admin-only">New exception</button>
           <table>
             <thead><tr><th>Exception</th><th>When</th><th>Who</th></tr></thead>
             <tbody id="rule-rows"></tbody>
           </table>
           <p id="rule-none">No exceptions yet.</p>
         </div>
-        <form id="rule-form" novalidate>
+        <form id="rule-form" data-admin novalidate>
           <h3 id="rule-title">New exception</h3>
           <label>Name <input id="rule-name" autocomplete="off" placeholder="For example: PT gear"></label>
           <label>May be kept
@@ -230,11 +247,29 @@
           <fieldset id="rule-levels" class="choices"><legend>AS level (none ticked means all)</legend></fieldset>
           <fieldset><legend>Categories</legend><div id="rule-categories" class="categories"></div></fieldset>
           <label>Only items whose name includes (optional) <input id="rule-match" autocomplete="off"></label>
-          <button type="submit" class="primary">Save exception</button>
-          <button type="button" id="rule-delete">Delete</button>
+          <button type="submit" class="primary admin-only">Save exception</button>
+          <button type="button" id="rule-delete" class="admin-only">Delete</button>
           <p id="rule-message" role="status"></p>
         </form>
       </div>
+    </section>
+    <section id="staff-tab" hidden>
+      <h2>Staff</h2>
+      <p id="staff-message" role="status"></p>
+      <div class="table">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead>
+          <tbody id="staff-rows"></tbody>
+        </table>
+      </div>
+      <h3>Invite a staff member</h3>
+      <form id="invite-form" class="filters" novalidate>
+        <label>Name <input id="invite-name" autocomplete="off"></label>
+        <label>Email <input id="invite-email" type="email" autocomplete="off"></label>
+        <button type="submit" class="primary">Send invite</button>
+      </form>
+      <h3>Handing over the Firebase project</h3>
+      <p>The app cannot do this itself. In the <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase console</a>, open the project's settings, then <b>Users and permissions</b>, and add the next owner as an <b>Owner</b>. Once they have accepted, they can remove you. Also make them the admin here. The full steps are in <code>HANDOVER.md</code> in the project's code.</p>
     </section>
     </div>
   </main>

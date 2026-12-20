@@ -41,6 +41,17 @@ Everything a cadet holds is due back after graduation. Under **Returns**, staff 
 
 Transactions cannot be edited. **Delete** in the transaction log removes one and reverses its change to the stock; the starting counts from the import cannot be deleted. A copy of each deleted transaction, with who deleted it and when, is kept in the database under `deleted`, visible in the Firebase console. If an item has been recounted since the transaction you delete, check its count. Camera scanning reads Code 39 labels and needs `https` or `localhost`.
 
+## Roles
+
+There is one **admin** and any number of **staff**. Staff log transactions, including recounts, and can read everything else. The admin can also add, change and delete items, cadets, requirements and return settings, edit notes, delete transactions, and manage the staff list under **Staff**. `firestore.rules` enforces this.
+
+- **Invite:** only an invited email address gets access. The admin enters a name and email, and the person gets an email to set a password. This needs sign-up turned on in Firebase (Authentication, Settings, User actions, **Enable create**). Signing up alone gives no access.
+- **Remove:** takes away all access at once. The unused login stays until deleted under Authentication in the Firebase console, because the free plan has no server code that could delete it.
+- **Make admin:** hands the role to someone else; you become staff.
+- **First admin:** in the Firebase console, open Firestore, `staff`, your own entry, and add the field `role` with the value `admin`.
+
+Passing the whole project on is described in [HANDOVER.md](HANDOVER.md).
+
 ## Firebase
 
 The app uses the `uniform-room` Firebase project for sign-in (email and password, with sign-up turned off) and its database. `firestore.rules` decides who can read and write.

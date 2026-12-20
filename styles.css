@@ -18,6 +18,12 @@ th { position: sticky; top: 0; background: #f3f5f8; }
 #folders h3 { margin: 1.25rem 0 0.5rem; }
 .needs-count td { background: #fff1d6; }
 [hidden] { display: none !important; }
+body:not(.is-admin) .admin-only { display: none !important; }
+form[inert] input, form[inert] select, form[inert] fieldset { opacity: 0.7; }
+.panel { display: grid; gap: 0.75rem; max-width: 30rem; padding: 1rem; border: 1px solid #dde1e8; border-radius: 0.5rem; }
+.panel label { display: grid; gap: 0.25rem; }
+#invite-form { align-items: end; }
+td button + button { margin-left: 0.25rem; }
 #login { display: grid; gap: 0.75rem; max-width: 20rem; margin: 1rem auto; }
 #login label { display: grid; gap: 0.25rem; }
 #login input, button { font: inherit; padding: 0.4rem 0.8rem; }
