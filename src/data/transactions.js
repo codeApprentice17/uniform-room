@@ -3,6 +3,8 @@
 export const TYPES = {
   issue: { label: "Issue", cadet: "required", onHand: -1, unserviceable: 0, held: 1 },
   return: { label: "Return", cadet: "required", onHand: 1, unserviceable: 0, held: -1 },
+  // Something handed out before the app was used: the cadet has it, and the stock count already allows for it
+  existing: { label: "Already has", cadet: "required", onHand: 0, unserviceable: 0, held: 1 },
   receive: { label: "Receive shipment", cadet: "none", onHand: 1, unserviceable: 0, held: 0 },
   // As in the workbook, unserviceable items are counted apart and leave the usable count alone
   unserviceable: { label: "Unserviceable", cadet: "optional", onHand: 0, unserviceable: 1, held: -1 }

@@ -38,7 +38,7 @@ service cloud.firestore {
         || (isStaff()
           && request.resource.data.by == request.auth.uid
           && request.resource.data.at == request.time
-          && request.resource.data.type in ['issue', 'return', 'receive', 'unserviceable']
+          && request.resource.data.type in ['issue', 'return', 'existing', 'receive', 'unserviceable']
           && request.resource.data.quantity is int
           && request.resource.data.quantity > 0);
       allow update: if settingUp();

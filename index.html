@@ -71,6 +71,7 @@
         <legend>What are you doing?</legend>
           <label><input type="radio" name="type" value="issue"> Issue</label>
           <label><input type="radio" name="type" value="return"> Return</label>
+          <label><input type="radio" name="type" value="existing"> Already has</label>
           <label><input type="radio" name="type" value="receive"> Receive shipment</label>
           <label><input type="radio" name="type" value="unserviceable"> Unserviceable</label>
       </fieldset>
@@ -143,6 +144,7 @@
         <div>
           <p>What cadets should have. Each cadet's page shows what they still need.</p>
           <button type="button" id="requirement-new">New requirement</button>
+          <button type="button" id="requirement-samples">Add sample requirements</button>
           <table>
             <thead><tr><th>Requirement</th><th>Quantity</th><th>Who</th></tr></thead>
             <tbody id="requirement-rows"></tbody>

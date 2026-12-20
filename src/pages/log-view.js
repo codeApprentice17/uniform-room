@@ -77,12 +77,12 @@ export function createLogView(backend) {
       const left = found.onHand + TYPES[type].onHand * quantity;
       return element("li", {},
         element("span", {}, `${found.name} (${item})`,
-          element("small", { textContent: left < 0 ? " Count shows too few; it will need a recount." : "" })),
+          element("small", { textContent: TYPES[type].onHand && left < 0 ? " Count shows too few; it will need a recount." : "" })),
         stepper(item, found.name, quantity));
     }));
     showAdded();
     const total = lines.reduce((sum, line) => sum + line.quantity, 0);
-    $("save").textContent = total ? `Save ${TYPES[type].label.toLowerCase()}: ${total} item${total === 1 ? "" : "s"}` : "Save";
+    $("save").textContent = total ? `${type === "existing" ? "Record as already had" : `Save ${TYPES[type].label.toLowerCase()}`}: ${total} item${total === 1 ? "" : "s"}` : "Save";
     $("save").disabled = saving || total === 0;
   }
 
