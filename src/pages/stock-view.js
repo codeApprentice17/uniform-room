@@ -1,3 +1,4 @@
+import { folderTree, groupOf } from "../data/folders.js";
 import { importWorkbook } from "../data/import.js";
 import { filterStock, status } from "../data/stock.js";
 import { $, element } from "../ui/dom.js";
@@ -5,13 +6,42 @@ import { $, element } from "../ui/dom.js";
 export function createStockView(backend, say) {
   let list = [];
   let setUp = true;
+  // The folder that is open, or "" for the list of folders
+  let open = "";
+
+  function showFolders() {
+    $("folders").replaceChildren(...folderTree(list).map((group) => element("section", {},
+      element("h3", { textContent: group.name }),
+      element("div", { className: "folder-list" }, ...group.folders.map(({ name, count, needsCount }) => {
+        const button = element("button", { type: "button" },
+          element("b", { textContent: name }),
+          element("small", { textContent: `${count} item${count === 1 ? "" : "s"}` +
+            (needsCount ? `, ${needsCount} to recount` : "") }));
+        button.addEventListener("click", () => {
+          open = name;
+          show();
+        });
+        return button;
+      })))));
+  }
 
   function show() {
-    const found = filterStock(list, {
-      search: $("search").value,
-      category: $("category").value,
-      state: $("state").value
-    });
+    const search = $("search").value;
+    const state = $("state").value;
+    // A search or a status looks through the folders, so the items are listed
+    const listed = Boolean(open || search.trim() || state);
+    $("folders").hidden = listed;
+    $("stock-table").hidden = !listed;
+    // Searching covers everything, whichever folder is open
+    const category = search.trim() ? "" : open;
+    $("crumbs").hidden = !listed;
+    $("crumb").textContent = category ? `› ${groupOf(category)} › ${category}` : "› Search results";
+    if (!listed) {
+      showFolders();
+      $("count").textContent = `${list.length} items in ${new Set(list.map((item) => item.category)).size} folders`;
+      return;
+    }
+    const found = filterStock(list, { search, category, state });
     $("rows").replaceChildren(...found.map((item) => {
       const cells = [item.code, item.name, item.category, item.onHand, item.unserviceable, status(item)];
       const row = element("tr", {}, ...cells.map((value) => element("td", { textContent: value })));
@@ -22,15 +52,32 @@ export function createStockView(backend, say) {
   }
 
   function refresh() {
+    // Stock saved before folders is set up but not yet in them
+    const unmoved = setUp && list.length === 0;
     $("setup").hidden = setUp;
     $("stock").hidden = list.length === 0;
-    $("empty").hidden = list.length > 0 || !setUp;
-    const chosen = $("category").value;
-    const categories = [...new Set(list.map((item) => item.category))];
-    $("category").replaceChildren(new Option("All categories", ""), ...categories.map((name) => new Option(name)));
-    $("category").value = chosen;
+    $("move").hidden = !unmoved;
     show();
   }
+
+  $("all-folders").addEventListener("click", () => {
+    open = "";
+    $("search").value = $("state").value = "";
+    show();
+  });
+
+  $("move-button").addEventListener("click", async () => {
+    $("move-button").disabled = true;
+    say("Moving the stock. Keep this page open…");
+    try {
+      await backend.moveToFolders();
+      say("The stock is now in folders.");
+    } catch (error) {
+      console.warn(error);
+      say("Could not move the stock. Nothing was changed. Check your connection and try again.");
+    }
+    $("move-button").disabled = false;
+  });
 
   $("file").addEventListener("change", async () => {
     const [file] = $("file").files;
@@ -53,7 +100,7 @@ export function createStockView(backend, say) {
     }
   });
 
-  for (const id of ["search", "category", "state"]) $(id).addEventListener("input", show);
+  for (const id of ["search", "state"]) $(id).addEventListener("input", show);
   // The next scan replaces the last one
   $("search").addEventListener("keydown", (event) => {
     if (event.key === "Enter") event.target.select();
@@ -61,6 +108,11 @@ export function createStockView(backend, say) {
 
   return {
     setItems(items) {
+      // Signing out empties the list, and the next person starts at the folders
+      if (items.length === 0) {
+        open = "";
+        $("search").value = $("state").value = "";
+      }
       list = items;
       refresh();
     },

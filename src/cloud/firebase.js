@@ -1,5 +1,6 @@
 // Everything that talks to Firebase
-import { importBatches } from "../data/records.js";
+import { folderId, itemsIn } from "../data/folders.js";
+import { folderWrites, importBatches } from "../data/records.js";
 import { records } from "../data/transactions.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -14,6 +15,19 @@ export async function firebaseBackend() {
 
   // The signed-in person's name on the staff list, saved with what they record
   let staffName = "";
+
+  // Which folder each barcode is in, learned from the stock as it arrives
+  let folderOf = new Map();
+
+  // Writes { path, data } records all at once, marked with who and when
+  const commit = (writes) => {
+    const batch = store.writeBatch(database);
+    const by = session.currentUser.uid;
+    for (const { path, data } of writes) {
+      batch.set(store.doc(database, ...path), { ...data, by, at: store.serverTimestamp() });
+    }
+    return batch.commit();
+  };
 
   const history = ({ from, before }, ...more) => store.query(
     store.collection(database, "movements"),
@@ -42,10 +56,20 @@ export async function firebaseBackend() {
       store.onSnapshot(store.doc(database, "meta", "setup"), (snapshot) => callback(snapshot.exists()), onError),
     watchItems: (callback, onError) =>
       store.onSnapshot(
-        store.query(store.collection(database, "items"), store.orderBy("order")),
-        (snapshot) => callback(snapshot.docs.map((doc) => doc.data())),
+        store.collection(database, "folders"),
+        (snapshot) => {
+          const items = itemsIn(snapshot.docs.map((doc) => doc.data()));
+          folderOf = new Map(items.map((item) => [item.code, folderId(item.category)]));
+          callback(items);
+        },
         onError
       ),
+    // Once, for stock saved as one record for each item. The security rules no longer let those
+    // records change, so nothing can be saved to them while they are copied. They are left in place.
+    async moveToFolders() {
+      const found = await store.getDocsFromServer(store.collection(database, "items"));
+      await commit(folderWrites(found.docs.map((doc) => doc.data())));
+    },
     // Movements newest first, a page at a time. "from" and "before" are dates that bound the range, and
     // "after" is the last record of the page before.
     async historyPage({ from, before, after }, size) {
@@ -74,24 +98,21 @@ export async function firebaseBackend() {
     saveTransaction(transaction) {
       const batch = store.writeBatch(database);
       const by = session.currentUser.uid;
+      // One update for each folder touched, listing the counts that change in it
+      const changes = new Map();
       for (const { movement, change } of records(transaction)) {
         batch.set(store.doc(store.collection(database, "movements")), { ...movement, by, byName: staffName, at: store.serverTimestamp() });
-        batch.update(store.doc(database, "items", movement.item), {
-          onHand: store.increment(change.onHand),
-          unserviceable: store.increment(change.unserviceable)
-        });
+        const folder = folderOf.get(movement.item);
+        if (!changes.has(folder)) changes.set(folder, []);
+        for (const count of ["onHand", "unserviceable"]) {
+          changes.get(folder).push(new store.FieldPath(count, movement.item), store.increment(change[count]));
+        }
       }
+      for (const [folder, fields] of changes) batch.update(store.doc(database, "folders", folder), ...fields);
       return batch.commit();
     },
     async saveImport(inventory) {
-      const by = session.currentUser.uid;
-      for (const writes of importBatches(inventory)) {
-        const batch = store.writeBatch(database);
-        for (const { path, data } of writes) {
-          batch.set(store.doc(database, ...path), { ...data, by, at: store.serverTimestamp() });
-        }
-        await batch.commit();
-      }
+      for (const writes of importBatches(inventory)) await commit(writes);
     }
   };
 }
