@@ -21,3 +21,6 @@ coverage/
 *.ods
 *.numbers
 !sample_cadet_inventory.xlsx
+
+# Firebase
+.firebase/
