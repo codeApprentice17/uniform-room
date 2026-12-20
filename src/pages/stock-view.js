@@ -3,20 +3,25 @@ import { importWorkbook } from "../data/import.js";
 import { filterStock, status } from "../data/stock.js";
 import { $, element } from "../ui/dom.js";
 
+// How a status reads after a number of items
+const wording = (state) => (state === "Needs count" ? "to recount" : state.toLowerCase());
+
 export function createStockView(backend, say) {
   let list = [];
   let setUp = true;
   // The folder that is open, or "" for the list of folders
   let open = "";
 
-  function showFolders() {
-    $("folders").replaceChildren(...folderTree(list).map((group) => element("section", {},
+  // "found" is the items the folders are to hold, and "state" the status they were picked by
+  function showFolders(found, state) {
+    const matching = state ? ` ${wording(state)}` : "";
+    $("folders").replaceChildren(...folderTree(found).map((group) => element("section", {},
       element("h3", { textContent: group.name }),
       element("div", { className: "folder-list" }, ...group.folders.map(({ name, count, needsCount }) => {
         const button = element("button", { type: "button" },
           element("b", { textContent: name }),
           element("small", { textContent: `${count} item${count === 1 ? "" : "s"}` +
-            (needsCount ? `, ${needsCount} to recount` : "") }));
+            (state ? matching : needsCount ? `, ${needsCount} to recount` : "") }));
         button.addEventListener("click", () => {
           open = name;
           show();
@@ -28,8 +33,8 @@ export function createStockView(backend, say) {
   function show() {
     const search = $("search").value;
     const state = $("state").value;
-    // A search or a status looks through the folders, so the items are listed
-    const listed = Boolean(open || search.trim() || state);
+    // Only a search looks through the folders and lists the items. A status keeps the folders.
+    const listed = Boolean(open || search.trim());
     $("folders").hidden = listed;
     $("stock-table").hidden = !listed;
     // Searching covers everything, whichever folder is open
@@ -37,8 +42,11 @@ export function createStockView(backend, say) {
     $("crumbs").hidden = !listed;
     $("crumb").textContent = category ? `› ${groupOf(category)} › ${category}` : "› Search results";
     if (!listed) {
-      showFolders();
-      $("count").textContent = `${list.length} items in ${new Set(list.map((item) => item.category)).size} folders`;
+      const found = filterStock(list, { state });
+      showFolders(found, state);
+      const folders = new Set(found.map((item) => item.category)).size;
+      $("count").textContent = `${found.length} item${found.length === 1 ? "" : "s"}` +
+        `${state ? ` ${wording(state)}` : ""} in ${folders} folder${folders === 1 ? "" : "s"}`;
       return;
     }
     const found = filterStock(list, { search, category, state });
@@ -62,7 +70,8 @@ export function createStockView(backend, say) {
 
   $("all-folders").addEventListener("click", () => {
     open = "";
-    $("search").value = $("state").value = "";
+    // The status stays, so that each folder that has such items can be gone through in turn
+    $("search").value = "";
     show();
   });
 
