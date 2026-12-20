@@ -74,6 +74,7 @@
           <label><input type="radio" name="type" value="existing"> Already has</label>
           <label><input type="radio" name="type" value="receive"> Receive shipment</label>
           <label><input type="radio" name="type" value="unserviceable"> Unserviceable</label>
+          <label><input type="radio" name="type" value="recount"> Recount</label>
       </fieldset>
       <div id="cadet-field">
         <label><span id="cadet-hint">Cadet</span> <input type="search" id="cadet-search" placeholder="Search by name" autocomplete="off"></label>
@@ -95,6 +96,11 @@
       <label>Barcode or item name <input type="text" id="code" autocomplete="off"></label>
       <div id="item-matches" class="matches"></div>
       <ul id="lines"></ul>
+      <div id="recount" hidden>
+        <b id="recount-name"></b>
+        <span id="recount-old"></span>
+        <label>Counted on the shelf <input type="number" id="counted" min="0" step="1" inputmode="numeric"></label>
+      </div>
       <label>Note (optional) <input type="text" id="note" maxlength="200" autocomplete="off" placeholder="For example: size swap"></label>
       <button type="button" id="save" class="primary">Save</button>
     </section>
@@ -133,7 +139,7 @@
       <p id="history-count"></p>
       <div class="table">
         <table class="history">
-          <thead><tr><th>Date</th><th>Cadet</th><th>Barcode</th><th>Item</th><th>Type</th><th>Quantity</th><th>Recorded by</th><th>Note</th></tr></thead>
+          <thead><tr><th>Date</th><th>Cadet</th><th>Barcode</th><th>Item</th><th>Type</th><th>Quantity</th><th>Recorded by</th><th>Note</th><th></th></tr></thead>
           <tbody id="history-rows"></tbody>
         </table>
       </div>

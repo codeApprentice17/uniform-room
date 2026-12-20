@@ -7,8 +7,18 @@ export const TYPES = {
   existing: { label: "Already has", cadet: "required", onHand: 0, unserviceable: 0, held: 1 },
   receive: { label: "Receive shipment", cadet: "none", onHand: 1, unserviceable: 0, held: 0 },
   // As in the workbook, unserviceable items are counted apart and leave the usable count alone
-  unserviceable: { label: "Unserviceable", cadet: "optional", onHand: 0, unserviceable: 1, held: -1 }
+  unserviceable: { label: "Unserviceable", cadet: "optional", onHand: 0, unserviceable: 1, held: -1 },
+  // A count of what is on the shelf. Its quantity is how far it moved the stock, so it can be below zero.
+  recount: { label: "Recount", cadet: "none", onHand: 1, unserviceable: 0, held: 0 }
 };
+
+export const recountNote = (from, to) => `Recount: old ${from}, new ${to}`;
+
+// What deleting a movement does to the counts: the opposite of what saving it did
+export function reversal({ type, quantity }) {
+  const { onHand, unserviceable } = TYPES[type];
+  return { onHand: 0 - onHand * quantity, unserviceable: 0 - unserviceable * quantity };
+}
 
 // The most items one save may hold, which keeps it within one batched write
 export const MAX_LINES = 200;

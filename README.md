@@ -35,7 +35,9 @@ A note can be saved with any transaction. On a computer, **Transaction log** lis
 
 Under **Requirements**, staff define what cadets should have: a name, how many, the categories that satisfy it (tick both the men's and women's where either will do), and which branches and AS levels it applies to. A name filter narrows mixed categories, for example `belt`. **Add sample requirements** creates one for every AS level and branch to edit or delete; a sample counts for nothing until a category is chosen for it. Set each cadet's **AS level** under **Cadets**, where the page lists what they have and still need. Only what is recorded in the app counts. For items handed out before it, choose **Already has** under **Log items**: the cadet is recorded as holding them and the stock counts do not change.
 
-History cannot be edited. Put a mistake right with the opposite transaction. Camera scanning reads Code 39 labels and needs `https` or `localhost`.
+**Recount** under **Log items** sets one item's stock to what is on the shelf. The note is filled in with the old and new counts.
+
+Transactions cannot be edited. **Delete** in the transaction log removes one and reverses its change to the stock; the starting counts from the import cannot be deleted. A copy of each deleted transaction, with who deleted it and when, is kept in the database under `deleted`, visible in the Firebase console. If an item has been recounted since the transaction you delete, check its count. Camera scanning reads Code 39 labels and needs `https` or `localhost`.
 
 ## Firebase
 

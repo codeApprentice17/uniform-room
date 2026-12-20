@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dayRange, filterHistory, historyRows } from "../src/data/history.js";
-import { records } from "../src/data/transactions.js";
+import { recountNote, records, reversal } from "../src/data/transactions.js";
 
 const rows = historyRows([
   { id: "a1", item: "BLU 1", type: "issue", quantity: 2, cadet: "c1", byName: "Sam", note: "Size swap", at: new Date(2027, 0, 5, 23, 30) },
@@ -32,4 +32,17 @@ test("a note is saved on each movement only when there is one", () => {
 test("a day range runs from the start of the first day to the end of the last", () => {
   assert.deepEqual(dayRange({ from: "2027-01-31", to: "2027-01-31" }), { from: new Date(2027, 0, 31), before: new Date(2027, 1, 1) });
   assert.deepEqual(dayRange({}), { from: null, before: null });
+});
+
+test("deleting a transaction does the opposite of saving it", () => {
+  for (const type of ["issue", "return", "existing", "receive", "unserviceable", "recount"]) {
+    const [{ movement, change }] = records({ type, cadet: "c1", lines: [{ item: "A", quantity: 2 }] });
+    assert.equal(change.onHand + reversal(movement).onHand, 0, type);
+    assert.equal(change.unserviceable + reversal(movement).unserviceable, 0, type);
+  }
+  assert.deepEqual(reversal({ type: "recount", quantity: -3 }), { onHand: 3, unserviceable: 0 });
+});
+
+test("a recount's note gives the old and new counts", () => {
+  assert.equal(recountNote(-2, 4), "Recount: old -2, new 4");
 });

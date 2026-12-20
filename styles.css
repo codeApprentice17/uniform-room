@@ -39,6 +39,8 @@ video { width: 100%; max-height: 40vh; object-fit: cover; background: #000; }
 .quantity input { width: 4rem; text-align: center; font: inherit; min-height: 2.5rem; box-sizing: border-box; }
 #added { display: grid; gap: 0.35rem; padding: 0.75rem; background: #e6f4ea; border: 2px solid #1e7b3a; border-radius: 0.5rem; }
 #log-message:empty { display: none; }
+#recount { display: grid; gap: 0.35rem; }
+#counted { font: inherit; padding: 0.6rem; }
 .quantity button { min-width: 2.5rem; min-height: 2.5rem; }
 .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
 #cadet-form, #requirement-form { display: grid; gap: 0.75rem; }
