@@ -27,6 +27,8 @@ Choose **Log items**, what you are doing and, for an issue or return, the cadet.
 | Receive shipment | Up | | |
 | Unserviceable | | Up | Removed, if a cadet is chosen |
 
+A note can be saved with any transaction. On a computer, **Transaction log** lists them, newest first, with search and filters for type and date. It reads 50 records at a time, with **Load older** for more. A date range is looked up in the database; search and type cover only the records loaded. It shows transactions recorded in the app; the workbook's past ones are not imported. **Recorded by** is the `name` on the staff list.
+
 History cannot be edited. Put a mistake right with the opposite transaction. Camera scanning reads Code 39 labels and needs `https` or `localhost`.
 
 ## Firebase

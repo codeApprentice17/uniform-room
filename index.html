@@ -34,6 +34,7 @@
       <button type="button" data-tab="stock-tab">Stock</button>
       <button type="button" data-tab="log-tab">Log items</button>
       <button type="button" data-tab="cadets-tab">Cadets</button>
+      <button type="button" data-tab="history-tab">Transaction log</button>
     </nav>
     <div id="stock-tab">
     <p id="setup" hidden><label>First-time setup: import the barcode workbook (.xlsx) <input type="file" id="file" accept=".xlsx"></label></p>
@@ -90,6 +91,7 @@
       <label>Barcode or item name <input type="text" id="code" autocomplete="off"></label>
       <div id="item-matches" class="matches"></div>
       <ul id="lines"></ul>
+      <label>Note (optional) <input type="text" id="note" maxlength="200" autocomplete="off" placeholder="For example: size swap"></label>
       <button type="button" id="save" class="primary">Save</button>
     </section>
     <section id="cadets-tab" hidden>
@@ -113,6 +115,23 @@
           <div id="held-section"><h3>Issued to this cadet</h3><ul id="held"></ul></div>
         </form>
       </div>
+    </section>
+    <section id="history-tab" hidden>
+      <div class="filters">
+        <label>Search <input type="search" id="history-search" placeholder="Cadet, item, barcode or note" autocomplete="off"></label>
+        <label>Type <select id="history-type"></select></label>
+        <label>From <input type="date" id="history-from"></label>
+        <label>To <input type="date" id="history-to"></label>
+      </div>
+      <p id="history-message" role="status"></p>
+      <p id="history-count"></p>
+      <div class="table">
+        <table class="history">
+          <thead><tr><th>Date</th><th>Cadet</th><th>Barcode</th><th>Item</th><th>Type</th><th>Quantity</th><th>Recorded by</th><th>Note</th></tr></thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+      <p><button type="button" id="history-older" hidden>Load older</button></p>
     </section>
     </div>
   </main>

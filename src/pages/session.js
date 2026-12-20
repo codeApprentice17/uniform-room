@@ -1,6 +1,7 @@
 // Sign-in, the tabs, and passing the shared data to each view
 import { $ } from "../ui/dom.js";
 import { createCadetsView } from "./cadets-view.js";
+import { createHistoryView } from "./history-view.js";
 import { createLogView } from "./log-view.js";
 import { createStockView } from "./stock-view.js";
 
@@ -11,7 +12,7 @@ const SIGN_IN_ERRORS = {
   "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again."
 };
 
-const TABS = ["stock-tab", "log-tab", "cadets-tab"];
+const TABS = ["stock-tab", "log-tab", "cadets-tab", "history-tab"];
 
 // backend is what firebaseBackend() returns
 export function startSession(backend) {
@@ -19,6 +20,7 @@ export function startSession(backend) {
   const stock = createStockView(backend, say);
   const log = createLogView(backend);
   const cadetsView = createCadetsView(backend);
+  const history = createHistoryView(backend);
   // A phone is for logging only, held either way up. The same test is in styles.css.
   const phone = window.matchMedia("(max-width: 700px), (pointer: coarse) and (max-height: 500px)");
   let tab = "stock-tab";
@@ -33,6 +35,7 @@ export function startSession(backend) {
       link.setAttribute("aria-current", link.dataset.tab === open ? "page" : "false");
     }
     if (open !== "log-tab") log.leave();
+    if (open === "history-tab" && !$("app").hidden) history.open();
   }
   for (const link of document.querySelectorAll("nav button")) {
     link.addEventListener("click", () => {
@@ -58,6 +61,9 @@ export function startSession(backend) {
     cadetsView.setItems([]);
     cadetsView.setCadets([]);
     cadetsView.reset();
+    history.setItems([]);
+    history.setCadets([]);
+    history.reset();
   }
 
   async function handleUser(user) {
@@ -92,10 +98,12 @@ export function startSession(backend) {
         stock.setItems(items);
         log.setItems(items);
         cadetsView.setItems(items);
+        history.setItems(items);
       }, failed),
       backend.watchCadets((cadets) => {
         log.setCadets(cadets);
         cadetsView.setCadets(cadets);
+        history.setCadets(cadets);
       }, failed)
     ];
   }
