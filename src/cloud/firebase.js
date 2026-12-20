@@ -12,12 +12,32 @@ export async function firebaseBackend() {
   // Nothing is cached on disk, so signing out leaves no data on a shared computer
   const database = store.getFirestore(firebase);
 
+  // The signed-in person's name on the staff list, saved with what they record
+  let staffName = "";
+
+  const history = ({ from, before }, ...more) => store.query(
+    store.collection(database, "movements"),
+    ...(from ? [store.where("at", ">=", from)] : []),
+    ...(before ? [store.where("at", "<", before)] : []),
+    store.orderBy("at", "desc"),
+    ...more
+  );
+  const toRecord = (doc) => {
+    // A save that has not reached the server yet has no time, so this device's is shown
+    const data = doc.data({ serverTimestamps: "estimate" });
+    return { ...data, id: doc.id, at: data.at.toDate(), cursor: doc };
+  };
+
   return {
     onUser: (callback) => auth.onAuthStateChanged(session, callback),
     signIn: (email, password) => auth.signInWithEmailAndPassword(session, email, password),
     resetPassword: (email) => auth.sendPasswordResetEmail(session, email),
     signOut: () => auth.signOut(session),
-    isStaff: async (uid) => (await store.getDoc(store.doc(database, "staff", uid))).exists(),
+    async isStaff(uid) {
+      const entry = await store.getDoc(store.doc(database, "staff", uid));
+      staffName = String(entry.data()?.name ?? "");
+      return entry.exists();
+    },
     watchSetUp: (callback, onError) =>
       store.onSnapshot(store.doc(database, "meta", "setup"), (snapshot) => callback(snapshot.exists()), onError),
     watchItems: (callback, onError) =>
@@ -26,6 +46,18 @@ export async function firebaseBackend() {
         (snapshot) => callback(snapshot.docs.map((doc) => doc.data())),
         onError
       ),
+    // Movements newest first, a page at a time. "from" and "before" are dates that bound the range, and
+    // "after" is the last record of the page before.
+    async historyPage({ from, before, after }, size) {
+      const next = after ? [store.startAfter(after.cursor)] : [];
+      const found = await store.getDocs(history({ from, before }, ...next, store.limit(size)));
+      return found.docs.map(toRecord);
+    },
+    // Follows what is added after "newest", without reading the older records again
+    watchNewer({ from, before, newest }, callback, onError) {
+      const upTo = newest ? [store.endBefore(newest.cursor)] : [];
+      return store.onSnapshot(history({ from, before }, ...upTo), (snapshot) => callback(snapshot.docs.map(toRecord)), onError);
+    },
     watchCadets: (callback, onError) =>
       store.onSnapshot(
         store.collection(database, "cadets"),
@@ -43,7 +75,7 @@ export async function firebaseBackend() {
       const batch = store.writeBatch(database);
       const by = session.currentUser.uid;
       for (const { movement, change } of records(transaction)) {
-        batch.set(store.doc(store.collection(database, "movements")), { ...movement, by, at: store.serverTimestamp() });
+        batch.set(store.doc(store.collection(database, "movements")), { ...movement, by, byName: staffName, at: store.serverTimestamp() });
         batch.update(store.doc(database, "items", movement.item), {
           onHand: store.increment(change.onHand),
           unserviceable: store.increment(change.unserviceable)
