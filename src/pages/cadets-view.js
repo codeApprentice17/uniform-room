@@ -1,8 +1,10 @@
+import { planCadets, shortfall } from "../data/bulk.js";
 import { BRANCHES, cadetProblem, findCadets, SIZES } from "../data/cadets.js";
 import { LEVELS, needs, ready } from "../data/requirements.js";
 import { DEFAULT_TIMELINE, dueDate, dueStatus, owed } from "../data/returns.js";
 import { findByCode, holdings } from "../data/transactions.js";
 import { $, element } from "../ui/dom.js";
+import { importFile } from "../ui/import-file.js";
 
 export function createCadetsView(backend) {
   let cadets = [];
@@ -12,6 +14,8 @@ export function createCadetsView(backend) {
   let editing = null;
   // What the open cadet holds, once loaded
   let held = null;
+  // What each cadet holds, for the roster, read only when asked for; null until then
+  let roster = null;
   // Counts which cadet is open, so that a slow answer about another is ignored
   let turn = 0;
 
@@ -26,8 +30,13 @@ export function createCadetsView(backend) {
     $("cadet-rows").replaceChildren(...findCadets(cadets, $("cadet-filter").value).map((cadet) => {
       const open = element("button", { type: "button", textContent: cadet.name });
       open.addEventListener("click", () => edit(cadet));
+      const sizes = SIZES.filter((size) => cadet.sizes?.[size]).map((size) => `${size} ${cadet.sizes[size]}`).join("; ");
+      const holds = roster?.get(cadet.id);
+      const holding = !holds ? "Not shown"
+        : holds.map(({ item, quantity }) => `${quantity} × ${findByCode(items, item)?.name ?? item}`).join("; ") || "Nothing";
+      const cells = [cadet.classYear || "", cadet.branch, cadet.asLevel ?? "", sizes, holding];
       return element("tr", {}, element("td", { textContent: cadet.studentId ?? "Missing" }), element("td", {}, open),
-        element("td", { textContent: cadet.classYear }), element("td", { textContent: cadet.branch }));
+        ...cells.map((value) => element("td", { textContent: value })));
     }));
   }
 
@@ -143,6 +152,41 @@ export function createCadetsView(backend) {
     }
   });
 
+  // Reading what everyone holds costs a database read for each of their transactions
+  async function showHoldings() {
+    $("holdings-button").disabled = true;
+    try {
+      const found = await Promise.all(cadets.map(async (cadet) =>
+        [cadet.id, holdings(await backend.cadetMovements(cadet.id))]));
+      roster = new Map(found);
+      show();
+    } catch (error) {
+      console.warn(error);
+      report("Could not load what cadets hold. Check your connection and try again.");
+    }
+    $("holdings-button").disabled = false;
+  }
+  $("holdings-button").addEventListener("click", showHoldings);
+
+  const clearImport = importFile("cadet-import", {
+    plan: (text) => planCadets(text, cadets, items),
+    describe: ({ added, updated }) => `Import cadets? ${added} new and ${updated} already listed. ` +
+      "Holdings in the file are recorded as Already has, which leaves stock counts alone.",
+    async save({ changes, added, updated }) {
+      let recorded = 0;
+      for (const { cadet, previous, holdings: wanted } of changes) {
+        await backend.saveCadet(cadet, previous);
+        if (!wanted.length) continue;
+        const lines = shortfall(wanted, holdings(await backend.cadetMovements(cadet.studentId)));
+        if (!lines.length) continue;
+        await backend.saveTransaction({ type: "existing", cadet: cadet.studentId, note: "Bulk import", lines });
+        recorded += lines.reduce((sum, line) => sum + line.quantity, 0);
+      }
+      if (roster) await showHoldings();
+      return `Imported: ${added} new and ${updated} already listed. Items recorded as held: ${recorded}.`;
+    }
+  });
+
   $("cadet-new").addEventListener("click", () => edit(null));
   $("cadet-filter").addEventListener("input", show);
 
@@ -164,6 +208,10 @@ export function createCadetsView(backend) {
       cadets = next;
       show();
     },
-    reset: () => edit(null)
+    reset() {
+      roster = null;
+      clearImport();
+      return edit(null);
+    }
   };
 }
