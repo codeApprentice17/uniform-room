@@ -1,6 +1,6 @@
 import { BRANCHES } from "../data/cadets.js";
 import { folderTree } from "../data/folders.js";
-import { audience, counts, LEVELS, problem } from "../data/requirements.js";
+import { audience, counts, LEVELS, problem, ready, samples } from "../data/requirements.js";
 import { $, element } from "../ui/dom.js";
 
 export function createRequirementsView(backend) {
@@ -61,9 +61,11 @@ export function createRequirementsView(backend) {
       const open = element("button", { type: "button", textContent: requirement.name });
       open.addEventListener("click", () => edit(requirement));
       return element("tr", {}, element("td", {}, open),
-        element("td", { textContent: requirement.quantity }), element("td", { textContent: audience(requirement) }));
+        element("td", { textContent: requirement.quantity }), element("td", { textContent: audience(requirement) + (ready(requirement) ? "" : " (no category chosen yet)") }));
     }));
     $("requirement-none").hidden = requirements.length > 0;
+    // Offered until there are samples, so that pressing it cannot undo anyone's edits
+    $("requirement-samples").hidden = requirements.some((requirement) => requirement.id.startsWith("sample-"));
   }
 
   function edit(requirement) {
@@ -106,6 +108,16 @@ export function createRequirementsView(backend) {
     } catch (error) {
       console.warn(error);
       report("Could not delete. Check your connection and try again.");
+    }
+  });
+
+  $("requirement-samples").addEventListener("click", async () => {
+    try {
+      await backend.addRequirements(samples(BRANCHES));
+      report("Added the samples. Open each one to choose what counts, or delete it.");
+    } catch (error) {
+      console.warn(error);
+      report("Could not add the samples. Check your connection and try again.");
     }
   });
 

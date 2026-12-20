@@ -14,6 +14,22 @@ export const counts = ({ categories, match }, item) =>
 export const audience = ({ branches, levels }) =>
   `${branches.join(", ") || "All branches"}; ${levels.join(", ") || "all AS levels"}`;
 
+// Starting points for staff to edit: one for each AS level and branch. They name no category, because
+// what each one should count is for staff to choose.
+export const samples = (branches) =>
+  LEVELS.flatMap((level) => branches.map((branch) => ({
+    id: `sample-${level}-${branch}`.toLowerCase().replaceAll(" ", "-"),
+    name: `${level} ${branch} (sample)`,
+    quantity: 1,
+    categories: [],
+    match: "",
+    branches: [branch],
+    levels: [level]
+  })));
+
+// One with no category yet cannot be met, so it is not held against anyone
+export const ready = (requirement) => requirement.categories.length > 0;
+
 export function problem({ name, quantity, categories }) {
   if (!name) return "Name the requirement.";
   if (!Number.isInteger(quantity) || quantity < 1) return "Enter how many are needed, as a whole number.";
@@ -25,7 +41,7 @@ export function problem({ name, quantity, categories }) {
 export function needs({ requirements, cadet, held, items }) {
   const byCode = new Map(items.map((item) => [item.code, item]));
   return requirements
-    .filter((requirement) => appliesTo(requirement, cadet))
+    .filter((requirement) => ready(requirement) && appliesTo(requirement, cadet))
     .map((requirement) => {
       const has = held.reduce((sum, { item, quantity }) => {
         const found = byCode.get(item);

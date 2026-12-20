@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { appliesTo, needs, problem } from "../src/data/requirements.js";
+import { appliesTo, LEVELS, needs, problem, samples } from "../src/data/requirements.js";
 
 const requirement = (name, rest) => ({ name, quantity: 1, categories: [], match: "", branches: [], levels: [], ...rest });
 const items = [
@@ -40,4 +40,13 @@ test("asks for a name, a whole number and a category", () => {
   assert.match(problem(requirement("Coat", { quantity: 0 })), /whole number/);
   assert.match(problem(requirement("Coat")), /category/);
   assert.equal(problem(requirement("Coat", { categories: ["Coats Mens"] })), "");
+});
+
+test("there is a sample for every AS level and branch, held against no one until a category is chosen", () => {
+  const list = samples(["Air Force", "Space Force"]);
+  assert.equal(new Set(list.map((sample) => sample.id)).size, LEVELS.length * 2);
+  const cadet = { branch: "Space Force", asLevel: "AS100" };
+  assert.deepEqual(needs({ requirements: list, cadet, held: [], items }), []);
+  const chosen = list.map((sample) => ({ ...sample, categories: ["Misc."] }));
+  assert.deepEqual(needs({ requirements: chosen, cadet, held: [], items }).map((need) => need.name), ["AS100 Space Force (sample)"]);
 });
