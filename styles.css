@@ -40,7 +40,7 @@ video { width: 100%; max-height: 40vh; object-fit: cover; background: #000; }
 #cadet-form { display: grid; gap: 0.75rem; }
 #sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 /* A phone logs transactions; stock and cadets are managed on a computer */
-@media (max-width: 700px) {
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
   main { padding: 0 0.75rem 2rem; }
   nav { display: none; }
   input, select, button { font-size: 1rem; min-height: 2.75rem; }

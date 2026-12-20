@@ -19,8 +19,8 @@ export function startSession(backend) {
   const stock = createStockView(backend, say);
   const log = createLogView(backend);
   const cadetsView = createCadetsView(backend);
-  // A phone is for logging only
-  const phone = window.matchMedia("(max-width: 700px)");
+  // A phone is for logging only, held either way up. The same test is in styles.css.
+  const phone = window.matchMedia("(max-width: 700px), (pointer: coarse) and (max-height: 500px)");
   let tab = "stock-tab";
   let stopWatching = [];
   // Counts sign-in changes, so that a slow answer about an earlier account is ignored
