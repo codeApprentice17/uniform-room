@@ -35,6 +35,7 @@
       <button type="button" data-tab="log-tab">Log items</button>
       <button type="button" data-tab="cadets-tab">Cadets</button>
       <button type="button" data-tab="history-tab">Transaction log</button>
+      <button type="button" data-tab="requirements-tab">Requirements</button>
     </nav>
     <div id="stock-tab">
     <p id="setup" hidden><label>First-time setup: import the barcode workbook (.xlsx) <input type="file" id="file" accept=".xlsx"></label></p>
@@ -111,10 +112,12 @@
           <label>Name (Last, First) <input id="cadet-name" autocomplete="off"></label>
           <label>Class year <input id="cadet-year" type="number" min="2000" max="2100"></label>
           <label>Branch <select id="cadet-branch"></select></label>
+          <label>AS level <select id="cadet-level"></select></label>
           <fieldset id="sizes"><legend>Sizes</legend></fieldset>
           <button type="submit" class="primary">Save cadet</button>
           <p id="cadet-message" role="status"></p>
-          <div id="held-section"><h3>Issued to this cadet</h3><ul id="held"></ul></div>
+          <div id="held-section"><h3>Issued to this cadet</h3><ul id="held"></ul>
+            <h3>Requirements</h3><ul id="needs"></ul><p id="needs-note"></p></div>
         </form>
       </div>
     </section>
@@ -134,6 +137,32 @@
         </table>
       </div>
       <p><button type="button" id="history-older" hidden>Load older</button></p>
+    </section>
+    <section id="requirements-tab" hidden>
+      <div class="columns">
+        <div>
+          <p>What cadets should have. Each cadet's page shows what they still need.</p>
+          <button type="button" id="requirement-new">New requirement</button>
+          <table>
+            <thead><tr><th>Requirement</th><th>Quantity</th><th>Who</th></tr></thead>
+            <tbody id="requirement-rows"></tbody>
+          </table>
+          <p id="requirement-none">No requirements yet.</p>
+        </div>
+        <form id="requirement-form" novalidate>
+          <h2 id="requirement-title">New requirement</h2>
+          <label>Name <input id="requirement-name" autocomplete="off" placeholder="For example: Service coat"></label>
+          <label>How many each <input id="requirement-quantity" type="number" min="1" step="1"></label>
+          <fieldset id="requirement-branches" class="choices"><legend>Branch (none ticked means all)</legend></fieldset>
+          <fieldset id="requirement-levels" class="choices"><legend>AS level (none ticked means all)</legend></fieldset>
+          <fieldset><legend>Categories that count (tick every one that satisfies it)</legend><div id="requirement-categories"></div></fieldset>
+          <label>Only items whose name includes (optional) <input id="requirement-match" autocomplete="off" placeholder="For example: belt"></label>
+          <p id="requirement-preview"></p>
+          <button type="submit" class="primary">Save requirement</button>
+          <button type="button" id="requirement-delete">Delete</button>
+          <p id="requirement-message" role="status"></p>
+        </form>
+      </div>
     </section>
     </div>
   </main>

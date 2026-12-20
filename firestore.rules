@@ -50,6 +50,9 @@ service cloud.firestore {
       allow read: if isStaff();
       allow create: if isStaff() && !movedToFolders();
     }
+    match /meta/requirements {
+      allow read, create, update: if isStaff();
+    }
     match /meta/setup {
       allow read: if isStaff();
       allow create: if settingUp();

@@ -88,6 +88,19 @@ export async function firebaseBackend() {
         (snapshot) => callback(snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }))),
         onError
       ),
+    // All requirements are in one record, so reading them costs one read. Each is saved by its own
+    // name in that record, so two people editing different ones do not overwrite each other.
+    watchRequirements: (callback, onError) =>
+      store.onSnapshot(
+        store.doc(database, "meta", "requirements"),
+        (snapshot) => callback(Object.entries(snapshot.data()?.list ?? {}).map(([id, entry]) => ({ ...entry, id }))),
+        onError
+      ),
+    saveRequirement: ({ id = crypto.randomUUID(), ...requirement }) =>
+      store.setDoc(store.doc(database, "meta", "requirements"), { list: { [id]: requirement } },
+        { mergeFields: [new store.FieldPath("list", id)] }),
+    deleteRequirement: (id) =>
+      store.updateDoc(store.doc(database, "meta", "requirements"), new store.FieldPath("list", id), store.deleteField()),
     // A cadet without an id is new
     saveCadet: ({ id, ...cadet }) =>
       store.setDoc(id ? store.doc(database, "cadets", id) : store.doc(store.collection(database, "cadets")), cadet),
