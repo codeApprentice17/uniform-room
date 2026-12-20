@@ -14,12 +14,22 @@ service cloud.firestore {
     match /staff/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
     }
+    // Stock, one record for each category
+    function movedToFolders() {
+      return exists(/databases/$(database)/documents/meta/folders);
+    }
+    match /folders/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff() && !movedToFolders();
+      // Only the counts can change, and only for items already in the folder
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['onHand', 'unserviceable'])
+        && request.resource.data.onHand.keys().hasOnly(resource.data.items.keys())
+        && request.resource.data.unserviceable.keys().hasOnly(resource.data.items.keys());
+    }
+    // Stock as it was saved before folders, kept as it was on the day it was moved
     match /items/{code} {
       allow read: if isStaff();
-      allow create: if settingUp();
-      // After setup, only the counts can change
-      allow update: if settingUp()
-        || (isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['onHand', 'unserviceable']));
     }
     // The history is only added to. A mistake is put right with another transaction.
     match /movements/{id} {
@@ -35,6 +45,10 @@ service cloud.firestore {
     }
     match /cadets/{id} {
       allow read, create, update: if isStaff();
+    }
+    match /meta/folders {
+      allow read: if isStaff();
+      allow create: if isStaff() && !movedToFolders();
     }
     match /meta/setup {
       allow read: if isStaff();

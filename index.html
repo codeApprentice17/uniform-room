@@ -38,11 +38,11 @@
     </nav>
     <div id="stock-tab">
     <p id="setup" hidden><label>First-time setup: import the barcode workbook (.xlsx) <input type="file" id="file" accept=".xlsx"></label></p>
-    <p id="empty">No stock yet.</p>
+    <p id="move" hidden>The stock needs moving into folders before it can be shown. This is done once.
+      <button type="button" id="move-button" class="primary">Move stock into folders</button></p>
     <section id="stock" hidden>
       <div class="filters">
         <label>Scan or search <input type="search" id="search" autofocus autocomplete="off"></label>
-        <label>Category <select id="category"></select></label>
         <label>Status
           <select id="state">
             <option value="">All</option>
@@ -52,8 +52,10 @@
           </select>
         </label>
       </div>
+      <p id="crumbs" hidden><button type="button" id="all-folders">All folders</button> <span id="crumb"></span></p>
       <p id="count"></p>
-      <div class="table">
+      <div id="folders"></div>
+      <div class="table" id="stock-table">
       <table>
         <thead>
           <tr><th>Barcode</th><th>Item</th><th>Category</th><th>On hand</th><th>Unserviceable</th><th>Status</th></tr>
