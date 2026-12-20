@@ -2,7 +2,7 @@
 
 An app for managing the inventory of a detachment uniform room.
 
-**Status:** it imports the item list and shows stock. Issuing and returning come next.
+**Status:** staff can view stock, keep cadet records and log transactions. Requirements come next.
 
 ## Run locally
 
@@ -15,6 +15,19 @@ python3 -m http.server 8010 --bind 127.0.0.1
 Open http://localhost:8010 and sign in with a staff account. This uses the live database.
 
 The first time, choose the barcode workbook under **First-time setup**. It saves the items and opening stock for all staff, and can only be done once. Cadet names and notes are not imported. A negative count shows as **Needs count**.
+
+## Logging items
+
+Choose **Log items**, what you are doing and, for an issue or return, the cadet. Scan a label with the phone camera or a USB scanner, or type part of the item's name. The camera reads one label, closes and shows what was added, where the quantity can be changed. Adding the same item again adds one. A phone shows only this screen; stock and cadets are managed on a computer.
+
+| Transaction | On hand | Unserviceable | The cadet's items |
+|---|---|---|---|
+| Issue | Down | | Added |
+| Return | Up | | Removed |
+| Receive shipment | Up | | |
+| Unserviceable | | Up | Removed, if a cadet is chosen |
+
+History cannot be edited. Put a mistake right with the opposite transaction. Camera scanning reads Code 39 labels and needs `https` or `localhost`.
 
 ## Firebase
 

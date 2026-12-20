@@ -16,11 +16,25 @@ service cloud.firestore {
     }
     match /items/{code} {
       allow read: if isStaff();
-      allow create, update: if settingUp();
+      allow create: if settingUp();
+      // After setup, only the counts can change
+      allow update: if settingUp()
+        || (isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['onHand', 'unserviceable']));
     }
+    // The history is only added to. A mistake is put right with another transaction.
     match /movements/{id} {
       allow read: if isStaff();
-      allow create, update: if settingUp();
+      allow create: if settingUp()
+        || (isStaff()
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at == request.time
+          && request.resource.data.type in ['issue', 'return', 'receive', 'unserviceable']
+          && request.resource.data.quantity is int
+          && request.resource.data.quantity > 0);
+      allow update: if settingUp();
+    }
+    match /cadets/{id} {
+      allow read, create, update: if isStaff();
     }
     match /meta/setup {
       allow read: if isStaff();

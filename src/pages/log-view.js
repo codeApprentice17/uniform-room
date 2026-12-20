@@ -1,0 +1,218 @@
+import { cadetLabel, findCadets } from "../data/cadets.js";
+import { filterStock } from "../data/stock.js";
+import { changeQuantity, findByCode, problem, records, TYPES } from "../data/transactions.js";
+import { $, element } from "../ui/dom.js";
+import { startScanner } from "../ui/scanner.js";
+
+export function createLogView(backend) {
+  let items = [];
+  let cadets = [];
+  let type = "issue";
+  let cadet = null;
+  let lines = [];
+  // The item added last, which the confirmation shows
+  let last = null;
+  let stopCamera = null;
+  // Counts camera requests, so that one answered after the camera was closed is turned off again
+  let asked = 0;
+  let saving = false;
+
+  const report = (text) => ($("log-message").textContent = text);
+  const button = (text, onClick, label) => {
+    const node = element("button", { type: "button", textContent: text });
+    if (label) node.setAttribute("aria-label", label);
+    node.addEventListener("click", onClick);
+    return node;
+  };
+
+  // Sets how many of one item the transaction holds. None takes it off.
+  function setQuantity(code, quantity) {
+    const now = lines.find((line) => line.item === code)?.quantity ?? 0;
+    lines = changeQuantity(lines, code, quantity - now);
+    show();
+  }
+
+  // − [number] +, where the number can also be typed
+  function stepper(code, name, quantity) {
+    const input = element("input", { type: "number", min: "0", step: "1", inputMode: "numeric", value: quantity });
+    input.setAttribute("aria-label", `Quantity of ${name}`);
+    input.addEventListener("change", () => {
+      const typed = Number(input.value);
+      // Anything but a whole number puts the old quantity back
+      setQuantity(code, input.value !== "" && Number.isInteger(typed) && typed >= 0 ? typed : quantity);
+    });
+    return element("span", { className: "quantity" },
+      button("−", () => setQuantity(code, quantity - 1), `One less ${name}`),
+      input,
+      button("+", () => setQuantity(code, quantity + 1), `One more ${name}`));
+  }
+
+  function showAdded() {
+    const line = lines.find((entry) => entry.item === last);
+    $("added").hidden = !line;
+    $("scan").textContent = line ? "Scan next item" : "Scan with camera";
+    if (!line) return;
+    const { name } = findByCode(items, last);
+    $("added-name").textContent = `${name} (${last})`;
+    $("added-quantity").replaceChildren(stepper(last, name, line.quantity));
+  }
+
+  function show() {
+    for (const input of document.querySelectorAll('input[name="type"]')) input.checked = input.value === type;
+    const needs = TYPES[type].cadet;
+    $("cadet-field").hidden = needs === "none";
+    $("cadet-hint").textContent = needs === "optional" ? "Cadet (if one handed it in)" : "Cadet";
+    $("chosen").hidden = !cadet;
+    $("cadet-search").hidden = Boolean(cadet);
+    if (cadet) $("chosen-name").textContent = cadetLabel(cadet);
+    const matches = !cadet && $("cadet-search").value.trim() ? findCadets(cadets, $("cadet-search").value).slice(0, 6) : [];
+    $("cadet-matches").replaceChildren(...matches.map((match) => button(cadetLabel(match), () => {
+      cadet = match;
+      $("cadet-search").value = "";
+      show();
+    })));
+
+    $("lines").replaceChildren(...lines.map(({ item, quantity }) => {
+      const found = findByCode(items, item);
+      const left = found.onHand + TYPES[type].onHand * quantity;
+      return element("li", {},
+        element("span", {}, `${found.name} (${item})`,
+          element("small", { textContent: left < 0 ? " Count shows too few; it will need a recount." : "" })),
+        stepper(item, found.name, quantity));
+    }));
+    showAdded();
+    const total = lines.reduce((sum, line) => sum + line.quantity, 0);
+    $("save").textContent = total ? `Save ${TYPES[type].label.toLowerCase()}: ${total} item${total === 1 ? "" : "s"}` : "Save";
+    $("save").disabled = saving || total === 0;
+  }
+
+  function add(code) {
+    const found = findByCode(items, code);
+    if (!found) {
+      report(`No item has the barcode ${code}.`);
+      return false;
+    }
+    lines = changeQuantity(lines, found.code, 1);
+    last = found.code;
+    report("");
+    navigator.vibrate?.(60);
+    show();
+    return true;
+  }
+
+  // Typing part of a name offers the items; a barcode followed by Enter adds it at once
+  function suggest() {
+    const text = $("code").value.trim();
+    const matches = text.length > 1 ? filterStock(items, { search: text }).slice(0, 6) : [];
+    $("item-matches").replaceChildren(...matches.map((item) => button(`${item.name} (${item.code})`, () => {
+      add(item.code);
+      $("code").value = "";
+      suggest();
+    })));
+  }
+
+  function closeCamera() {
+    asked += 1;
+    stopCamera?.();
+    stopCamera = null;
+    $("camera").hidden = true;
+    $("scan").hidden = false;
+  }
+
+  $("scan").addEventListener("click", async () => {
+    closeCamera();
+    const turn = asked;
+    $("camera").hidden = false;
+    $("scan").hidden = true;
+    report("Starting the camera…");
+    try {
+      const scanned = (code) => {
+        closeCamera();
+        if (add(code)) $("added").scrollIntoView({ block: "nearest" });
+      };
+      const stop = await startScanner($("video"), scanned, () => {
+        closeCamera();
+        report("The scanner is not working. Type the barcode instead.");
+      });
+      if (turn !== asked) return stop();
+      stopCamera = stop;
+      report("Point the camera at a label.");
+    } catch (error) {
+      if (turn !== asked) return;
+      closeCamera();
+      report(error?.name === "NotAllowedError"
+        ? "Camera access was not allowed. Type the barcode instead."
+        : "The camera is not available. Type the barcode instead.");
+    }
+  });
+  $("stop").addEventListener("click", closeCamera);
+  // The camera should not stay on behind another app
+  document.addEventListener("visibilitychange", () => document.hidden && closeCamera());
+
+  $("code").addEventListener("input", suggest);
+  $("code").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    if (add($("code").value)) $("code").value = "";
+    else event.target.select();
+    suggest();
+  });
+
+  for (const input of document.querySelectorAll('input[name="type"]')) {
+    input.addEventListener("change", () => {
+      type = input.value;
+      show();
+    });
+  }
+  $("cadet-search").addEventListener("input", show);
+  $("cadet-clear").addEventListener("click", () => {
+    cadet = null;
+    show();
+  });
+
+  $("save").addEventListener("click", async () => {
+    const transaction = { type, cadet: cadet?.id, lines };
+    const wrong = problem(transaction);
+    if (wrong) return report(wrong);
+    closeCamera();
+    saving = true;
+    show();
+    report("Saving…");
+    try {
+      await backend.saveTransaction(transaction);
+      const total = records(transaction).reduce((sum, { movement }) => sum + movement.quantity, 0);
+      report(`Saved: ${TYPES[type].label.toLowerCase()}, ${total} item${total === 1 ? "" : "s"}.`);
+      lines = [];
+      cadet = null;
+      last = null;
+    } catch (error) {
+      console.warn(error);
+      report("Could not save. Nothing was changed. Check your connection and try again.");
+    }
+    saving = false;
+    show();
+  });
+
+  return {
+    setItems(next) {
+      items = next;
+      show();
+    },
+    setCadets(next) {
+      cadets = next;
+      cadet = cadets.find((entry) => entry.id === cadet?.id) ?? null;
+      show();
+    },
+    leave: closeCamera,
+    reset() {
+      closeCamera();
+      lines = [];
+      cadet = null;
+      last = null;
+      type = "issue";
+      $("code").value = $("cadet-search").value = "";
+      suggest();
+      report("");
+    }
+  };
+}
