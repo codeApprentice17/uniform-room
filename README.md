@@ -16,7 +16,7 @@ Open http://localhost:8010 and sign in with a staff account. This uses the live 
 
 The first time, choose the barcode workbook under **First-time setup**. It saves the items and opening stock for all staff, and can only be done once. Cadet names and notes are not imported. A negative count shows as **Needs count**.
 
-The **Stock** screen is laid out as folders: a group such as OCP or Blues, then a category, then its items. Searching or choosing a status looks through all of them. The groups are worked out from the category names (`src/data/folders.js`).
+The **Stock** screen is laid out as folders: a group such as OCP or Blues, then a category, then its items. Choosing a status keeps the folders, showing only those with such items. Searching looks through all of them. The groups are worked out from the category names (`src/data/folders.js`).
 
 Each category is stored as one database record, so opening the app reads about 40 records rather than one for every item. Stock saved before this is moved once, with **Move stock into folders**; the old records are left where they were and can no longer change.
 
