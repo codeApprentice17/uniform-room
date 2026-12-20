@@ -83,6 +83,7 @@ export function createCadetsView(backend) {
     for (const [name, input] of sizes) input.value = cadet?.sizes?.[name] ?? "";
     $("held").replaceChildren();
     $("held-section").hidden = !cadet;
+    $("cadet-delete").hidden = !cadet;
     if (!cadet) return;
     $("held").append(element("li", { textContent: "Loading…" }));
     try {
@@ -120,6 +121,20 @@ export function createCadetsView(backend) {
     } catch (error) {
       console.warn(error);
       report("Could not save. Check your connection and try again.");
+    }
+  });
+
+  $("cadet-delete").addEventListener("click", async () => {
+    const { id, name } = editing;
+    const holds = held?.length ? " They still hold items, which will no longer be tracked." : "";
+    if (!confirm(`Delete ${name}?${holds} Their past transactions stay, without their name.`)) return;
+    try {
+      await backend.deleteCadet(id);
+      await edit(null);
+      report(`Deleted ${name}.`);
+    } catch (error) {
+      console.warn(error);
+      report("Could not delete. Check your connection and try again.");
     }
   });
 

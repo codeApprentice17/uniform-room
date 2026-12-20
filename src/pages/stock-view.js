@@ -2,6 +2,7 @@ import { folderTree, groupOf } from "../data/folders.js";
 import { importWorkbook } from "../data/import.js";
 import { filterStock, status } from "../data/stock.js";
 import { $, element } from "../ui/dom.js";
+import { createItemEditor } from "./item-editor.js";
 
 // How a status reads after a number of items
 const wording = (state) => (state === "Needs count" ? "to recount" : state.toLowerCase());
@@ -9,6 +10,7 @@ const wording = (state) => (state === "Needs count" ? "to recount" : state.toLow
 export function createStockView(backend, say) {
   let list = [];
   let setUp = true;
+  const editor = createItemEditor(backend, say);
   // The folder that is open, or "" for the list of folders
   let open = "";
 
@@ -54,6 +56,10 @@ export function createStockView(backend, say) {
       const cells = [item.code, item.name, item.category, item.onHand, item.unserviceable, status(item)];
       const row = element("tr", {}, ...cells.map((value) => element("td", { textContent: value })));
       row.classList.toggle("needs-count", item.onHand < 0);
+      const change = element("button", { type: "button", textContent: "Edit" });
+      change.setAttribute("aria-label", `Edit ${item.name}`);
+      change.addEventListener("click", () => editor.edit(item));
+      row.append(element("td", { className: "admin-only" }, change));
       return row;
     }));
     $("count").textContent = `${found.length} of ${list.length} items`;
@@ -116,7 +122,9 @@ export function createStockView(backend, say) {
   });
 
   return {
+    closeEditor: editor.close,
     setItems(items) {
+      editor.setItems(items);
       // Signing out empties the list, and the next person starts at the folders
       if (items.length === 0) {
         open = "";
