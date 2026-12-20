@@ -1,6 +1,6 @@
 import { cadetLabel, findCadets } from "../data/cadets.js";
 import { filterStock } from "../data/stock.js";
-import { changeQuantity, findByCode, problem, records, TYPES } from "../data/transactions.js";
+import { changeQuantity, findByCode, problem, recountNote, records, TYPES } from "../data/transactions.js";
 import { $, element } from "../ui/dom.js";
 import { startScanner } from "../ui/scanner.js";
 
@@ -12,6 +12,9 @@ export function createLogView(backend) {
   let lines = [];
   // The item added last, which the confirmation shows
   let last = null;
+  // The item being recounted, and the note last filled in for it
+  let counting = null;
+  let autoNote = "";
   let stopCamera = null;
   // Counts camera requests, so that one answered after the camera was closed is turned off again
   let asked = 0;
@@ -47,8 +50,24 @@ export function createLogView(backend) {
       button("+", () => setQuantity(code, quantity + 1), `One more ${name}`));
   }
 
+  // The number typed, or null until it is a whole number of zero or more
+  const counted = () => (/^\d+$/.test($("counted").value) ? Number($("counted").value) : null);
+
+  function showRecount() {
+    const found = type === "recount" && counting ? findByCode(items, counting) : null;
+    $("recount").hidden = !found;
+    if (found) {
+      $("recount-name").textContent = `${found.name} (${found.code})`;
+      $("recount-old").textContent = `Recorded now: ${found.onHand}`;
+    }
+    // The note says the old and new counts, unless something else has been typed
+    const filled = found && counted() !== null ? recountNote(found.onHand, counted()) : "";
+    if ($("note").value === "" || $("note").value === autoNote) $("note").value = filled;
+    autoNote = filled;
+  }
+
   function showAdded() {
-    const line = lines.find((entry) => entry.item === last);
+    const line = type === "recount" ? null : lines.find((entry) => entry.item === last);
     $("added").hidden = !line;
     $("scan").textContent = line ? "Scan next item" : "Scan with camera";
     if (!line) return;
@@ -80,7 +99,14 @@ export function createLogView(backend) {
           element("small", { textContent: TYPES[type].onHand && left < 0 ? " Count shows too few; it will need a recount." : "" })),
         stepper(item, found.name, quantity));
     }));
+    $("lines").hidden = type === "recount";
     showAdded();
+    showRecount();
+    if (type === "recount") {
+      $("save").textContent = "Save recount";
+      $("save").disabled = saving || !counting || counted() === null;
+      return;
+    }
     const total = lines.reduce((sum, line) => sum + line.quantity, 0);
     $("save").textContent = total ? `${type === "existing" ? "Record as already had" : `Save ${TYPES[type].label.toLowerCase()}`}: ${total} item${total === 1 ? "" : "s"}` : "Save";
     $("save").disabled = saving || total === 0;
@@ -92,8 +118,14 @@ export function createLogView(backend) {
       report(`No item has the barcode ${code}.`);
       return false;
     }
-    lines = changeQuantity(lines, found.code, 1);
-    last = found.code;
+    if (type === "recount") {
+      // A recount is of one item, and scanning it again changes nothing
+      if (counting !== found.code) $("counted").value = "";
+      counting = found.code;
+    } else {
+      lines = changeQuantity(lines, found.code, 1);
+      last = found.code;
+    }
     report("");
     navigator.vibrate?.(60);
     show();
@@ -128,7 +160,7 @@ export function createLogView(backend) {
     try {
       const scanned = (code) => {
         closeCamera();
-        if (add(code)) $("added").scrollIntoView({ block: "nearest" });
+        if (add(code)) $(type === "recount" ? "recount" : "added").scrollIntoView({ block: "nearest" });
       };
       const stop = await startScanner($("video"), scanned, () => {
         closeCamera();
@@ -170,7 +202,34 @@ export function createLogView(backend) {
     show();
   });
 
+  async function saveRecount() {
+    if (!counting || counted() === null) return report("Scan the item and enter how many are on the shelf.");
+    const typed = $("note").value.trim();
+    // A note left as filled in is written by the save itself, from the count it replaces
+    const recount = { item: counting, counted: counted(), note: typed === autoNote ? "" : typed };
+    const { name } = findByCode(items, counting);
+    closeCamera();
+    saving = true;
+    show();
+    report("Saving…");
+    try {
+      await backend.saveRecount(recount);
+      report(`Saved: recount of ${name}, now ${recount.counted}.`);
+      counting = null;
+      autoNote = "";
+      $("counted").value = $("note").value = "";
+    } catch (error) {
+      console.warn(error);
+      report("Could not save. Nothing was changed. Check your connection and try again.");
+    }
+    saving = false;
+    show();
+  }
+
+  $("counted").addEventListener("input", show);
+
   $("save").addEventListener("click", async () => {
+    if (type === "recount") return saveRecount();
     const transaction = { type, cadet: cadet?.id, note: $("note").value, lines };
     const wrong = problem(transaction);
     if (wrong) return report(wrong);
@@ -210,7 +269,10 @@ export function createLogView(backend) {
       lines = [];
       cadet = null;
       last = null;
+      counting = null;
+      autoNote = "";
       type = "issue";
+      $("counted").value = "";
       $("code").value = $("cadet-search").value = $("note").value = "";
       suggest();
       report("");

@@ -24,6 +24,7 @@ export function historyRows(movements, { items, cadets }) {
   const itemNames = new Map(items.map((item) => [item.code, item.name]));
   const cadetNames = new Map(cadets.map((cadet) => [cadet.id, cadet.name]));
   return movements.filter((movement) => !fromImport(movement)).map((movement) => ({
+    record: movement,
     at: movement.at,
     cadet: movement.cadet ? cadetNames.get(movement.cadet) ?? "Unknown cadet" : "",
     code: movement.item,
