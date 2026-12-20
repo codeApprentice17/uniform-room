@@ -36,6 +36,7 @@
       <button type="button" data-tab="cadets-tab">Cadets</button>
       <button type="button" data-tab="history-tab">Transaction log</button>
       <button type="button" data-tab="requirements-tab">Requirements</button>
+      <button type="button" data-tab="returns-tab">Returns</button>
     </nav>
     <div id="stock-tab">
     <p id="setup" hidden><label>First-time setup: import the barcode workbook (.xlsx) <input type="file" id="file" accept=".xlsx"></label></p>
@@ -120,11 +121,13 @@
           <label>Class year <input id="cadet-year" type="number" min="2000" max="2100"></label>
           <label>Branch <select id="cadet-branch"></select></label>
           <label>AS level <select id="cadet-level"></select></label>
+          <label>Leaving before graduation on (leave empty if not) <input type="date" id="cadet-left"></label>
           <fieldset id="sizes"><legend>Sizes</legend></fieldset>
           <button type="submit" class="primary">Save cadet</button>
           <p id="cadet-message" role="status"></p>
           <div id="held-section"><h3>Issued to this cadet</h3><ul id="held"></ul>
-            <h3>Requirements</h3><ul id="needs"></ul><p id="needs-note"></p></div>
+            <h3>Requirements</h3><ul id="needs"></ul><p id="needs-note"></p>
+            <h3>To return</h3><p id="return-date"></p><ul id="to-return"></ul></div>
         </form>
       </div>
     </section>
@@ -163,12 +166,73 @@
           <label>How many each <input id="requirement-quantity" type="number" min="1" step="1"></label>
           <fieldset id="requirement-branches" class="choices"><legend>Branch (none ticked means all)</legend></fieldset>
           <fieldset id="requirement-levels" class="choices"><legend>AS level (none ticked means all)</legend></fieldset>
-          <fieldset><legend>Categories that count (tick every one that satisfies it)</legend><div id="requirement-categories"></div></fieldset>
+          <fieldset><legend>Categories that count (tick every one that satisfies it)</legend><div id="requirement-categories" class="categories"></div></fieldset>
           <label>Only items whose name includes (optional) <input id="requirement-match" autocomplete="off" placeholder="For example: belt"></label>
           <p id="requirement-preview"></p>
           <button type="submit" class="primary">Save requirement</button>
           <button type="button" id="requirement-delete">Delete</button>
           <p id="requirement-message" role="status"></p>
+        </form>
+      </div>
+    </section>
+    <section id="returns-tab" hidden>
+      <h2>Items to return</h2>
+      <div class="filters">
+        <label>Show
+          <select id="due-within">
+            <option value="0">Due now or overdue</option>
+            <option value="30">Due within 30 days</option>
+            <option value="90" selected>Due within 90 days</option>
+            <option value="365">Due within a year</option>
+          </select>
+        </label>
+        <button type="button" id="owed-refresh">Refresh</button>
+      </div>
+      <p id="owed-count" role="status"></p>
+      <div class="table">
+        <table>
+          <thead><tr><th>Cadet</th><th>Class year</th><th>Branch</th><th>To return</th><th>Due</th><th>Status</th></tr></thead>
+          <tbody id="owed-rows"></tbody>
+        </table>
+      </div>
+      <h2>Return dates</h2>
+      <p>Everything a cadet holds is due back after graduation, within the days set here. A cadet marked as leaving before then is counted from the day they leave.</p>
+      <form id="timeline-form" class="filters" novalidate>
+        <label>Graduation month <select id="timeline-month"></select></label>
+        <label>Day <input id="timeline-day" type="number" min="1" max="31"></label>
+        <label>Graduates: days after graduation <input id="timeline-after" type="number" min="0" step="1"></label>
+        <label>Leaving early: days after they leave <input id="timeline-days" type="number" min="0" step="1"></label>
+        <button type="submit">Save dates</button>
+      </form>
+      <p id="timeline-message" role="status"></p>
+      <h2>Exceptions</h2>
+      <div class="columns">
+        <div>
+          <p>Items that do not have to come back.</p>
+          <button type="button" id="rule-new">New exception</button>
+          <table>
+            <thead><tr><th>Exception</th><th>When</th><th>Who</th></tr></thead>
+            <tbody id="rule-rows"></tbody>
+          </table>
+          <p id="rule-none">No exceptions yet.</p>
+        </div>
+        <form id="rule-form" novalidate>
+          <h3 id="rule-title">New exception</h3>
+          <label>Name <input id="rule-name" autocomplete="off" placeholder="For example: PT gear"></label>
+          <label>May be kept
+            <select id="rule-trigger">
+              <option value="any">However the cadet leaves</option>
+              <option value="graduation">Only if they graduate</option>
+              <option value="leaving">Only if they leave early</option>
+            </select>
+          </label>
+          <fieldset id="rule-branches" class="choices"><legend>Branch (none ticked means all)</legend></fieldset>
+          <fieldset id="rule-levels" class="choices"><legend>AS level (none ticked means all)</legend></fieldset>
+          <fieldset><legend>Categories</legend><div id="rule-categories" class="categories"></div></fieldset>
+          <label>Only items whose name includes (optional) <input id="rule-match" autocomplete="off"></label>
+          <button type="submit" class="primary">Save exception</button>
+          <button type="button" id="rule-delete">Delete</button>
+          <p id="rule-message" role="status"></p>
         </form>
       </div>
     </section>

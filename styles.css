@@ -25,7 +25,7 @@ nav { display: flex; gap: 0.5rem; margin: 0.75rem 0; }
 nav button[aria-current="page"], .primary { background: #00205b; color: #fff; border: 1px solid #00205b; }
 button:disabled { opacity: 0.5; }
 #log-tab { display: grid; gap: 0.75rem; max-width: 34rem; margin-top: 0.75rem; }
-#log-tab label, #cadet-form label, #requirement-form > label { display: grid; gap: 0.25rem; }
+#log-tab label, #cadet-form label, #requirement-form > label, #rule-form label:not(.check) { display: grid; gap: 0.25rem; }
 #history-search { width: 20rem; }
 #log-tab input[type="search"], #log-tab input[type="text"] { padding: 0.6rem; }
 .types { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
@@ -39,15 +39,18 @@ video { width: 100%; max-height: 40vh; object-fit: cover; background: #000; }
 .quantity input { width: 4rem; text-align: center; font: inherit; min-height: 2.5rem; box-sizing: border-box; }
 #added { display: grid; gap: 0.35rem; padding: 0.75rem; background: #e6f4ea; border: 2px solid #1e7b3a; border-radius: 0.5rem; }
 #log-message:empty { display: none; }
+#timeline-form { align-items: end; }
 #recount { display: grid; gap: 0.35rem; }
 #counted { font: inherit; padding: 0.6rem; }
 .quantity button { min-width: 2.5rem; min-height: 2.5rem; }
 .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
-#cadet-form, #requirement-form { display: grid; gap: 0.75rem; }
+#cadet-form, #requirement-form, #rule-form { display: grid; gap: 0.75rem; }
 .check { display: flex; align-items: center; gap: 0.4rem; }
 .choices { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
-#requirement-categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.75rem; align-items: start; }
-#requirement-categories > div { display: grid; gap: 0.25rem; }
+.categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.75rem; align-items: start; }
+.categories > div { display: grid; gap: 0.25rem; }
+.overdue td { background: #fde2e2; }
+#owed-rows ul { margin: 0; padding-left: 1rem; }
 .missing { font-weight: 600; color: #8a4b00; }
 #sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 /* A phone logs transactions; stock and cadets are managed on a computer */
