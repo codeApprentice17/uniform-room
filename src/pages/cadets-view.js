@@ -1,15 +1,20 @@
 import { BRANCHES, findCadets, SIZES } from "../data/cadets.js";
+import { LEVELS, needs } from "../data/requirements.js";
 import { findByCode, holdings } from "../data/transactions.js";
 import { $, element } from "../ui/dom.js";
 
 export function createCadetsView(backend) {
   let cadets = [];
   let items = [];
+  let requirements = [];
   let editing = null;
+  // What the open cadet holds, once loaded
+  let held = null;
   // Counts which cadet is open, so that a slow answer about another is ignored
   let turn = 0;
 
   $("cadet-branch").replaceChildren(...BRANCHES.map((name) => new Option(name)));
+  $("cadet-level").replaceChildren(new Option("Not set", ""), ...LEVELS.map((name) => new Option(name)));
   const sizes = new Map(SIZES.map((name) => [name, element("input", { autocomplete: "off" })]));
   $("sizes").append(...[...sizes].map(([name, input]) => element("label", {}, name, input)));
 
@@ -24,22 +29,43 @@ export function createCadetsView(backend) {
     }));
   }
 
+  // What the open cadet is required to have, against what they hold
+  function showNeeds() {
+    $("needs").replaceChildren();
+    $("needs-note").textContent = "";
+    if (!editing || !held) return;
+    const list = needs({ requirements, cadet: editing, held, items });
+    $("needs").replaceChildren(...list.map(({ name, required, has, missing }) => {
+      const row = element("li", { textContent: `${name}: ${has} of ${required}${missing ? `, needs ${missing}` : ""}` });
+      row.classList.toggle("missing", missing > 0);
+      return row;
+    }));
+    const unlevelled = !editing.asLevel && requirements.some((requirement) => requirement.levels.length > 0);
+    $("needs-note").textContent = unlevelled ? "Set the AS level and save to see the requirements for that level."
+      : list.length === 0 ? "No requirements apply to this cadet." : "";
+  }
+
   async function edit(cadet) {
     const asked = ++turn;
     editing = cadet;
+    held = null;
+    showNeeds();
     report("");
     $("cadet-title").textContent = cadet ? cadet.name : "New cadet";
     $("cadet-name").value = cadet?.name ?? "";
     $("cadet-year").value = cadet?.classYear ?? "";
     $("cadet-branch").value = cadet?.branch ?? BRANCHES[0];
+    $("cadet-level").value = cadet?.asLevel ?? "";
     for (const [name, input] of sizes) input.value = cadet?.sizes?.[name] ?? "";
     $("held").replaceChildren();
     $("held-section").hidden = !cadet;
     if (!cadet) return;
     $("held").append(element("li", { textContent: "Loading…" }));
     try {
-      const held = holdings(await backend.cadetMovements(cadet.id));
+      const found = holdings(await backend.cadetMovements(cadet.id));
       if (asked !== turn) return;
+      held = found;
+      showNeeds();
       $("held").replaceChildren(...held.map(({ item, quantity }) =>
         element("li", { textContent: `${quantity} × ${findByCode(items, item)?.name ?? item}` })));
       if (held.length === 0) $("held").append(element("li", { textContent: "Nothing issued." }));
@@ -57,6 +83,7 @@ export function createCadetsView(backend) {
       name,
       classYear: Number($("cadet-year").value),
       branch: $("cadet-branch").value,
+      asLevel: $("cadet-level").value,
       // Empty sizes are left out
       sizes: Object.fromEntries([...sizes].map(([key, input]) => [key, input.value.trim()]).filter(([, value]) => value))
     };
@@ -76,6 +103,11 @@ export function createCadetsView(backend) {
   return {
     setItems(next) {
       items = next;
+      showNeeds();
+    },
+    setRequirements(next) {
+      requirements = next;
+      showNeeds();
     },
     setCadets(next) {
       cadets = next;
