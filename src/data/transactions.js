@@ -35,11 +35,12 @@ export function problem({ type, cadet, lines }) {
 }
 
 // What is saved: one movement for each line, and how much each item's counts change
-export function records({ type, cadet, lines }) {
+export function records({ type, cadet, note = "", lines }) {
   const effect = TYPES[type];
   const who = effect.cadet !== "none" && cadet ? { cadet } : {};
+  const why = note.trim() ? { note: note.trim() } : {};
   return lines.map(({ item, quantity }) => ({
-    movement: { item, type, quantity, ...who },
+    movement: { item, type, quantity, ...who, ...why },
     change: { onHand: effect.onHand * quantity, unserviceable: effect.unserviceable * quantity }
   }));
 }

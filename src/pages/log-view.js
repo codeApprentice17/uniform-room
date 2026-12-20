@@ -171,7 +171,7 @@ export function createLogView(backend) {
   });
 
   $("save").addEventListener("click", async () => {
-    const transaction = { type, cadet: cadet?.id, lines };
+    const transaction = { type, cadet: cadet?.id, note: $("note").value, lines };
     const wrong = problem(transaction);
     if (wrong) return report(wrong);
     closeCamera();
@@ -185,6 +185,7 @@ export function createLogView(backend) {
       lines = [];
       cadet = null;
       last = null;
+      $("note").value = "";
     } catch (error) {
       console.warn(error);
       report("Could not save. Nothing was changed. Check your connection and try again.");
@@ -210,7 +211,7 @@ export function createLogView(backend) {
       cadet = null;
       last = null;
       type = "issue";
-      $("code").value = $("cadet-search").value = "";
+      $("code").value = $("cadet-search").value = $("note").value = "";
       suggest();
       report("");
     }
