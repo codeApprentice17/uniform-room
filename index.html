@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uniform Room</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/pages/stock-page.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Uniform Room</h1>
+    <label class="import">Import workbook <input type="file" id="file" accept=".xlsx"></label>
+  </header>
+  <main>
+    <p id="message" role="status"></p>
+    <p id="empty">No stock yet. Import the barcode workbook (.xlsx) to begin.</p>
+    <section id="stock" hidden>
+      <div class="filters">
+        <label>Scan or search <input type="search" id="search" autofocus autocomplete="off"></label>
+        <label>Category <select id="category"></select></label>
+        <label>Status
+          <select id="state">
+            <option value="">All</option>
+            <option>In stock</option>
+            <option>Out of stock</option>
+            <option>Needs count</option>
+          </select>
+        </label>
+      </div>
+      <p id="count"></p>
+      <table>
+        <thead>
+          <tr><th>Barcode</th><th>Item</th><th>Category</th><th>On hand</th><th>Unserviceable</th><th>Status</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

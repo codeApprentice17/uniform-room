@@ -1,0 +1,16 @@
+:root { font-family: system-ui, sans-serif; color: #1c2430; background: #fff; }
+body { margin: 0; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1.5rem; background: #00205b; color: #fff; }
+h1 { margin: 0; font-size: 1.3rem; }
+main { padding: 0 1.5rem 2rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 1rem; }
+.filters label { display: grid; gap: 0.25rem; font-size: 0.85rem; }
+input, select { font: inherit; }
+.filters input, .filters select { padding: 0.4rem; }
+#search { width: 20rem; max-width: 100%; }
+table { width: 100%; border-collapse: collapse; }
+td:first-child { white-space: nowrap; }
+th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #dde1e8; text-align: left; }
+th { position: sticky; top: 0; background: #f3f5f8; }
+th:nth-child(4), th:nth-child(5), td:nth-child(4), td:nth-child(5) { text-align: right; }
+.needs-count td { background: #fff1d6; }
