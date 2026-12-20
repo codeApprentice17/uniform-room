@@ -24,6 +24,22 @@ export async function firebaseBackend() {
     .flatMap((count) => [new store.FieldPath(count, item), store.increment(change[count])]);
   const folderRecord = (item) => store.doc(database, "folders", folderOf.get(item));
 
+  // A list that staff edit, such as the requirements, is one record, so reading it costs one read. Each
+  // entry is saved under its own name in it, so two people editing different ones do not overwrite each other.
+  const listRecord = (name) => store.doc(database, "meta", name);
+  const watchList = (name, callback, onError) =>
+    store.onSnapshot(
+      listRecord(name),
+      (snapshot) => callback(Object.entries(snapshot.data()?.list ?? {}).map(([id, entry]) => ({ ...entry, id }))),
+      onError
+    );
+  const saveEntries = (name, entries) =>
+    store.setDoc(listRecord(name), { list: Object.fromEntries(entries.map(({ id, ...entry }) => [id, entry])) },
+      { mergeFields: entries.map(({ id }) => new store.FieldPath("list", id)) });
+  const saveEntry = (name, { id = crypto.randomUUID(), ...entry }) => saveEntries(name, [{ ...entry, id }]);
+  const deleteEntry = (name, id) =>
+    store.updateDoc(listRecord(name), new store.FieldPath("list", id), store.deleteField());
+
   // Writes { path, data } records all at once, marked with who and when
   const commit = (writes) => {
     const batch = store.writeBatch(database);
@@ -93,23 +109,13 @@ export async function firebaseBackend() {
         (snapshot) => callback(snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }))),
         onError
       ),
-    // All requirements are in one record, so reading them costs one read. Each is saved by its own
-    // name in that record, so two people editing different ones do not overwrite each other.
-    watchRequirements: (callback, onError) =>
-      store.onSnapshot(
-        store.doc(database, "meta", "requirements"),
-        (snapshot) => callback(Object.entries(snapshot.data()?.list ?? {}).map(([id, entry]) => ({ ...entry, id }))),
-        onError
-      ),
-    saveRequirement: ({ id = crypto.randomUUID(), ...requirement }) =>
-      store.setDoc(store.doc(database, "meta", "requirements"), { list: { [id]: requirement } },
-        { mergeFields: [new store.FieldPath("list", id)] }),
-    addRequirements: (list) =>
-      store.setDoc(store.doc(database, "meta", "requirements"),
-        { list: Object.fromEntries(list.map(({ id, ...requirement }) => [id, requirement])) },
-        { mergeFields: list.map(({ id }) => new store.FieldPath("list", id)) }),
-    deleteRequirement: (id) =>
-      store.updateDoc(store.doc(database, "meta", "requirements"), new store.FieldPath("list", id), store.deleteField()),
+    watchRequirements: (callback, onError) => watchList("requirements", callback, onError),
+    saveRequirement: (entry) => saveEntry("requirements", entry),
+    addRequirements: (list) => saveEntries("requirements", list),
+    deleteRequirement: (id) => deleteEntry("requirements", id),
+    watchReturnRules: (callback, onError) => watchList("returns", callback, onError),
+    saveReturnRule: (entry) => saveEntry("returns", entry),
+    deleteReturnRule: (id) => deleteEntry("returns", id),
     // A cadet without an id is new
     saveCadet: ({ id, ...cadet }) =>
       store.setDoc(id ? store.doc(database, "cadets", id) : store.doc(store.collection(database, "cadets")), cadet),

@@ -1,58 +1,32 @@
 import { BRANCHES } from "../data/cadets.js";
-import { folderTree } from "../data/folders.js";
 import { audience, counts, LEVELS, problem, ready, samples } from "../data/requirements.js";
+import { boxes, categoryPicker } from "../ui/choices.js";
 import { $, element } from "../ui/dom.js";
 
 export function createRequirementsView(backend) {
   let requirements = [];
   let items = [];
   let editing = null;
-  // What is ticked, kept apart from the boxes so that new stock arriving does not clear them
-  const categories = new Set();
-
   const report = (text) => ($("requirement-message").textContent = text);
-
-  function checkbox(label, checked, onChange) {
-    const input = element("input", { type: "checkbox", checked });
-    input.addEventListener("change", () => onChange(input.checked));
-    return element("label", { className: "check" }, input, label);
-  }
-
-  const boxes = (id, names) => {
-    const inputs = names.map((name) => checkbox(name, false, () => {}));
-    $(id).append(...inputs);
-    return new Map(names.map((name, at) => [name, inputs[at].firstChild]));
-  };
   const branches = boxes("requirement-branches", BRANCHES);
   const levels = boxes("requirement-levels", LEVELS);
-  const ticked = (inputs) => [...inputs].filter(([, input]) => input.checked).map(([name]) => name);
+  const categories = categoryPicker("requirement-categories", preview);
 
   const entry = () => ({
     name: $("requirement-name").value.trim(),
     quantity: Number($("requirement-quantity").value),
-    categories: [...categories],
+    categories: categories.chosen(),
     match: $("requirement-match").value.trim(),
-    branches: ticked(branches),
-    levels: ticked(levels)
+    branches: branches.ticked(),
+    levels: levels.ticked()
   });
 
   // How many items the choices take in, so a mistake shows before saving
   function preview() {
     const found = items.filter((item) => counts(entry(), item));
-    $("requirement-preview").textContent = categories.size
+    $("requirement-preview").textContent = categories.chosen().length
       ? `${found.length} item${found.length === 1 ? "" : "s"} in stock records count towards this.`
       : "";
-  }
-
-  function showCategories() {
-    $("requirement-categories").replaceChildren(...folderTree(items).map((group) => element("div", {},
-      element("b", { textContent: group.name }),
-      ...group.folders.map(({ name }) => checkbox(name, categories.has(name), (checked) => {
-        if (checked) categories.add(name);
-        else categories.delete(name);
-        preview();
-      })))));
-    preview();
   }
 
   function show() {
@@ -75,12 +49,10 @@ export function createRequirementsView(backend) {
     $("requirement-name").value = requirement?.name ?? "";
     $("requirement-quantity").value = requirement?.quantity ?? 1;
     $("requirement-match").value = requirement?.match ?? "";
-    for (const [name, input] of branches) input.checked = Boolean(requirement?.branches.includes(name));
-    for (const [name, input] of levels) input.checked = Boolean(requirement?.levels.includes(name));
-    categories.clear();
-    for (const name of requirement?.categories ?? []) categories.add(name);
+    branches.set(requirement?.branches);
+    levels.set(requirement?.levels);
     $("requirement-delete").hidden = !requirement;
-    showCategories();
+    categories.set(requirement?.categories);
   }
 
   $("requirement-form").addEventListener("submit", async (event) => {
@@ -127,7 +99,7 @@ export function createRequirementsView(backend) {
   return {
     setItems(next) {
       items = next;
-      showCategories();
+      categories.setItems(next);
     },
     setRequirements(next) {
       requirements = next;

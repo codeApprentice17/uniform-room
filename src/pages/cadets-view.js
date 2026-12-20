@@ -1,5 +1,6 @@
 import { BRANCHES, findCadets, SIZES } from "../data/cadets.js";
 import { LEVELS, needs, ready } from "../data/requirements.js";
+import { DEFAULT_TIMELINE, dueDate, dueStatus, owed } from "../data/returns.js";
 import { findByCode, holdings } from "../data/transactions.js";
 import { $, element } from "../ui/dom.js";
 
@@ -7,6 +8,7 @@ export function createCadetsView(backend) {
   let cadets = [];
   let items = [];
   let requirements = [];
+  let returnRules = [];
   let editing = null;
   // What the open cadet holds, once loaded
   let held = null;
@@ -45,17 +47,39 @@ export function createCadetsView(backend) {
       : list.length === 0 ? "No requirements apply to this cadet." : "";
   }
 
+  // What the open cadet has to give back, and by when
+  function showReturns() {
+    $("to-return").replaceChildren();
+    $("return-date").textContent = "";
+    if (!editing || !held) return;
+    const timeline = returnRules.find((entry) => entry.id === "timeline") ?? DEFAULT_TIMELINE;
+    const due = dueDate(timeline, editing);
+    if (!due) {
+      $("return-date").textContent = "Set the class year and save to see the return date.";
+      return;
+    }
+    const state = dueStatus(due, new Date());
+    const list = owed({ timeline, exceptions: returnRules.filter((entry) => entry.id !== "timeline"), cadet: editing, held, items });
+    $("return-date").textContent = list.length
+      ? `Due by ${due.toLocaleDateString([], { dateStyle: "medium" })} (${state.toLowerCase()}).`
+      : "Nothing to return.";
+    $("return-date").classList.toggle("missing", list.length > 0 && state === "Overdue");
+    $("to-return").replaceChildren(...list.map(({ name, quantity }) => element("li", { textContent: `${quantity} × ${name}` })));
+  }
+
   async function edit(cadet) {
     const asked = ++turn;
     editing = cadet;
     held = null;
     showNeeds();
+    showReturns();
     report("");
     $("cadet-title").textContent = cadet ? cadet.name : "New cadet";
     $("cadet-name").value = cadet?.name ?? "";
     $("cadet-year").value = cadet?.classYear ?? "";
     $("cadet-branch").value = cadet?.branch ?? BRANCHES[0];
     $("cadet-level").value = cadet?.asLevel ?? "";
+    $("cadet-left").value = cadet?.leftOn ?? "";
     for (const [name, input] of sizes) input.value = cadet?.sizes?.[name] ?? "";
     $("held").replaceChildren();
     $("held-section").hidden = !cadet;
@@ -66,6 +90,7 @@ export function createCadetsView(backend) {
       if (asked !== turn) return;
       held = found;
       showNeeds();
+      showReturns();
       $("held").replaceChildren(...held.map(({ item, quantity }) =>
         element("li", { textContent: `${quantity} × ${findByCode(items, item)?.name ?? item}` })));
       if (held.length === 0) $("held").append(element("li", { textContent: "Nothing issued." }));
@@ -84,6 +109,7 @@ export function createCadetsView(backend) {
       classYear: Number($("cadet-year").value),
       branch: $("cadet-branch").value,
       asLevel: $("cadet-level").value,
+      leftOn: $("cadet-left").value,
       // Empty sizes are left out
       sizes: Object.fromEntries([...sizes].map(([key, input]) => [key, input.value.trim()]).filter(([, value]) => value))
     };
@@ -104,6 +130,11 @@ export function createCadetsView(backend) {
     setItems(next) {
       items = next;
       showNeeds();
+      showReturns();
+    },
+    setReturnRules(next) {
+      returnRules = next;
+      showReturns();
     },
     setRequirements(next) {
       requirements = next;

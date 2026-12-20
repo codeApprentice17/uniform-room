@@ -4,6 +4,7 @@ import { createCadetsView } from "./cadets-view.js";
 import { createHistoryView } from "./history-view.js";
 import { createLogView } from "./log-view.js";
 import { createRequirementsView } from "./requirements-view.js";
+import { createReturnsView } from "./returns-view.js";
 import { createStockView } from "./stock-view.js";
 
 const SIGN_IN_ERRORS = {
@@ -13,7 +14,7 @@ const SIGN_IN_ERRORS = {
   "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again."
 };
 
-const TABS = ["stock-tab", "log-tab", "cadets-tab", "history-tab", "requirements-tab"];
+const TABS = ["stock-tab", "log-tab", "cadets-tab", "history-tab", "requirements-tab", "returns-tab"];
 
 // backend is what firebaseBackend() returns
 export function startSession(backend) {
@@ -23,6 +24,7 @@ export function startSession(backend) {
   const cadetsView = createCadetsView(backend);
   const history = createHistoryView(backend);
   const requirementsView = createRequirementsView(backend);
+  const returnsView = createReturnsView(backend);
   // A phone is for logging only, held either way up. The same test is in styles.css.
   const phone = window.matchMedia("(max-width: 700px), (pointer: coarse) and (max-height: 500px)");
   let tab = "stock-tab";
@@ -38,6 +40,7 @@ export function startSession(backend) {
     }
     if (open !== "log-tab") log.leave();
     if (open === "history-tab" && !$("app").hidden) history.open();
+    if (open === "returns-tab" && !$("app").hidden) returnsView.open();
   }
   for (const link of document.querySelectorAll("nav button")) {
     link.addEventListener("click", () => {
@@ -70,6 +73,11 @@ export function startSession(backend) {
     requirementsView.setRequirements([]);
     requirementsView.reset();
     cadetsView.setRequirements([]);
+    cadetsView.setReturnRules([]);
+    returnsView.setItems([]);
+    returnsView.setCadets([]);
+    returnsView.setRules([]);
+    returnsView.reset();
   }
 
   async function handleUser(user) {
@@ -106,15 +114,21 @@ export function startSession(backend) {
         cadetsView.setItems(items);
         history.setItems(items);
         requirementsView.setItems(items);
+        returnsView.setItems(items);
       }, failed),
       backend.watchRequirements((requirements) => {
         requirementsView.setRequirements(requirements);
         cadetsView.setRequirements(requirements);
       }, failed),
+      backend.watchReturnRules((rules) => {
+        returnsView.setRules(rules);
+        cadetsView.setReturnRules(rules);
+      }, failed),
       backend.watchCadets((cadets) => {
         log.setCadets(cadets);
         cadetsView.setCadets(cadets);
         history.setCadets(cadets);
+        returnsView.setCadets(cadets);
       }, failed)
     ];
   }
