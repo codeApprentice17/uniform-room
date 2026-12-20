@@ -99,6 +99,10 @@ export async function firebaseBackend() {
     saveRequirement: ({ id = crypto.randomUUID(), ...requirement }) =>
       store.setDoc(store.doc(database, "meta", "requirements"), { list: { [id]: requirement } },
         { mergeFields: [new store.FieldPath("list", id)] }),
+    addRequirements: (list) =>
+      store.setDoc(store.doc(database, "meta", "requirements"),
+        { list: Object.fromEntries(list.map(({ id, ...requirement }) => [id, requirement])) },
+        { mergeFields: list.map(({ id }) => new store.FieldPath("list", id)) }),
     deleteRequirement: (id) =>
       store.updateDoc(store.doc(database, "meta", "requirements"), new store.FieldPath("list", id), store.deleteField()),
     // A cadet without an id is new
@@ -115,6 +119,8 @@ export async function firebaseBackend() {
       const changes = new Map();
       for (const { movement, change } of records(transaction)) {
         batch.set(store.doc(store.collection(database, "movements")), { ...movement, by, byName: staffName, at: store.serverTimestamp() });
+        // Recording what a cadet already has leaves the stock alone
+        if (!change.onHand && !change.unserviceable) continue;
         const folder = folderOf.get(movement.item);
         if (!changes.has(folder)) changes.set(folder, []);
         for (const count of ["onHand", "unserviceable"]) {

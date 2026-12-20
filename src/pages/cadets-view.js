@@ -1,5 +1,5 @@
 import { BRANCHES, findCadets, SIZES } from "../data/cadets.js";
-import { LEVELS, needs } from "../data/requirements.js";
+import { LEVELS, needs, ready } from "../data/requirements.js";
 import { findByCode, holdings } from "../data/transactions.js";
 import { $, element } from "../ui/dom.js";
 
@@ -40,7 +40,7 @@ export function createCadetsView(backend) {
       row.classList.toggle("missing", missing > 0);
       return row;
     }));
-    const unlevelled = !editing.asLevel && requirements.some((requirement) => requirement.levels.length > 0);
+    const unlevelled = !editing.asLevel && requirements.some((requirement) => ready(requirement) && requirement.levels.length > 0);
     $("needs-note").textContent = unlevelled ? "Set the AS level and save to see the requirements for that level."
       : list.length === 0 ? "No requirements apply to this cadet." : "";
   }

@@ -56,3 +56,10 @@ test("finds cadets by any part of name, year or branch", () => {
   assert.deepEqual(findCadets(cadets, "test").map((cadet) => cadet.name), ["Test, Al", "Test, Bea"]);
   assert.deepEqual(findCadets(cadets, "space 2028").map((cadet) => cadet.name), ["Test, Bea"]);
 });
+
+test("what a cadet already had counts as held and leaves the stock alone", () => {
+  const [record] = records({ type: "existing", cadet: "c1", lines: [{ item: "A", quantity: 2 }] });
+  assert.deepEqual(record.change, { onHand: 0, unserviceable: 0 });
+  assert.equal(problem({ type: "existing", lines: [{ item: "A", quantity: 1 }] }), "Choose the cadet.");
+  assert.deepEqual(holdings([record.movement, { item: "A", type: "return", quantity: 1 }]), [{ item: "A", quantity: 1 }]);
+});
