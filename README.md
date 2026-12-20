@@ -18,7 +18,7 @@ The first time, choose the barcode workbook under **First-time setup**. It saves
 
 ## Logging items
 
-Choose **Log items**, what you are doing and, for an issue or return, the cadet. Scan each label with the phone camera or a USB scanner, or type part of the item's name. Scanning the same label again adds one. A phone shows only this screen; stock and cadets are managed on a computer.
+Choose **Log items**, what you are doing and, for an issue or return, the cadet. Scan a label with the phone camera or a USB scanner, or type part of the item's name. The camera reads one label, closes and shows what was added, where the quantity can be changed. Adding the same item again adds one. A phone shows only this screen; stock and cadets are managed on a computer.
 
 | Transaction | On hand | Unserviceable | The cadet's items |
 |---|---|---|---|

@@ -17,13 +17,13 @@ function loadLibrary() {
   });
 }
 
-// How long to wait between looks, and how long a label must be out of view to count again
+// How long to wait between looks at the camera picture, in milliseconds
 const PAUSE = 150;
-const AWAY = 1500;
+// This many failures in a row means the reader itself is not working
 const MAX_FAILURES = 10;
 
-// Shows the rear camera in "video" and calls onCode each time a label comes into view.
-// Returns a function that turns the camera off.
+// Shows the rear camera in "video" until it reads one label, then turns the camera off and calls
+// onCode. Returns a function that turns the camera off early.
 export async function startScanner(video, onCode, onError) {
   const { BarcodeDetector } = await loadLibrary();
   const detector = new BarcodeDetector({ formats: ["code_39"] });
@@ -48,18 +48,18 @@ export async function startScanner(video, onCode, onError) {
     throw error;
   }
 
-  const lastSeen = new Map();
   let failures = 0;
   async function look() {
     if (done) return;
     if (video.readyState >= 2) {
       try {
-        for (const { rawValue } of await detector.detect(video)) {
-          const before = lastSeen.get(rawValue);
-          lastSeen.set(rawValue, Date.now());
-          if (!done && (before === undefined || Date.now() - before > AWAY)) onCode(rawValue);
-        }
+        const [found] = await detector.detect(video);
         failures = 0;
+        if (found && !done) {
+          stop();
+          onCode(found.rawValue);
+          return;
+        }
       } catch (error) {
         failures += 1;
         if (failures >= MAX_FAILURES && !done) {
