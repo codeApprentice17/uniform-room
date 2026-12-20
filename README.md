@@ -41,6 +41,10 @@ Everything a cadet holds is due back after graduation. Under **Returns**, staff 
 
 Transactions cannot be edited. **Delete** in the transaction log removes one and reverses its change to the stock; the starting counts from the import cannot be deleted. A copy of each deleted transaction, with who deleted it and when, is kept in the database under `deleted`, visible in the Firebase console. If an item has been recounted since the transaction you delete, check its count. Camera scanning reads Code 39 labels and needs `https` or `localhost`.
 
+## Bulk imports
+
+The admin can load stock and cadets from CSV files. The columns, rules and sample files are in [IMPORTING.md](IMPORTING.md).
+
 ## Student IDs
 
 Each cadet is filed under their student ID, so two cadets cannot share one. The roster shows it, and cadets can be searched by it. For a cadet added before IDs were kept, the admin fills it in under **Cadets**; their history moves with it, and so it does if an ID is corrected. Real IDs stay in the database: never commit them.

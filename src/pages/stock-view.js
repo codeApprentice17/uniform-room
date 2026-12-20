@@ -1,7 +1,9 @@
+import { planStock } from "../data/bulk.js";
 import { folderTree, groupOf } from "../data/folders.js";
 import { importWorkbook } from "../data/import.js";
 import { filterStock, status } from "../data/stock.js";
 import { $, element } from "../ui/dom.js";
+import { importFile } from "../ui/import-file.js";
 import { createItemEditor } from "./item-editor.js";
 
 // How a status reads after a number of items
@@ -11,6 +13,15 @@ export function createStockView(backend, say) {
   let list = [];
   let setUp = true;
   const editor = createItemEditor(backend, say);
+  const clearImport = importFile("stock-import", {
+    plan: (text) => planStock(text, list),
+    describe: ({ added, updated }) => `Import stock? ${added} new and ${updated} changed. ` +
+      "Counts in the file replace the saved counts, with no record in the transaction log.",
+    save: async ({ changes, added, updated }) => {
+      await backend.importStock(changes);
+      return `Imported: ${added} new and ${updated} changed.`;
+    }
+  });
   // The folder that is open, or "" for the list of folders
   let open = "";
 
@@ -122,7 +133,10 @@ export function createStockView(backend, say) {
   });
 
   return {
-    closeEditor: editor.close,
+    closeEditor() {
+      editor.close();
+      clearImport();
+    },
     setItems(items) {
       editor.setItems(items);
       // Signing out empties the list, and the next person starts at the folders

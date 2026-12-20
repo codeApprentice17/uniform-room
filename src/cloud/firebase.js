@@ -1,5 +1,5 @@
 // Everything that talks to Firebase
-import { folderId, itemsIn } from "../data/folders.js";
+import { buildFolders, folderId, itemsIn } from "../data/folders.js";
 import { folderWrites, importBatches } from "../data/records.js";
 import { roleOf } from "../data/roles.js";
 import { recountNote, records, reversal } from "../data/transactions.js";
@@ -159,6 +159,35 @@ export async function firebaseBackend() {
           });
         }
         if (moved) removeFrom(transaction, source, code);
+      });
+    },
+    // Adds and changes many items at once. Every folder touched is read and written together, so the
+    // import lands whole or not at all, and on top of whatever was saved just before it.
+    importStock(changes) {
+      const ids = [...new Set([...folderOf.values(), ...changes.map((item) => folderId(item.category))])];
+      const folder = (id) => store.doc(database, "folders", id);
+      return store.runTransaction(database, async (transaction) => {
+        const found = await Promise.all(ids.map((id) => transaction.get(folder(id))));
+        const markers = ["folders", "setup"].map((name) => store.doc(database, "meta", name));
+        const marked = await Promise.all(markers.map((marker) => transaction.get(marker)));
+        const before = found.filter((snapshot) => snapshot.exists()).map((snapshot) => snapshot.data());
+        const list = new Map(itemsIn(before).map((item) => [item.code, item]));
+        // The folders an item leaves or joins are the only ones to write
+        const touched = new Set();
+        for (const item of changes) {
+          if (list.has(item.code)) touched.add(folderId(list.get(item.code).category));
+          touched.add(folderId(item.category));
+          list.set(item.code, item);
+        }
+        const after = new Map(buildFolders([...list.values()].sort((a, b) => a.order - b.order))
+          .map(({ id, ...data }) => [id, data]));
+        for (const id of touched) {
+          if (after.has(id)) transaction.set(folder(id), after.get(id));
+          else transaction.delete(folder(id));
+        }
+        marked.forEach((snapshot, at) => {
+          if (!snapshot.exists()) transaction.set(markers[at], { items: list.size });
+        });
       });
     },
     deleteItem: ({ code, category }) =>
