@@ -12,7 +12,30 @@ From the repository root:
 python3 -m http.server 8010 --bind 127.0.0.1
 ```
 
-Open http://localhost:8010, choose **Import workbook** and pick the barcode workbook. Items and opening stock are saved in that browser only. Cadet names and notes are not imported. A negative count shows as **Needs count**.
+Open http://localhost:8010 and sign in with a staff account. This uses the live database.
+
+The first time, choose the barcode workbook under **First-time setup**. It saves the items and opening stock for all staff, and can only be done once. Cadet names and notes are not imported. A negative count shows as **Needs count**.
+
+## Firebase
+
+The app uses the `uniform-room` Firebase project for sign-in (email and password, with sign-up turned off) and its database. `firestore.rules` decides who can read and write.
+
+To add a staff member, in the [Firebase console](https://console.firebase.google.com):
+
+1. Under **Authentication → Users**, add them and copy their **User UID**.
+2. Under **Firestore Database**, add a document to the `staff` collection with that UID as its ID and a `name` field.
+
+Remove that document to take away access.
+
+To publish the rules and the app:
+
+```sh
+npx -y firebase-tools@16.0.1 login
+```
+
+```sh
+npx -y firebase-tools@16.0.1 deploy --only firestore:rules,hosting
+```
 
 ## Sample data
 
