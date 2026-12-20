@@ -73,11 +73,9 @@ npx -y firebase-tools@16.0.1 deploy --only firestore:rules,hosting
 
 Open https://uniform-room.web.app on the phone. On iPhone, use Safari's **Share → Add to Home Screen**. On Android, use Chrome's **Install app** or **Add to Home screen**. It needs a connection to work.
 
-## Sample data
+## Spreadsheets
 
-[sample_cadet_inventory.xlsx](sample_cadet_inventory.xlsx) is an anonymized example of the current tracking spreadsheet. It has one sheet each for Blues, OCPs, PTGs and FDUs, recording sizes, distribution status and quantities issued.
-
-Do not commit real rosters or inventory. `.gitignore` excludes other spreadsheet and CSV files, and a test fails if one is added anyway.
+Keep spreadsheets, including anonymized samples, on your own computer. Do not commit rosters or inventory: `.gitignore` excludes spreadsheet and CSV files, and a test fails if one is added anyway.
 
 ## Checks
 
