@@ -30,6 +30,12 @@
       <p>Ask the uniform room lead to add this user ID to the staff list: <code id="user-id"></code></p>
     </section>
     <div id="app" hidden>
+    <nav>
+      <button type="button" data-tab="stock-tab">Stock</button>
+      <button type="button" data-tab="log-tab">Log items</button>
+      <button type="button" data-tab="cadets-tab">Cadets</button>
+    </nav>
+    <div id="stock-tab">
     <p id="setup" hidden><label>First-time setup: import the barcode workbook (.xlsx) <input type="file" id="file" accept=".xlsx"></label></p>
     <p id="empty">No stock yet.</p>
     <section id="stock" hidden>
@@ -53,6 +59,53 @@
         </thead>
         <tbody id="rows"></tbody>
       </table>
+      </div>
+    </section>
+    </div>
+    <section id="log-tab" hidden>
+      <fieldset class="types">
+        <legend>What are you doing?</legend>
+          <label><input type="radio" name="type" value="issue"> Issue</label>
+          <label><input type="radio" name="type" value="return"> Return</label>
+          <label><input type="radio" name="type" value="receive"> Receive shipment</label>
+          <label><input type="radio" name="type" value="unserviceable"> Unserviceable</label>
+      </fieldset>
+      <div id="cadet-field">
+        <label><span id="cadet-hint">Cadet</span> <input type="search" id="cadet-search" placeholder="Search by name" autocomplete="off"></label>
+        <p id="chosen" hidden><b id="chosen-name"></b> <button type="button" id="cadet-clear">Change</button></p>
+        <div id="cadet-matches" class="matches"></div>
+      </div>
+      <button type="button" id="scan">Scan with camera</button>
+      <div id="camera" hidden>
+        <video id="video" muted autoplay playsinline></video>
+        <button type="button" id="stop">Stop camera</button>
+      </div>
+      <label>Barcode or item name <input type="text" id="code" autocomplete="off"></label>
+      <div id="item-matches" class="matches"></div>
+      <p id="log-message" role="status"></p>
+      <ul id="lines"></ul>
+      <button type="button" id="save" class="primary">Save</button>
+    </section>
+    <section id="cadets-tab" hidden>
+      <div class="columns">
+        <div>
+          <p class="filters"><label>Find a cadet <input type="search" id="cadet-filter" autocomplete="off"></label></p>
+          <button type="button" id="cadet-new">New cadet</button>
+          <table>
+            <thead><tr><th>Name</th><th>Class year</th><th>Branch</th></tr></thead>
+            <tbody id="cadet-rows"></tbody>
+          </table>
+        </div>
+        <form id="cadet-form" novalidate>
+          <h2 id="cadet-title">New cadet</h2>
+          <label>Name (Last, First) <input id="cadet-name" autocomplete="off"></label>
+          <label>Class year <input id="cadet-year" type="number" min="2000" max="2100"></label>
+          <label>Branch <select id="cadet-branch"></select></label>
+          <fieldset id="sizes"><legend>Sizes</legend></fieldset>
+          <button type="submit" class="primary">Save cadet</button>
+          <p id="cadet-message" role="status"></p>
+          <div id="held-section"><h3>Issued to this cadet</h3><ul id="held"></ul></div>
+        </form>
       </div>
     </section>
     </div>

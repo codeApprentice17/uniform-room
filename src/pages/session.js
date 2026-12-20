@@ -1,0 +1,129 @@
+// Sign-in, the tabs, and passing the shared data to each view
+import { $ } from "../ui/dom.js";
+import { createCadetsView } from "./cadets-view.js";
+import { createLogView } from "./log-view.js";
+import { createStockView } from "./stock-view.js";
+
+const SIGN_IN_ERRORS = {
+  "auth/invalid-credential": "Could not sign in. Check the email and password.",
+  "auth/invalid-email": "That does not look like an email address.",
+  "auth/network-request-failed": "No connection. Connect to the internet and try again.",
+  "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again."
+};
+
+const TABS = ["stock-tab", "log-tab", "cadets-tab"];
+
+// backend is what firebaseBackend() returns
+export function startSession(backend) {
+  const say = (text) => ($("message").textContent = text);
+  const stock = createStockView(backend, say);
+  const log = createLogView(backend);
+  const cadetsView = createCadetsView(backend);
+  // A phone is for logging only
+  const phone = window.matchMedia("(max-width: 700px)");
+  let tab = "stock-tab";
+  let stopWatching = [];
+  // Counts sign-in changes, so that a slow answer about an earlier account is ignored
+  let turn = 0;
+
+  function showTab() {
+    const open = phone.matches ? "log-tab" : tab;
+    for (const id of TABS) $(id).hidden = id !== open;
+    for (const link of document.querySelectorAll("nav button")) {
+      link.setAttribute("aria-current", link.dataset.tab === open ? "page" : "false");
+    }
+    if (open !== "log-tab") log.leave();
+  }
+  for (const link of document.querySelectorAll("nav button")) {
+    link.addEventListener("click", () => {
+      tab = link.dataset.tab;
+      showTab();
+    });
+  }
+  phone.addEventListener("change", showTab);
+
+  const failed = (error) => {
+    console.warn(error);
+    say("Could not load the data. Check your connection and reload the page.");
+  };
+
+  function clear() {
+    stopWatching.forEach((stop) => stop());
+    stopWatching = [];
+    stock.setSetUp(true);
+    stock.setItems([]);
+    log.reset();
+    log.setItems([]);
+    log.setCadets([]);
+    cadetsView.setItems([]);
+    cadetsView.setCadets([]);
+    cadetsView.reset();
+  }
+
+  async function handleUser(user) {
+    const asked = ++turn;
+    clear();
+    say("");
+    tab = "stock-tab";
+    showTab();
+    $("login").hidden = Boolean(user);
+    $("sign-out").hidden = !user;
+    $("app").hidden = true;
+    $("unapproved").hidden = true;
+    if (!user) return;
+
+    let approved;
+    try {
+      approved = await backend.isStaff(user.uid);
+    } catch (error) {
+      if (asked === turn) failed(error);
+      return;
+    }
+    if (asked !== turn) return;
+    if (!approved) {
+      $("user-id").textContent = user.uid;
+      $("unapproved").hidden = false;
+      return;
+    }
+    $("app").hidden = false;
+    stopWatching = [
+      backend.watchSetUp((value) => stock.setSetUp(value), failed),
+      backend.watchItems((items) => {
+        stock.setItems(items);
+        log.setItems(items);
+        cadetsView.setItems(items);
+      }, failed),
+      backend.watchCadets((cadets) => {
+        log.setCadets(cadets);
+        cadetsView.setCadets(cadets);
+      }, failed)
+    ];
+  }
+
+  $("login").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    say("");
+    try {
+      await backend.signIn($("email").value, $("password").value);
+      $("login").reset();
+    } catch (error) {
+      say(SIGN_IN_ERRORS[error?.code] ?? `Could not sign in. Try again shortly. (${error?.code})`);
+    }
+  });
+
+  $("forgot").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    if (!email) return say("Enter your email above, then choose Forgot password?");
+    try {
+      await backend.resetPassword(email);
+      // Worded the same whether or not there is an account
+      say(`If there is an account for ${email}, we have emailed it a link to set a new password.`);
+    } catch (error) {
+      say(SIGN_IN_ERRORS[error?.code] ?? "Could not send the email. Try again shortly.");
+    }
+  });
+
+  $("sign-out").addEventListener("click", () => backend.signOut());
+
+  backend.onUser(handleUser);
+}
