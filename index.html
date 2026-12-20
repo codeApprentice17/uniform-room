@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uniform Room</title>
+  <meta name="theme-color" content="#00205b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="src/app.js"></script>
 </head>
@@ -42,12 +46,14 @@
         </label>
       </div>
       <p id="count"></p>
+      <div class="table">
       <table>
         <thead>
           <tr><th>Barcode</th><th>Item</th><th>Category</th><th>On hand</th><th>Unserviceable</th><th>Status</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
+      </div>
     </section>
     </div>
   </main>
