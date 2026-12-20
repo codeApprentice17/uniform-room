@@ -1,5 +1,6 @@
 import { planCadets, shortfall } from "../data/bulk.js";
 import { BRANCHES, cadetProblem, findCadets, SIZES } from "../data/cadets.js";
+import { DEFAULT_ROLLOVER, schoolYear } from "../data/levels.js";
 import { LEVELS, needs, ready } from "../data/requirements.js";
 import { DEFAULT_TIMELINE, dueDate, dueStatus, owed } from "../data/returns.js";
 import { findByCode, holdings } from "../data/transactions.js";
@@ -11,6 +12,7 @@ export function createCadetsView(backend) {
   let items = [];
   let requirements = [];
   let returnRules = [];
+  let rollover = DEFAULT_ROLLOVER;
   let editing = null;
   // What the open cadet holds, once loaded
   let held = null;
@@ -120,6 +122,7 @@ export function createCadetsView(backend) {
       classYear: Number($("cadet-year").value),
       branch: $("cadet-branch").value,
       asLevel: $("cadet-level").value,
+      levelYear: schoolYear(new Date(), rollover),
       leftOn: $("cadet-left").value,
       // Empty sizes are left out
       sizes: Object.fromEntries([...sizes].map(([key, input]) => [key, input.value.trim()]).filter(([, value]) => value))
@@ -175,7 +178,7 @@ export function createCadetsView(backend) {
     async save({ changes, added, updated }) {
       let recorded = 0;
       for (const { cadet, previous, holdings: wanted } of changes) {
-        await backend.saveCadet(cadet, previous);
+        await backend.saveCadet({ ...cadet, levelYear: schoolYear(new Date(), rollover) }, previous);
         if (!wanted.length) continue;
         const lines = shortfall(wanted, holdings(await backend.cadetMovements(cadet.studentId)));
         if (!lines.length) continue;
@@ -195,6 +198,9 @@ export function createCadetsView(backend) {
       items = next;
       showNeeds();
       showReturns();
+    },
+    setRollover(next) {
+      rollover = next;
     },
     setReturnRules(next) {
       returnRules = next;

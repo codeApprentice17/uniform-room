@@ -1,4 +1,5 @@
 import { BRANCHES } from "../data/cadets.js";
+import { rolloverProblem } from "../data/levels.js";
 import { audience, counts, LEVELS, problem, ready, samples } from "../data/requirements.js";
 import { boxes, categoryPicker } from "../ui/choices.js";
 import { $, element } from "../ui/dom.js";
@@ -11,6 +12,8 @@ export function createRequirementsView(backend) {
   const branches = boxes("requirement-branches", BRANCHES);
   const levels = boxes("requirement-levels", LEVELS);
   const categories = categoryPicker("requirement-categories", preview);
+  $("rollover-month").replaceChildren(...Array.from({ length: 12 }, (_, month) =>
+    new Option(new Date(2001, month, 1).toLocaleDateString([], { month: "long" }), month + 1)));
 
   const entry = () => ({
     name: $("requirement-name").value.trim(),
@@ -93,6 +96,20 @@ export function createRequirementsView(backend) {
     }
   });
 
+  $("rollover-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const rollover = { month: Number($("rollover-month").value), day: Number($("rollover-day").value) };
+    const wrong = rolloverProblem(rollover);
+    if (wrong) return ($("rollover-message").textContent = wrong);
+    try {
+      await backend.saveRollover(rollover);
+      $("rollover-message").textContent = "Saved.";
+    } catch (error) {
+      console.warn(error);
+      $("rollover-message").textContent = "Could not save. Check your connection and try again.";
+    }
+  });
+
   $("requirement-new").addEventListener("click", () => edit(null));
   $("requirement-match").addEventListener("input", preview);
 
@@ -105,6 +122,13 @@ export function createRequirementsView(backend) {
       requirements = next;
       show();
     },
-    reset: () => edit(null)
+    setRollover({ month, day }) {
+      $("rollover-month").value = month;
+      $("rollover-day").value = day;
+    },
+    reset() {
+      $("rollover-message").textContent = "";
+      edit(null);
+    }
   };
 }

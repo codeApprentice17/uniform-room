@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { itemProblem } from "../src/data/item-edit.js";
-import { canSignIn, inviteProblem, roleOf } from "../src/data/roles.js";
+import { canSignIn, inviteProblem, isAdmin, roleOf } from "../src/data/roles.js";
 
 test("an older staff entry is staff, and a removed one cannot sign in", () => {
   assert.equal(roleOf({ name: "Sam" }), "staff");
   assert.equal(roleOf(undefined), null);
-  assert.ok(canSignIn("admin") && canSignIn("staff"));
+  assert.ok(canSignIn("owner") && canSignIn("admin") && canSignIn("staff"));
+  assert.ok(isAdmin("owner") && isAdmin("admin") && !isAdmin("staff"));
   assert.ok(!canSignIn("removed") && !canSignIn(null));
 });
 

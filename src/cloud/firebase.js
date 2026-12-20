@@ -71,7 +71,7 @@ export async function firebaseBackend() {
       .flatMap((map) => [new store.FieldPath(map, code), store.deleteField()]));
   };
 
-  // A second, separate sign-in used only to create someone's login, so that the admin stays signed in
+  // A second, separate sign-in used only to create someone's login, so that the owner stays signed in
   let spare = null;
   const spareAuth = () => {
     spare ??= auth.initializeAuth(app.initializeApp(firebaseConfig, "invite"), { persistence: auth.inMemoryPersistence });
@@ -102,7 +102,7 @@ export async function firebaseBackend() {
       staffName = String(entry?.name ?? "");
       return roleOf(entry);
     },
-    // The staff list, which only the admin may read
+    // The staff list, which only the owner may read
     watchStaff: (callback, onError) =>
       store.onSnapshot(
         store.collection(database, "staff"),
@@ -124,11 +124,11 @@ export async function firebaseBackend() {
       return store.setDoc(staffEntry(uid), { name, email, role: "staff" });
     },
     setRole: (uid, role) => store.updateDoc(staffEntry(uid), { role }),
-    // Both change at once, so there is always exactly one admin
-    transferAdmin(uid) {
+    // Both change at once, so there is always exactly one owner
+    transferOwner(uid) {
       const batch = store.writeBatch(database);
-      batch.update(staffEntry(uid), { role: "admin" });
-      batch.update(staffEntry(session.currentUser.uid), { role: "staff", handedTo: uid });
+      batch.update(staffEntry(uid), { role: "owner" });
+      batch.update(staffEntry(session.currentUser.uid), { role: "admin", handedTo: uid });
       return batch.commit();
     },
     deleteCadet: (id) => store.deleteDoc(store.doc(database, "cadets", id)),
@@ -230,6 +230,9 @@ export async function firebaseBackend() {
         (snapshot) => callback(snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }))),
         onError
       ),
+    watchRollover: (callback, onError) =>
+      watchList("levels", (list) => callback(list.find((entry) => entry.id === "rollover")), onError),
+    saveRollover: (rollover) => saveEntry("levels", { ...rollover, id: "rollover" }),
     watchRequirements: (callback, onError) => watchList("requirements", callback, onError),
     saveRequirement: (entry) => saveEntry("requirements", entry),
     addRequirements: (list) => saveEntries("requirements", list),

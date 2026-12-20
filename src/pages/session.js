@@ -1,5 +1,6 @@
 // Sign-in, the tabs, and passing the shared data to each view
-import { canSignIn } from "../data/roles.js";
+import { currentLevel, DEFAULT_ROLLOVER } from "../data/levels.js";
+import { canSignIn, isAdmin } from "../data/roles.js";
 import { $ } from "../ui/dom.js";
 import { createCadetsView } from "./cadets-view.js";
 import { createHistoryView } from "./history-view.js";
@@ -29,9 +30,24 @@ export function startSession(backend) {
   const returnsView = createReturnsView(backend);
   const staffView = createStaffView(backend);
 
-  // Hides what only the admin can use, and makes the forms read-only for everyone else
+  // Cadets as saved, and the date their AS levels move up
+  let savedCadets = [];
+  let rollover = DEFAULT_ROLLOVER;
+
+  // Every view is given cadets at the AS level they are at today
+  function showCadets() {
+    const today = new Date();
+    const cadets = savedCadets.map((cadet) => ({ ...cadet, asLevel: currentLevel(cadet, rollover, today) }));
+    log.setCadets(cadets);
+    cadetsView.setCadets(cadets);
+    history.setCadets(cadets);
+    returnsView.setCadets(cadets);
+  }
+
+  // Hides what a role cannot use, and makes the forms read-only for staff
   function showRole(role) {
-    const admin = role === "admin";
+    const admin = isAdmin(role);
+    document.body.classList.toggle("is-owner", role === "owner");
     document.body.classList.toggle("is-admin", admin);
     for (const form of document.querySelectorAll("form[data-admin]")) form.inert = !admin;
   }
@@ -72,12 +88,14 @@ export function startSession(backend) {
     stock.setItems([]);
     log.reset();
     log.setItems([]);
-    log.setCadets([]);
+    savedCadets = [];
+    rollover = DEFAULT_ROLLOVER;
+    showCadets();
     cadetsView.setItems([]);
-    cadetsView.setCadets([]);
+    cadetsView.setRollover(rollover);
+    requirementsView.setRollover(rollover);
     cadetsView.reset();
     history.setItems([]);
-    history.setCadets([]);
     history.reset();
     requirementsView.setItems([]);
     requirementsView.setRequirements([]);
@@ -85,7 +103,6 @@ export function startSession(backend) {
     cadetsView.setRequirements([]);
     cadetsView.setReturnRules([]);
     returnsView.setItems([]);
-    returnsView.setCadets([]);
     returnsView.setRules([]);
     returnsView.reset();
     staffView.setStaff([]);
@@ -140,13 +157,17 @@ export function startSession(backend) {
         returnsView.setRules(rules);
         cadetsView.setReturnRules(rules);
       }, failed),
-      backend.watchCadets((cadets) => {
-        log.setCadets(cadets);
-        cadetsView.setCadets(cadets);
-        history.setCadets(cadets);
-        returnsView.setCadets(cadets);
+      backend.watchRollover((saved) => {
+        rollover = saved ?? DEFAULT_ROLLOVER;
+        cadetsView.setRollover(rollover);
+        requirementsView.setRollover(rollover);
+        showCadets();
       }, failed),
-      ...(role === "admin" ? [backend.watchStaff((staff) => staffView.setStaff(staff), failed)] : [])
+      backend.watchCadets((cadets) => {
+        savedCadets = cadets;
+        showCadets();
+      }, failed),
+      ...(role === "owner" ? [backend.watchStaff((staff) => staffView.setStaff(staff), failed)] : [])
     ];
   }
 
