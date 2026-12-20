@@ -127,13 +127,14 @@
           <p class="filters"><label>Find a cadet <input type="search" id="cadet-filter" autocomplete="off"></label></p>
           <button type="button" id="cadet-new" class="admin-only">New cadet</button>
           <table>
-            <thead><tr><th>Name</th><th>Class year</th><th>Branch</th></tr></thead>
+            <thead><tr><th>Student ID</th><th>Name</th><th>Class year</th><th>Branch</th></tr></thead>
             <tbody id="cadet-rows"></tbody>
           </table>
         </div>
         <form id="cadet-form" data-admin novalidate>
           <h2 id="cadet-title">New cadet</h2>
           <label>Name (Last, First) <input id="cadet-name" autocomplete="off"></label>
+          <label>Student ID <input id="cadet-student-id" autocomplete="off"></label>
           <label>Class year <input id="cadet-year" type="number" min="2000" max="2100"></label>
           <label>Branch <select id="cadet-branch"></select></label>
           <label>AS level <select id="cadet-level"></select></label>

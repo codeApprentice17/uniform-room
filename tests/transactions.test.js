@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findCadets } from "../src/data/cadets.js";
+import { cadetProblem, findCadets } from "../src/data/cadets.js";
 import { changeQuantity, findByCode, holdings, problem, records } from "../src/data/transactions.js";
 
 test("finds a scanned label whatever its capitals, spaces or asterisks", () => {
@@ -62,4 +62,12 @@ test("what a cadet already had counts as held and leaves the stock alone", () =>
   assert.deepEqual(record.change, { onHand: 0, unserviceable: 0 });
   assert.equal(problem({ type: "existing", lines: [{ item: "A", quantity: 1 }] }), "Choose the cadet.");
   assert.deepEqual(holdings([record.movement, { item: "A", type: "return", quantity: 1 }]), [{ item: "A", quantity: 1 }]);
+});
+
+test("cadets are found by student ID, and no two may share one", () => {
+  const cadets = [{ id: "T100", studentId: "T100", name: "Test, Al", classYear: 2027, branch: "Air Force" }];
+  assert.equal(findCadets(cadets, "t100").length, 1);
+  assert.match(cadetProblem({ name: "Test, Bea", studentId: "T100" }, cadets), /already/);
+  assert.equal(cadetProblem({ name: "Test, Al", studentId: "T100" }, cadets, cadets[0]), "");
+  assert.match(cadetProblem({ name: "Test, Bea", studentId: "a/b" }, cadets), /student ID/);
 });
