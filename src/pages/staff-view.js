@@ -1,7 +1,7 @@
 import { findByEmail, inviteProblem, roleOf } from "../data/roles.js";
 import { $, element } from "../ui/dom.js";
 
-const ROLES = { admin: "Admin", staff: "Staff", removed: "Removed" };
+const ROLES = { owner: "Owner", admin: "Admin", staff: "Staff", removed: "Removed" };
 const INVITE_ERRORS = {
   "auth/operation-not-allowed": "Invites need account sign-up turned on in the Firebase console.",
   "auth/admin-restricted-operation": "Invites need account sign-up turned on in the Firebase console."
@@ -39,10 +39,15 @@ export function createStaffView(backend) {
     if (role === "removed") {
       return [button("Restore", () => act("Restoring…", `${who} can sign in again.`, () => backend.setRole(person.id, "staff")))];
     }
+    const other = role === "admin" ? "staff" : "admin";
     const list = [
-      button("Make admin", async () => {
-        if (!confirm(`Make ${who} the admin? You will become staff, and only they can undo it.`)) return;
-        const done = await act("Handing over…", "Done.", () => backend.transferAdmin(person.id));
+      button(`Make ${other}`, () => {
+        if (!confirm(`Make ${who} ${other === "admin" ? "an admin" : "staff"}?`)) return;
+        act("Saving…", `${who} is now ${other === "admin" ? "an admin" : "staff"}.`, () => backend.setRole(person.id, other));
+      }),
+      button("Make owner", async () => {
+        if (!confirm(`Make ${who} the owner? You will become an admin, and only they can undo it.`)) return;
+        const done = await act("Handing over…", "Done.", () => backend.transferOwner(person.id));
         // Reloading shows what you can do now
         if (done) location.reload();
       }),

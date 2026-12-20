@@ -27,7 +27,7 @@
     </form>
     <section id="unapproved" hidden>
       <h2>This account is not approved yet</h2>
-      <p>Only people the admin has invited can use the app. Ask them to invite your email address. Your user ID is <code id="user-id"></code>.</p>
+      <p>Only people the owner has invited can use the app. Ask them to invite your email address. Your user ID is <code id="user-id"></code>.</p>
     </section>
     <div id="app" hidden>
     <nav>
@@ -37,7 +37,7 @@
       <button type="button" data-tab="history-tab">Transaction log</button>
       <button type="button" data-tab="requirements-tab">Requirements</button>
       <button type="button" data-tab="returns-tab">Returns</button>
-      <button type="button" data-tab="staff-tab" class="admin-only">Staff</button>
+      <button type="button" data-tab="staff-tab" class="owner-only">Staff</button>
     </nav>
     <div id="stock-tab">
     <p id="setup" class="admin-only" hidden><label>First-time setup: import the barcode workbook (.xlsx) <input type="file" id="file" accept=".xlsx"></label></p>
@@ -182,6 +182,13 @@
       <p><button type="button" id="history-older" hidden>Load older</button></p>
     </section>
     <section id="requirements-tab" hidden>
+      <form id="rollover-form" class="filters" data-admin novalidate>
+        <label>AS levels move up every year in <select id="rollover-month"></select></label>
+        <label>on day <input id="rollover-day" type="number" min="1" max="31"></label>
+        <button type="submit" class="admin-only">Save date</button>
+      </form>
+      <p>AS100 to AS200, AS150 to AS250, AS200 and AS250 to AS300, and AS300 to AS400. AS400 and AS500 stay until changed on the cadet's page.</p>
+      <p id="rollover-message" role="status"></p>
       <div class="columns">
         <div>
           <p>What cadets should have. Each cadet's page shows what they still need.</p>
@@ -285,7 +292,7 @@
         <button type="submit" class="primary">Send invite</button>
       </form>
       <h3>Handing over the Firebase project</h3>
-      <p>The app cannot do this itself. In the <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase console</a>, open the project's settings, then <b>Users and permissions</b>, and add the next owner as an <b>Owner</b>. Once they have accepted, they can remove you. Also make them the admin here. The full steps are in <code>HANDOVER.md</code> in the project's code.</p>
+      <p>The app cannot do this itself. In the <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase console</a>, open the project's settings, then <b>Users and permissions</b>, and add the next owner as an <b>Owner</b>. Once they have accepted, they can remove you. Also make them the owner here. The full steps are in <code>HANDOVER.md</code> in the project's code.</p>
     </section>
     </div>
   </main>

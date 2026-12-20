@@ -43,20 +43,25 @@ Transactions cannot be edited. **Delete** in the transaction log removes one and
 
 ## Bulk imports
 
-The admin can load stock and cadets from CSV files. The columns, rules and sample files are in [IMPORTING.md](IMPORTING.md).
+An admin can load stock and cadets from CSV files. The columns, rules and sample files are in [IMPORTING.md](IMPORTING.md).
 
 ## Student IDs
 
-Each cadet is filed under their student ID, so two cadets cannot share one. The roster shows it, and cadets can be searched by it. For a cadet added before IDs were kept, the admin fills it in under **Cadets**; their history moves with it, and so it does if an ID is corrected. Real IDs stay in the database: never commit them.
+Each cadet is filed under their student ID, so two cadets cannot share one. The roster shows it, and cadets can be searched by it. For a cadet added before IDs were kept, an admin fills it in under **Cadets**; their history moves with it, and so it does if an ID is corrected. Real IDs stay in the database: never commit them.
+
+## AS levels
+
+AS levels move up by themselves once a year, on August 1 unless an admin changes the date under **Requirements**, and each cadet's requirements follow. AS100 becomes AS200, AS150 becomes AS250, AS200 and AS250 become AS300, and AS300 becomes AS400. AS400 and AS500 stay. An admin can set any cadet's level by hand, for someone held back for example, and it moves up from there.
 
 ## Roles
 
-There is one **admin** and any number of **staff**. Staff log transactions, including recounts, and can read everything else. The admin can also add, change and delete items, cadets, requirements and return settings, edit notes, delete transactions, and manage the staff list under **Staff**. `firestore.rules` enforces this.
+There is one **owner**, and any number of **admins** and **staff**. Staff log transactions, including recounts, and can read everything else. Admins can also add, change and delete items, cadets, requirements and return settings, edit notes, delete transactions and run imports. The owner can do all of that and alone manages accounts under **Staff**. `firestore.rules` enforces this.
 
-- **Invite:** only an invited email address gets access. The admin enters a name and email, and the person gets an email to set a password. This needs sign-up turned on in Firebase (Authentication, Settings, User actions, **Enable create**). Signing up alone gives no access.
+- **Invite:** only an invited email address gets access. The owner enters a name and email, and the person gets an email to set a password. This needs sign-up turned on in Firebase (Authentication, Settings, User actions, **Enable create**). Signing up alone gives no access.
 - **Remove:** takes away all access at once. The unused login stays until deleted under Authentication in the Firebase console, because the free plan has no server code that could delete it.
-- **Make admin:** hands the role to someone else; you become staff.
-- **First admin:** in the Firebase console, open Firestore, `staff`, your own entry, and add the field `role` with the value `admin`.
+- **Make admin / Make staff:** gives or takes away admin rights.
+- **Make owner:** hands ownership to someone else; you become an admin.
+- **First owner:** in the Firebase console, open Firestore, `staff`, your own entry, and set the field `role` to `owner`.
 
 Passing the whole project on is described in [HANDOVER.md](HANDOVER.md).
 
