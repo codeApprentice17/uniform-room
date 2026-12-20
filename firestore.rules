@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Staff are listed by user ID, added in the Firebase console. Signing in alone grants nothing.
+    function isStaff() {
+      return request.auth != null && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    // Once the first import has finished, it cannot be run over the data
+    function settingUp() {
+      return isStaff() && !exists(/databases/$(database)/documents/meta/setup);
+    }
+
+    match /staff/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+    match /items/{code} {
+      allow read: if isStaff();
+      allow create, update: if settingUp();
+    }
+    match /movements/{id} {
+      allow read: if isStaff();
+      allow create, update: if settingUp();
+    }
+    match /meta/setup {
+      allow read: if isStaff();
+      allow create: if settingUp();
+    }
+  }
+}

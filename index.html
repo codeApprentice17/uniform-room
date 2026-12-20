@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uniform Room</title>
+  <meta name="theme-color" content="#00205b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Uniform Room</h1>
+    <button type="button" id="sign-out" hidden>Sign out</button>
+  </header>
+  <main>
+    <p id="message" role="status"></p>
+    <form id="login" hidden>
+      <h2>Staff sign in</h2>
+      <label>Email <input type="email" id="email" autocomplete="username" required></label>
+      <label>Password <input type="password" id="password" autocomplete="current-password" required></label>
+      <button type="submit">Sign in</button>
+      <button type="button" id="forgot">Forgot password?</button>
+    </form>
+    <section id="unapproved" hidden>
+      <h2>This account is not approved yet</h2>
+      <p>Ask the uniform room lead to add this user ID to the staff list: <code id="user-id"></code></p>
+    </section>
+    <div id="app" hidden>
+    <p id="setup" hidden><label>First-time setup: import the barcode workbook (.xlsx) <input type="file" id="file" accept=".xlsx"></label></p>
+    <p id="empty">No stock yet.</p>
+    <section id="stock" hidden>
+      <div class="filters">
+        <label>Scan or search <input type="search" id="search" autofocus autocomplete="off"></label>
+        <label>Category <select id="category"></select></label>
+        <label>Status
+          <select id="state">
+            <option value="">All</option>
+            <option>In stock</option>
+            <option>Out of stock</option>
+            <option>Needs count</option>
+          </select>
+        </label>
+      </div>
+      <p id="count"></p>
+      <div class="table">
+      <table>
+        <thead>
+          <tr><th>Barcode</th><th>Item</th><th>Category</th><th>On hand</th><th>Unserviceable</th><th>Status</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      </div>
+    </section>
+    </div>
+  </main>
+</body>
+</html>

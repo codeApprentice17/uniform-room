@@ -2,7 +2,63 @@
 
 An app for managing the inventory of a detachment uniform room.
 
-**Status:** project scaffold. There is no app yet.
+**Status:** it imports the item list and shows stock. Issuing and returning come next.
+
+## Run locally
+
+From the repository root:
+
+```sh
+python3 -m http.server 8010 --bind 127.0.0.1
+```
+
+Open http://localhost:8010 and sign in with a staff account. This uses the live database.
+
+The first time, choose the barcode workbook under **First-time setup**. It saves the items and opening stock for all staff, and can only be done once. Cadet names and notes are not imported. A negative count shows as **Needs count**.
+
+## Firebase
+
+The app uses the `uniform-room` Firebase project for sign-in (email and password, with sign-up turned off) and its database. `firestore.rules` decides who can read and write.
+
+To add a staff member, in the [Firebase console](https://console.firebase.google.com):
+
+1. Under **Authentication → Users**, add them and copy their **User UID**.
+2. Under **Firestore Database**, add a document to the `staff` collection with that UID as its ID and a `name` field.
+
+Remove that document to take away access.
+
+### Automatic deployment
+
+Once the tests pass, GitHub Actions publishes what was merged:
+
+| Branch | What is deployed | Where |
+|--------|------------------|-------|
+| `develop` | The site only | A test link that expires 7 days after the last deploy, shown in the run's summary |
+| `main` | Site and rules | https://uniform-room.web.app |
+
+The test link uses the same accounts and database as the live app, so changes made there are real. Changed rules take effect only once they reach `main`.
+
+One-time setup, so GitHub can publish to the project (repeat it if the project or repository changes hands):
+
+1. In the [Google Cloud console](https://console.cloud.google.com/iam-admin/serviceaccounts), choose the `uniform-room` project and create a service account, for example `github-deploy`.
+2. Give it these roles: **Firebase Hosting Admin**, **Firebase Rules Admin**, **Service Usage Consumer** and **API Keys Viewer**.
+3. Under its **Keys** tab, choose **Add key → Create new key → JSON**. A file downloads.
+4. In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**. Name it `FIREBASE_SERVICE_ACCOUNT` and paste the whole file as the value.
+5. Delete the downloaded file. It can publish to the project, so never commit or send it.
+
+### Publishing by hand
+
+```sh
+npx -y firebase-tools@16.0.1 login
+```
+
+```sh
+npx -y firebase-tools@16.0.1 deploy --only firestore:rules,hosting
+```
+
+## On a phone
+
+Open https://uniform-room.web.app on the phone. On iPhone, use Safari's **Share → Add to Home Screen**. On Android, use Chrome's **Install app** or **Add to Home screen**. It needs a connection to work.
 
 ## Sample data
 
@@ -20,7 +76,7 @@ npm run lint
 npm test
 ```
 
-GitHub Actions runs the same on every pull request and on pushes to `develop` and `main` (see `.github/workflows/ci.yml`).
+GitHub Actions runs the same on every pull request and on pushes to `develop` and `main`, then deploys what was merged (see `.github/workflows/ci.yml`).
 
 ## Branches
 
