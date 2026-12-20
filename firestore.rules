@@ -31,17 +31,34 @@ service cloud.firestore {
     match /items/{code} {
       allow read: if isStaff();
     }
-    // The history is only added to. A mistake is put right with another transaction.
+    // A movement cannot be edited. It can be deleted, which leaves a copy under "deleted".
     match /movements/{id} {
+      function added() {
+        return request.resource.data;
+      }
       allow read: if isStaff();
       allow create: if settingUp()
         || (isStaff()
-          && request.resource.data.by == request.auth.uid
-          && request.resource.data.at == request.time
-          && request.resource.data.type in ['issue', 'return', 'existing', 'receive', 'unserviceable']
-          && request.resource.data.quantity is int
-          && request.resource.data.quantity > 0);
+          && added().by == request.auth.uid
+          && added().at == request.time
+          && added().quantity is int
+          && ((added().type in ['issue', 'return', 'existing', 'receive', 'unserviceable'] && added().quantity > 0)
+            || (added().type == 'recount' && added().from is int && added().to is int && added().to >= 0
+              && added().quantity == added().to - added().from)));
       allow update: if settingUp();
+      // The starting counts from the import stay. A copy can be made only once, so nor can this.
+      allow delete: if isStaff()
+        && !id.matches('(opening|unserviceable)-.*')
+        && !exists(/databases/$(database)/documents/deleted/$(id))
+        && existsAfter(/databases/$(database)/documents/deleted/$(id));
+    }
+    // What was deleted, by whom and when. The app never reads it; it can be seen in the Firebase console.
+    match /deleted/{id} {
+      allow create: if isStaff()
+        && request.resource.data.deletedBy == request.auth.uid
+        && request.resource.data.deletedAt == request.time
+        && exists(/databases/$(database)/documents/movements/$(id))
+        && !existsAfter(/databases/$(database)/documents/movements/$(id));
     }
     match /cadets/{id} {
       allow read, create, update: if isStaff();

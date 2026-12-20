@@ -1,7 +1,7 @@
 // Everything that talks to Firebase
 import { folderId, itemsIn } from "../data/folders.js";
 import { folderWrites, importBatches } from "../data/records.js";
-import { records } from "../data/transactions.js";
+import { recountNote, records, reversal } from "../data/transactions.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
@@ -18,6 +18,11 @@ export async function firebaseBackend() {
 
   // Which folder each barcode is in, learned from the stock as it arrives
   let folderOf = new Map();
+
+  // The change to one item's counts, as the field names and values an update of its folder takes
+  const countUpdate = (item, change) => ["onHand", "unserviceable"]
+    .flatMap((count) => [new store.FieldPath(count, item), store.increment(change[count])]);
+  const folderRecord = (item) => store.doc(database, "folders", folderOf.get(item));
 
   // Writes { path, data } records all at once, marked with who and when
   const commit = (writes) => {
@@ -128,6 +133,33 @@ export async function firebaseBackend() {
         }
       }
       for (const [folder, fields] of changes) batch.update(store.doc(database, "folders", folder), ...fields);
+      return batch.commit();
+    },
+    // Sets an item's count to what was found on the shelf. The old count is read as part of the save,
+    // so the history says what it really was even if someone else saved in the meantime.
+    saveRecount({ item, counted, note }) {
+      return store.runTransaction(database, async (transaction) => {
+        const folder = folderRecord(item);
+        const from = (await transaction.get(folder)).data().onHand[item] ?? 0;
+        transaction.set(store.doc(store.collection(database, "movements")), {
+          item, type: "recount", quantity: counted - from, from, to: counted, note: note || recountNote(from, counted),
+          by: session.currentUser.uid, byName: staffName, at: store.serverTimestamp()
+        });
+        transaction.update(folder, new store.FieldPath("onHand", item), counted);
+      });
+    },
+    // Takes a movement out of the history and undoes what it did to the counts, all at once. A copy is
+    // kept with who deleted it, which also stops two people undoing the same one.
+    deleteMovement({ id, cursor }) {
+      const movement = cursor.data();
+      const batch = store.writeBatch(database);
+      batch.set(store.doc(database, "deleted", id),
+        { ...movement, deletedBy: session.currentUser.uid, deletedAt: store.serverTimestamp() });
+      batch.delete(store.doc(database, "movements", id));
+      const change = reversal(movement);
+      if (change.onHand || change.unserviceable) {
+        batch.update(folderRecord(movement.item), ...countUpdate(movement.item, change));
+      }
       return batch.commit();
     },
     async saveImport(inventory) {

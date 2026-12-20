@@ -35,7 +35,11 @@ export function createHistoryView(backend) {
     $("history-rows").replaceChildren(...found.map((row) => {
       const when = row.at.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
       const cells = [when, row.cadet, row.code, row.item, row.typeLabel, row.quantity, row.by, row.note];
-      return element("tr", {}, ...cells.map((value) => element("td", { textContent: value })));
+      if (row.type === "recount" && row.quantity > 0) cells[5] = `+${row.quantity}`;
+      const remove = element("button", { type: "button", textContent: "Delete" });
+      remove.setAttribute("aria-label", `Delete ${row.typeLabel.toLowerCase()} of ${row.item || row.code}, ${when}`);
+      remove.addEventListener("click", () => deleteRow(row, when));
+      return element("tr", {}, ...cells.map((value) => element("td", { textContent: value })), element("td", {}, remove));
     }));
     $("history-count").textContent = loading && all.length === 0
       ? "Loading…"
@@ -43,6 +47,23 @@ export function createHistoryView(backend) {
         (more ? " Search and type cover only these; load older ones to look further back." : "");
     $("history-older").hidden = !more;
     $("history-older").disabled = loading;
+  }
+
+  async function deleteRow(row, when) {
+    const what = `${row.typeLabel}, ${row.quantity} × ${row.item || row.code}, ${when}`;
+    const effect = row.type === "existing" ? "Stock counts are not affected."
+      : "Its change to the stock count is reversed. If the item has been recounted since, check its count.";
+    if (!confirm(`Delete this transaction?\n\n${what}\n\n${effect}`)) return;
+    $("history-message").textContent = "Deleting…";
+    try {
+      await backend.deleteMovement(row.record);
+      records = records.filter((record) => record.id !== row.record.id);
+      $("history-message").textContent = `Deleted: ${what}.`;
+      show();
+    } catch (error) {
+      console.warn(error);
+      $("history-message").textContent = "Could not delete. Nothing was changed. It may already be deleted; open the tab again.";
+    }
   }
 
   const failed = (error) => {
