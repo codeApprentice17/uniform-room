@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+coverage/
+*.log
+
+# Local settings and secrets
+.env
+.env.*
+.claude/settings.local.json
+
+# Real rosters and inventory hold personal information and stay out of git.
+# Only the anonymized sample is committed.
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.xlsm
+*.ods
+*.numbers
+!sample_cadet_inventory.xlsx
