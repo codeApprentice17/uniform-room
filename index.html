@@ -75,6 +75,13 @@
         <p id="chosen" hidden><b id="chosen-name"></b> <button type="button" id="cadet-clear">Change</button></p>
         <div id="cadet-matches" class="matches"></div>
       </div>
+      <p id="log-message" role="status"></p>
+      <div id="added" role="status" hidden>
+        <b>✓ Added</b>
+        <span id="added-name"></span>
+        <span>Quantity in this transaction</span>
+        <div id="added-quantity"></div>
+      </div>
       <button type="button" id="scan">Scan with camera</button>
       <div id="camera" hidden>
         <video id="video" muted autoplay playsinline></video>
@@ -82,7 +89,6 @@
       </div>
       <label>Barcode or item name <input type="text" id="code" autocomplete="off"></label>
       <div id="item-matches" class="matches"></div>
-      <p id="log-message" role="status"></p>
       <ul id="lines"></ul>
       <button type="button" id="save" class="primary">Save</button>
     </section>

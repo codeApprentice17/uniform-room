@@ -10,6 +10,8 @@ export function createLogView(backend) {
   let type = "issue";
   let cadet = null;
   let lines = [];
+  // The item added last, which the confirmation shows
+  let last = null;
   let stopCamera = null;
   // Counts camera requests, so that one answered after the camera was closed is turned off again
   let asked = 0;
@@ -22,6 +24,38 @@ export function createLogView(backend) {
     node.addEventListener("click", onClick);
     return node;
   };
+
+  // Sets how many of one item the transaction holds. None takes it off.
+  function setQuantity(code, quantity) {
+    const now = lines.find((line) => line.item === code)?.quantity ?? 0;
+    lines = changeQuantity(lines, code, quantity - now);
+    show();
+  }
+
+  // − [number] +, where the number can also be typed
+  function stepper(code, name, quantity) {
+    const input = element("input", { type: "number", min: "0", step: "1", inputMode: "numeric", value: quantity });
+    input.setAttribute("aria-label", `Quantity of ${name}`);
+    input.addEventListener("change", () => {
+      const typed = Number(input.value);
+      // Anything but a whole number puts the old quantity back
+      setQuantity(code, input.value !== "" && Number.isInteger(typed) && typed >= 0 ? typed : quantity);
+    });
+    return element("span", { className: "quantity" },
+      button("−", () => setQuantity(code, quantity - 1), `One less ${name}`),
+      input,
+      button("+", () => setQuantity(code, quantity + 1), `One more ${name}`));
+  }
+
+  function showAdded() {
+    const line = lines.find((entry) => entry.item === last);
+    $("added").hidden = !line;
+    $("scan").textContent = line ? "Scan next item" : "Scan with camera";
+    if (!line) return;
+    const { name } = findByCode(items, last);
+    $("added-name").textContent = `${name} (${last})`;
+    $("added-quantity").replaceChildren(stepper(last, name, line.quantity));
+  }
 
   function show() {
     for (const input of document.querySelectorAll('input[name="type"]')) input.checked = input.value === type;
@@ -41,18 +75,12 @@ export function createLogView(backend) {
     $("lines").replaceChildren(...lines.map(({ item, quantity }) => {
       const found = findByCode(items, item);
       const left = found.onHand + TYPES[type].onHand * quantity;
-      const change = (by) => () => {
-        lines = changeQuantity(lines, item, by);
-        show();
-      };
       return element("li", {},
         element("span", {}, `${found.name} (${item})`,
           element("small", { textContent: left < 0 ? " Count shows too few; it will need a recount." : "" })),
-        element("span", { className: "quantity" },
-          button("−", change(-1), `One less ${found.name}`),
-          element("b", { textContent: quantity }),
-          button("+", change(1), `One more ${found.name}`)));
+        stepper(item, found.name, quantity));
     }));
+    showAdded();
     const total = lines.reduce((sum, line) => sum + line.quantity, 0);
     $("save").textContent = total ? `Save ${TYPES[type].label.toLowerCase()}: ${total} item${total === 1 ? "" : "s"}` : "Save";
     $("save").disabled = saving || total === 0;
@@ -65,7 +93,8 @@ export function createLogView(backend) {
       return false;
     }
     lines = changeQuantity(lines, found.code, 1);
-    report(`Added ${found.name}.`);
+    last = found.code;
+    report("");
     navigator.vibrate?.(60);
     show();
     return true;
@@ -97,7 +126,11 @@ export function createLogView(backend) {
     $("scan").hidden = true;
     report("Starting the camera…");
     try {
-      const stop = await startScanner($("video"), add, () => {
+      const scanned = (code) => {
+        closeCamera();
+        if (add(code)) $("added").scrollIntoView({ block: "nearest" });
+      };
+      const stop = await startScanner($("video"), scanned, () => {
         closeCamera();
         report("The scanner is not working. Type the barcode instead.");
       });
@@ -151,6 +184,7 @@ export function createLogView(backend) {
       report(`Saved: ${TYPES[type].label.toLowerCase()}, ${total} item${total === 1 ? "" : "s"}.`);
       lines = [];
       cadet = null;
+      last = null;
     } catch (error) {
       console.warn(error);
       report("Could not save. Nothing was changed. Check your connection and try again.");
@@ -174,6 +208,7 @@ export function createLogView(backend) {
       closeCamera();
       lines = [];
       cadet = null;
+      last = null;
       type = "issue";
       $("code").value = $("cadet-search").value = "";
       suggest();
