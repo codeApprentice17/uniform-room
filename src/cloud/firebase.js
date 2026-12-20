@@ -208,9 +208,28 @@ export async function firebaseBackend() {
     watchReturnRules: (callback, onError) => watchList("returns", callback, onError),
     saveReturnRule: (entry) => saveEntry("returns", entry),
     deleteReturnRule: (id) => deleteEntry("returns", id),
-    // A cadet without an id is new
-    saveCadet: ({ id, ...cadet }) =>
-      store.setDoc(id ? store.doc(database, "cadets", id) : store.doc(store.collection(database, "cadets")), cadet),
+    // A cadet is filed under their student ID. "previous" is where an existing one is filed now; if that
+    // differs, the record and its history move to the new ID.
+    async saveCadet(cadet, previous) {
+      const to = store.doc(database, "cadets", cadet.studentId);
+      if (previous === cadet.studentId) return store.setDoc(to, cadet);
+      if ((await store.getDocFromServer(to)).exists()) throw Object.assign(new Error("ID taken"), { code: "id-taken" });
+      if (!previous) return store.setDoc(to, cadet);
+      const history = (await store.getDocsFromServer(
+        store.query(store.collection(database, "movements"), store.where("cadet", "==", previous)))).docs;
+      // The new record is written first and the old one removed last, within as few writes as allowed
+      let batch = store.writeBatch(database);
+      batch.set(to, cadet);
+      for (const [at, movement] of history.entries()) {
+        batch.update(movement.ref, { cadet: cadet.studentId });
+        if (at % 400 === 399) {
+          await batch.commit();
+          batch = store.writeBatch(database);
+        }
+      }
+      batch.delete(store.doc(database, "cadets", previous));
+      return batch.commit();
+    },
     cadetMovements: async (id) =>
       (await store.getDocs(store.query(store.collection(database, "movements"), store.where("cadet", "==", id))))
         .docs.map((doc) => doc.data()),

@@ -41,6 +41,10 @@ Everything a cadet holds is due back after graduation. Under **Returns**, staff 
 
 Transactions cannot be edited. **Delete** in the transaction log removes one and reverses its change to the stock; the starting counts from the import cannot be deleted. A copy of each deleted transaction, with who deleted it and when, is kept in the database under `deleted`, visible in the Firebase console. If an item has been recounted since the transaction you delete, check its count. Camera scanning reads Code 39 labels and needs `https` or `localhost`.
 
+## Student IDs
+
+Each cadet is filed under their student ID, so two cadets cannot share one. The roster shows it, and cadets can be searched by it. For a cadet added before IDs were kept, the admin fills it in under **Cadets**; their history moves with it, and so it does if an ID is corrected. Real IDs stay in the database: never commit them.
+
 ## Roles
 
 There is one **admin** and any number of **staff**. Staff log transactions, including recounts, and can read everything else. The admin can also add, change and delete items, cadets, requirements and return settings, edit notes, delete transactions, and manage the staff list under **Staff**. `firestore.rules` enforces this.

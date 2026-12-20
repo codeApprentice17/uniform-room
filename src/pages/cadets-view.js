@@ -1,4 +1,4 @@
-import { BRANCHES, findCadets, SIZES } from "../data/cadets.js";
+import { BRANCHES, cadetProblem, findCadets, SIZES } from "../data/cadets.js";
 import { LEVELS, needs, ready } from "../data/requirements.js";
 import { DEFAULT_TIMELINE, dueDate, dueStatus, owed } from "../data/returns.js";
 import { findByCode, holdings } from "../data/transactions.js";
@@ -26,7 +26,7 @@ export function createCadetsView(backend) {
     $("cadet-rows").replaceChildren(...findCadets(cadets, $("cadet-filter").value).map((cadet) => {
       const open = element("button", { type: "button", textContent: cadet.name });
       open.addEventListener("click", () => edit(cadet));
-      return element("tr", {}, element("td", {}, open),
+      return element("tr", {}, element("td", { textContent: cadet.studentId ?? "Missing" }), element("td", {}, open),
         element("td", { textContent: cadet.classYear }), element("td", { textContent: cadet.branch }));
     }));
   }
@@ -76,6 +76,7 @@ export function createCadetsView(backend) {
     report("");
     $("cadet-title").textContent = cadet ? cadet.name : "New cadet";
     $("cadet-name").value = cadet?.name ?? "";
+    $("cadet-student-id").value = cadet?.studentId ?? "";
     $("cadet-year").value = cadet?.classYear ?? "";
     $("cadet-branch").value = cadet?.branch ?? BRANCHES[0];
     $("cadet-level").value = cadet?.asLevel ?? "";
@@ -104,9 +105,9 @@ export function createCadetsView(backend) {
   $("cadet-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const name = $("cadet-name").value.trim();
-    if (!name) return report("Enter the cadet's name.");
     const entry = {
       name,
+      studentId: $("cadet-student-id").value.trim(),
       classYear: Number($("cadet-year").value),
       branch: $("cadet-branch").value,
       asLevel: $("cadet-level").value,
@@ -114,13 +115,17 @@ export function createCadetsView(backend) {
       // Empty sizes are left out
       sizes: Object.fromEntries([...sizes].map(([key, input]) => [key, input.value.trim()]).filter(([, value]) => value))
     };
+    const wrong = cadetProblem(entry, cadets, editing);
+    if (wrong) return report(wrong);
     try {
-      await backend.saveCadet(editing ? { ...entry, id: editing.id } : entry);
+      await backend.saveCadet(entry, editing?.id);
       await edit(null);
       report(`Saved ${name}.`);
     } catch (error) {
       console.warn(error);
-      report("Could not save. Check your connection and try again.");
+      report(error?.code === "id-taken"
+        ? "Another cadet already has that student ID."
+        : "Could not save. Check your connection and try again.");
     }
   });
 

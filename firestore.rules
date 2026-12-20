@@ -77,9 +77,9 @@ service cloud.firestore {
           && ((added().type in ['issue', 'return', 'existing', 'receive', 'unserviceable'] && added().quantity > 0)
             || (added().type == 'recount' && added().from is int && added().to is int && added().to >= 0
               && added().quantity == added().to - added().from)));
-      // Only the admin can correct a note
+      // Only the admin can correct a note, or move history to a cadet's new student ID
       allow update: if settingUp()
-        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note']));
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note', 'cadet']));
       // The starting counts from the import stay. A copy can be made only once, so nor can this.
       allow delete: if isAdmin()
         && !id.matches('(opening|unserviceable)-.*')
@@ -96,7 +96,9 @@ service cloud.firestore {
     }
     match /cadets/{id} {
       allow read: if isStaff();
-      allow create, update, delete: if isAdmin();
+      // Filed under the student ID, so that no two cadets can share one
+      allow create, update: if isAdmin() && request.resource.data.studentId == id;
+      allow delete: if isAdmin();
     }
     match /meta/folders {
       allow read: if isStaff();
