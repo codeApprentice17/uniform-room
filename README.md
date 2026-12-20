@@ -2,7 +2,17 @@
 
 An app for managing the inventory of a detachment uniform room.
 
-**Status:** project scaffold. There is no app yet.
+**Status:** it imports the item list and shows stock. Issuing and returning come next.
+
+## Run locally
+
+From the repository root:
+
+```sh
+python3 -m http.server 8010 --bind 127.0.0.1
+```
+
+Open http://localhost:8010, choose **Import workbook** and pick the barcode workbook. Items and opening stock are saved in that browser only. Cadet names and notes are not imported. A negative count shows as **Needs count**.
 
 ## Sample data
 
