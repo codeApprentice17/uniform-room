@@ -1,27 +1,59 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Staff are listed by user ID, added in the Firebase console. Signing in alone grants nothing.
+    // Staff are listed by user ID, each with a role: "admin", "staff" or "removed". An entry without a
+    // role is staff. Signing in alone grants nothing.
+    function me() {
+      return /databases/$(database)/documents/staff/$(request.auth.uid);
+    }
     function isStaff() {
-      return request.auth != null && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+      return request.auth != null && exists(me()) && get(me()).data.get('role', 'staff') in ['admin', 'staff'];
+    }
+    function isAdmin() {
+      return request.auth != null && exists(me()) && get(me()).data.get('role', 'staff') == 'admin';
     }
 
     // Once the first import has finished, it cannot be run over the data
     function settingUp() {
-      return isStaff() && !exists(/databases/$(database)/documents/meta/setup);
+      return isAdmin() && !exists(/databases/$(database)/documents/meta/setup);
     }
 
+    // There is one admin. Only they change the list, and they stop being admin only by making
+    // someone else admin in the same write.
     match /staff/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
+      function role() {
+        return request.resource.data.role;
+      }
+      allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      // Added by the admin's invite, or by someone invited by email who has proved the address is theirs
+      allow create: if (isAdmin() && uid != request.auth.uid && role() == 'staff')
+        || (request.auth != null && request.auth.uid == uid && request.auth.token.email_verified
+          && role() == 'staff'
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.name == get(/databases/$(database)/documents/invites/$(request.auth.token.email)).data.name
+          && !existsAfter(/databases/$(database)/documents/invites/$(request.auth.token.email)));
+      allow update: if isAdmin() && (uid != request.auth.uid
+        ? role() in ['staff', 'removed'] || (role() == 'admin' && getAfter(me()).data.role == 'staff')
+        : role() == 'admin' || (role() == 'staff'
+          && getAfter(/databases/$(database)/documents/staff/$(request.resource.data.handedTo)).data.role == 'admin'));
     }
+
+    // Invitations for addresses that already had a login, each used once
+    match /invites/{email} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.token.email == email);
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin() || (request.auth != null && request.auth.token.email == email);
+    }
+
     // Stock, one record for each category
     function movedToFolders() {
       return exists(/databases/$(database)/documents/meta/folders);
     }
     match /folders/{id} {
       allow read: if isStaff();
-      allow create: if isStaff() && !movedToFolders();
-      // Only the counts can change, and only for items already in the folder
+      // The admin can add, change and delete items. Staff change only counts, by logging.
+      allow create, update, delete: if isAdmin();
       allow update: if isStaff()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['onHand', 'unserviceable'])
         && request.resource.data.onHand.keys().hasOnly(resource.data.items.keys())
@@ -45,33 +77,38 @@ service cloud.firestore {
           && ((added().type in ['issue', 'return', 'existing', 'receive', 'unserviceable'] && added().quantity > 0)
             || (added().type == 'recount' && added().from is int && added().to is int && added().to >= 0
               && added().quantity == added().to - added().from)));
-      allow update: if settingUp();
+      // Only the admin can correct a note
+      allow update: if settingUp()
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note']));
       // The starting counts from the import stay. A copy can be made only once, so nor can this.
-      allow delete: if isStaff()
+      allow delete: if isAdmin()
         && !id.matches('(opening|unserviceable)-.*')
         && !exists(/databases/$(database)/documents/deleted/$(id))
         && existsAfter(/databases/$(database)/documents/deleted/$(id));
     }
     // What was deleted, by whom and when. The app never reads it; it can be seen in the Firebase console.
     match /deleted/{id} {
-      allow create: if isStaff()
+      allow create: if isAdmin()
         && request.resource.data.deletedBy == request.auth.uid
         && request.resource.data.deletedAt == request.time
         && exists(/databases/$(database)/documents/movements/$(id))
         && !existsAfter(/databases/$(database)/documents/movements/$(id));
     }
     match /cadets/{id} {
-      allow read, create, update: if isStaff();
+      allow read: if isStaff();
+      allow create, update, delete: if isAdmin();
     }
     match /meta/folders {
       allow read: if isStaff();
-      allow create: if isStaff() && !movedToFolders();
+      allow create: if isAdmin() && !movedToFolders();
     }
     match /meta/returns {
-      allow read, create, update: if isStaff();
+      allow read: if isStaff();
+      allow create, update: if isAdmin();
     }
     match /meta/requirements {
-      allow read, create, update: if isStaff();
+      allow read: if isStaff();
+      allow create, update: if isAdmin();
     }
     match /meta/setup {
       allow read: if isStaff();

@@ -1,10 +1,12 @@
 // Sign-in, the tabs, and passing the shared data to each view
+import { canSignIn } from "../data/roles.js";
 import { $ } from "../ui/dom.js";
 import { createCadetsView } from "./cadets-view.js";
 import { createHistoryView } from "./history-view.js";
 import { createLogView } from "./log-view.js";
 import { createRequirementsView } from "./requirements-view.js";
 import { createReturnsView } from "./returns-view.js";
+import { createStaffView } from "./staff-view.js";
 import { createStockView } from "./stock-view.js";
 
 const SIGN_IN_ERRORS = {
@@ -14,7 +16,7 @@ const SIGN_IN_ERRORS = {
   "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again."
 };
 
-const TABS = ["stock-tab", "log-tab", "cadets-tab", "history-tab", "requirements-tab", "returns-tab"];
+const TABS = ["stock-tab", "log-tab", "cadets-tab", "history-tab", "requirements-tab", "returns-tab", "staff-tab"];
 
 // backend is what firebaseBackend() returns
 export function startSession(backend) {
@@ -25,6 +27,14 @@ export function startSession(backend) {
   const history = createHistoryView(backend);
   const requirementsView = createRequirementsView(backend);
   const returnsView = createReturnsView(backend);
+  const staffView = createStaffView(backend);
+
+  // Hides what only the admin can use, and makes the forms read-only for everyone else
+  function showRole(role) {
+    const admin = role === "admin";
+    document.body.classList.toggle("is-admin", admin);
+    for (const form of document.querySelectorAll("form[data-admin]")) form.inert = !admin;
+  }
   // A phone is for logging only, held either way up. The same test is in styles.css.
   const phone = window.matchMedia("(max-width: 700px), (pointer: coarse) and (max-height: 500px)");
   let tab = "stock-tab";
@@ -78,6 +88,10 @@ export function startSession(backend) {
     returnsView.setCadets([]);
     returnsView.setRules([]);
     returnsView.reset();
+    staffView.setStaff([]);
+    staffView.reset();
+    stock.closeEditor();
+    showRole(null);
   }
 
   async function handleUser(user) {
@@ -92,20 +106,22 @@ export function startSession(backend) {
     $("unapproved").hidden = true;
     if (!user) return;
 
-    let approved;
+    let role;
     try {
-      approved = await backend.isStaff(user.uid);
+      role = await backend.staffRole(user.uid);
     } catch (error) {
       if (asked === turn) failed(error);
       return;
     }
     if (asked !== turn) return;
-    if (!approved) {
+    if (!canSignIn(role)) {
       $("user-id").textContent = user.uid;
       $("unapproved").hidden = false;
       return;
     }
     $("app").hidden = false;
+    showRole(role);
+    staffView.setUser(user.uid);
     stopWatching = [
       backend.watchSetUp((value) => stock.setSetUp(value), failed),
       backend.watchItems((items) => {
@@ -129,7 +145,8 @@ export function startSession(backend) {
         cadetsView.setCadets(cadets);
         history.setCadets(cadets);
         returnsView.setCadets(cadets);
-      }, failed)
+      }, failed),
+      ...(role === "admin" ? [backend.watchStaff((staff) => staffView.setStaff(staff), failed)] : [])
     ];
   }
 

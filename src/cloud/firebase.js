@@ -1,6 +1,7 @@
 // Everything that talks to Firebase
 import { folderId, itemsIn } from "../data/folders.js";
 import { folderWrites, importBatches } from "../data/records.js";
+import { roleOf } from "../data/roles.js";
 import { recountNote, records, reversal } from "../data/transactions.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -63,16 +64,107 @@ export async function firebaseBackend() {
     return { ...data, id: doc.id, at: data.at.toDate(), cursor: doc };
   };
 
+  // Takes an item out of its folder, and the folder away with its last item
+  const removeFrom = (transaction, folder, code) => {
+    if (Object.keys(folder.data().items).length === 1) return transaction.delete(folder.ref);
+    transaction.update(folder.ref, ...["items", "onHand", "unserviceable"]
+      .flatMap((map) => [new store.FieldPath(map, code), store.deleteField()]));
+  };
+
+  // A second, separate sign-in used only to create someone's login, so that the admin stays signed in
+  let spare = null;
+  const spareAuth = () => {
+    spare ??= auth.initializeAuth(app.initializeApp(firebaseConfig, "invite"), { persistence: auth.inMemoryPersistence });
+    return spare;
+  };
+  const staffEntry = (uid) => store.doc(database, "staff", uid);
+
   return {
     onUser: (callback) => auth.onAuthStateChanged(session, callback),
     signIn: (email, password) => auth.signInWithEmailAndPassword(session, email, password),
     resetPassword: (email) => auth.sendPasswordResetEmail(session, email),
     signOut: () => auth.signOut(session),
-    async isStaff(uid) {
-      const entry = await store.getDoc(store.doc(database, "staff", uid));
-      staffName = String(entry.data()?.name ?? "");
-      return entry.exists();
+    // Someone invited who already had a login joins the staff list here, the first time they sign in
+    async staffRole(uid) {
+      let entry = (await store.getDoc(staffEntry(uid))).data();
+      const { email, emailVerified } = session.currentUser;
+      if (!entry && emailVerified) {
+        const invite = store.doc(database, "invites", email);
+        const invited = (await store.getDoc(invite)).data();
+        if (invited) {
+          entry = { name: invited.name, email, role: "staff" };
+          const batch = store.writeBatch(database);
+          batch.set(staffEntry(uid), entry);
+          batch.delete(invite);
+          await batch.commit();
+        }
+      }
+      staffName = String(entry?.name ?? "");
+      return roleOf(entry);
     },
+    // The staff list, which only the admin may read
+    watchStaff: (callback, onError) =>
+      store.onSnapshot(
+        store.collection(database, "staff"),
+        (snapshot) => callback(snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }))),
+        onError
+      ),
+    // Creates the login with a password nobody knows; they choose their own from the email sent next.
+    // If the address already has a login, an invitation waits for it to sign in.
+    async createStaff({ name, email }) {
+      let uid;
+      try {
+        const password = `${crypto.randomUUID()}aA1!`;
+        uid = (await auth.createUserWithEmailAndPassword(spareAuth(), email, password)).user.uid;
+        await auth.signOut(spareAuth());
+      } catch (error) {
+        if (error?.code !== "auth/email-already-in-use") throw error;
+        return store.setDoc(store.doc(database, "invites", email), { name });
+      }
+      return store.setDoc(staffEntry(uid), { name, email, role: "staff" });
+    },
+    setRole: (uid, role) => store.updateDoc(staffEntry(uid), { role }),
+    // Both change at once, so there is always exactly one admin
+    transferAdmin(uid) {
+      const batch = store.writeBatch(database);
+      batch.update(staffEntry(uid), { role: "admin" });
+      batch.update(staffEntry(session.currentUser.uid), { role: "staff", handedTo: uid });
+      return batch.commit();
+    },
+    deleteCadet: (id) => store.deleteDoc(store.doc(database, "cadets", id)),
+    setNote: (id, note) =>
+      store.updateDoc(store.doc(database, "movements", id), { note: note || store.deleteField() }),
+    // Adds or changes an item, moving it between folders if its category changed. A count left as it
+    // was keeps whatever it is now, so a transaction saved in the meantime is not undone.
+    saveItem(item, original) {
+      const { code, name, category, order } = item;
+      const to = store.doc(database, "folders", folderId(category));
+      const from = original ? store.doc(database, "folders", folderId(original.category)) : null;
+      return store.runTransaction(database, async (transaction) => {
+        const target = await transaction.get(to);
+        const moved = from && from.path !== to.path;
+        const source = moved ? await transaction.get(from) : target;
+        const count = (key) => (original && item[key] === original[key] ? source.data()[key][code] ?? 0 : item[key]);
+        const onHand = count("onHand");
+        const unserviceable = count("unserviceable");
+        if (target.exists()) {
+          transaction.update(to,
+            new store.FieldPath("items", code), { name, order },
+            new store.FieldPath("onHand", code), onHand,
+            new store.FieldPath("unserviceable", code), unserviceable);
+        } else {
+          transaction.set(to, {
+            name: category, order,
+            items: { [code]: { name, order } }, onHand: { [code]: onHand }, unserviceable: { [code]: unserviceable }
+          });
+        }
+        if (moved) removeFrom(transaction, source, code);
+      });
+    },
+    deleteItem: ({ code, category }) =>
+      store.runTransaction(database, async (transaction) => {
+        removeFrom(transaction, await transaction.get(store.doc(database, "folders", folderId(category))), code);
+      }),
     watchSetUp: (callback, onError) =>
       store.onSnapshot(store.doc(database, "meta", "setup"), (snapshot) => callback(snapshot.exists()), onError),
     watchItems: (callback, onError) =>

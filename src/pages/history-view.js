@@ -39,7 +39,9 @@ export function createHistoryView(backend) {
       const remove = element("button", { type: "button", textContent: "Delete" });
       remove.setAttribute("aria-label", `Delete ${row.typeLabel.toLowerCase()} of ${row.item || row.code}, ${when}`);
       remove.addEventListener("click", () => deleteRow(row, when));
-      return element("tr", {}, ...cells.map((value) => element("td", { textContent: value })), element("td", {}, remove));
+      const note = element("button", { type: "button", textContent: "Edit note" });
+      note.addEventListener("click", () => editNote(row));
+      return element("tr", {}, ...cells.map((value) => element("td", { textContent: value })), element("td", { className: "admin-only" }, note, remove));
     }));
     $("history-count").textContent = loading && all.length === 0
       ? "Loading…"
@@ -47,6 +49,20 @@ export function createHistoryView(backend) {
         (more ? " Search and type cover only these; load older ones to look further back." : "");
     $("history-older").hidden = !more;
     $("history-older").disabled = loading;
+  }
+
+  async function editNote(row) {
+    const typed = prompt("Note for this transaction", row.note);
+    if (typed === null) return;
+    const note = typed.trim();
+    try {
+      await backend.setNote(row.record.id, note);
+      records = records.map((record) => (record.id === row.record.id ? { ...record, note } : record));
+      show();
+    } catch (error) {
+      console.warn(error);
+      $("history-message").textContent = "Could not save the note. Check your connection and try again.";
+    }
   }
 
   async function deleteRow(row, when) {
