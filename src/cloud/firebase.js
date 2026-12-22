@@ -4,6 +4,7 @@ import { folderWrites, importBatches } from "../data/records.js";
 import { roleOf } from "../data/roles.js";
 import { recountNote, records, reversal } from "../data/transactions.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { freshenToken } from "./token.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
 
@@ -79,8 +80,15 @@ export async function firebaseBackend() {
   };
   const staffEntry = (uid) => store.doc(database, "staff", uid);
 
+  // Counts sign-in changes, so that one overtaken while its token was being replaced is dropped
+  let change = 0;
+
   return {
-    onUser: (callback) => auth.onAuthStateChanged(session, callback),
+    onUser: (callback) => auth.onAuthStateChanged(session, async (user) => {
+      const asked = ++change;
+      await freshenToken(user);
+      if (asked === change) callback(user);
+    }),
     signIn: (email, password) => auth.signInWithEmailAndPassword(session, email, password),
     resetPassword: (email) => auth.sendPasswordResetEmail(session, email),
     signOut: () => auth.signOut(session),
