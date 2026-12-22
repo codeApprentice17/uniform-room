@@ -70,3 +70,9 @@ video { width: 100%; max-height: 40vh; object-fit: cover; background: #000; }
   input, select, button { font-size: 1rem; min-height: 2.75rem; }
   input[type="radio"] { min-height: 0; }
 }
+.install { max-width: 48rem; margin: 0.75rem auto; padding: 0.75rem 1rem; background: #fff; border: 2px solid #00205b; border-radius: 0.5rem; }
+.install h2 { margin: 0; font-size: 1.05rem; }
+.install p { margin: 0.5rem 0; }
+@media (max-width: 50rem) { .install { margin-inline: 1rem; } }
+.install .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.install button { min-height: 2.75rem; }
